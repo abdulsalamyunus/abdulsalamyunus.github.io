@@ -1,0 +1,337 @@
+export interface AppItem {
+  id: string;
+  slug: string;
+  name: string;
+  icon: string;
+  bg: string;
+  badge?: string;
+  page: 0 | 1 | 'dock';
+  seoTitle: string;
+  seoDescription: string;
+  guideTitle: string;
+  guideSummary: string;
+  features: string[];
+}
+
+export const ALL_APPS: AppItem[] = [
+  // Page 1
+  {
+    id: 'camera',
+    slug: 'kamera',
+    name: 'Kamera',
+    icon: 'camera',
+    bg: 'linear-gradient(135deg, #334155, #0f172a)',
+    page: 0,
+    seoTitle: 'Kamera Pro Web — andu OS',
+    seoDescription: 'Simulasi viewfinder kamera web interaktif dengan filter warna, grid komposisi, dan penyimpanan foto ke Galeri di andu OS.',
+    guideTitle: 'Panduan Kamera Pro andu OS',
+    guideSummary: 'Gunakan viewfinder kamera interaktif dengan pilihan filter Normal, Vivid, dan Mono, lalu tekan tombol rana untuk menyimpan hasil tangkapan ke Galeri.',
+    features: ['Grid 3x3 & reticle fokus', 'Filter warna real-time (Normal, Vivid, Mono)', 'Terintegrasi langsung dengan aplikasi Galeri']
+  },
+  {
+    id: 'gallery',
+    slug: 'galeri',
+    name: 'Galeri',
+    icon: 'image',
+    bg: 'linear-gradient(135deg, #f43f5e, #fb923c)',
+    page: 0,
+    seoTitle: 'Galeri Foto Estetis — andu OS',
+    seoDescription: 'Lihat koleksi foto dan hasil tangkapan kamera langsung di dalam Galeri andu OS yang responsif.',
+    guideTitle: 'Galeri Foto andu OS',
+    guideSummary: 'Menampilkan koleksi foto dan hasil jepretan dari aplikasi Kamera dalam tata letak grid yang menyesuaikan ukuran layar.',
+    features: ['Pratinjau koleksi foto bergradasi', 'Sinkronisasi hasil jepretan Kamera', 'Akses cepat kembali ke Kamera']
+  },
+  {
+    id: 'settings',
+    slug: 'pengaturan',
+    name: 'Pengaturan',
+    icon: 'settings',
+    bg: 'linear-gradient(135deg, #64748b, #334155)',
+    page: 0,
+    seoTitle: 'Pengaturan Sistem & Tema — andu OS',
+    seoDescription: 'Atur mode gelap/terang, kecerahan layar, wallpaper mesh, dan mode tampilan Desktop atau Frame HP di andu OS.',
+    guideTitle: 'Pusat Pengaturan andu OS',
+    guideSummary: 'Kustomisasi pengalaman andu OS mulai dari tema gelap/terang, kecerahan layar, pilihan wallpaper mesh, hingga switch Desktop dan Frame HP.',
+    features: ['Mode Gelap & Terang', 'Slider kecerahan layar real-time', '6 pilihan wallpaper mesh dinamis', 'Switch tampilan Desktop & Frame HP']
+  },
+  {
+    id: 'notes',
+    slug: 'catatan',
+    name: 'Catatan',
+    icon: 'file-text',
+    bg: 'linear-gradient(135deg, #f59e0b, #eab308)',
+    page: 0,
+    seoTitle: 'Aplikasi Catatan Cepat (LocalStorage) — andu OS',
+    seoDescription: 'Tulis, simpan, dan kelola catatan pribadi langsung di browser dengan penyimpanan otomatis localStorage di andu OS.',
+    guideTitle: 'Catatan Cepat andu OS',
+    guideSummary: 'Aplikasi catatan ringan berbasis browser yang menyimpan judul dan isi catatan secara otomatis ke localStorage perangkat Anda.',
+    features: ['Penyimpanan otomatis via localStorage', 'Tambah & hapus catatan instan', 'Tata letak split-pane di layar desktop']
+  },
+  {
+    id: 'calculator',
+    slug: 'kalkulator',
+    name: 'Kalkulator',
+    icon: 'calculator',
+    bg: 'linear-gradient(135deg, #10b981, #059669)',
+    page: 0,
+    seoTitle: 'Kalkulator Online Cepat & Riwayat — andu OS',
+    seoDescription: 'Hitung operasi matematika dasar (+, −, ×, ÷, %) dengan dukungan keyboard fisik dan panel riwayat di andu OS.',
+    guideTitle: 'Kalkulator andu OS',
+    guideSummary: 'Kalkulator serbaguna untuk penjumlahan, pengurangan, perkalian, pembagian, dan persentase, lengkap dengan riwayat hitung dan shortcut keyboard.',
+    features: ['Operasi +, −, ×, ÷, % & desimal', 'Dukungan input keyboard fisik', 'Panel riwayat perhitungan di mode desktop']
+  },
+  {
+    id: 'calendar',
+    slug: 'kalender',
+    name: 'Kalender',
+    icon: 'calendar',
+    bg: 'linear-gradient(135deg, #ef4444, #dc2626)',
+    page: 0,
+    seoTitle: 'Kalender & Agenda Harian — andu OS',
+    seoDescription: 'Pantau tanggal aktif, jadwal kegiatan, dan pengingat harian di dalam workspace andu OS.',
+    guideTitle: 'Kalender andu OS',
+    guideSummary: 'Membantu memantau tanggal sistem aktif dan agenda harian dengan antarmuka bersih yang mudah diakses.',
+    features: ['Sinkronisasi tanggal sistem perangkat', 'Ringkasan jadwal & pengingat', 'Responsif di Desktop & Mobile']
+  },
+  {
+    id: 'weather',
+    slug: 'cuaca',
+    name: 'Cuaca',
+    icon: 'cloud-sun',
+    bg: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+    page: 0,
+    seoTitle: 'Prakiraan Cuaca Kota — andu OS',
+    seoDescription: 'Cek suhu dan kondisi cuaca harian berbagai kota seperti Bekasi, Jakarta, Bandung, dan Bali di andu OS.',
+    guideTitle: 'Informasi Cuaca andu OS',
+    guideSummary: 'Menampilkan suhu, kondisi langit, serta rentang suhu harian untuk beberapa kota pilihan.',
+    features: ['Informasi suhu & kondisi cuaca', 'Pilihan beberapa kota populer', 'Terhubung dengan widget cuaca di homescreen']
+  },
+  {
+    id: 'wallpaper',
+    slug: 'wallpaper',
+    name: 'Wallpaper',
+    icon: 'sparkles',
+    bg: 'linear-gradient(135deg, #a855f7, #ec4899)',
+    page: 0,
+    seoTitle: 'Koleksi Wallpaper Mesh Dinamis — andu OS',
+    seoDescription: 'Ganti wallpaper gradasi mesh animasi pada andu OS untuk tampilan homescreen yang segar.',
+    guideTitle: 'Wallpaper Mesh andu OS',
+    guideSummary: 'Koleksi latar belakang gradasi mesh beranimasi halus yang memberikan kedalaman visual pada widget glassmorphism.',
+    features: ['6 gradasi mesh warna pilihan', 'Animasi drift halus hemat daya', 'Bisa diganti langsung dari homescreen atau Dynamic Island']
+  },
+  {
+    id: 'clock',
+    slug: 'jam',
+    name: 'Jam',
+    icon: 'clock',
+    bg: 'linear-gradient(135deg, #1e293b, #090d16)',
+    page: 0,
+    seoTitle: 'Jam Digital Real-Time — andu OS',
+    seoDescription: 'Jam digital tersinkronisasi waktu perangkat dengan tampilan modern di andu OS.',
+    guideTitle: 'Jam Digital andu OS',
+    guideSummary: 'Menampilkan waktu lokal perangkat secara real-time pada status bar, lock screen, dan widget utama.',
+    features: ['Sinkronisasi jam & tanggal lokal', 'Format tabular-nums presisi', 'Tersedia di seluruh tampilan OS']
+  },
+  {
+    id: 'maps',
+    slug: 'peta',
+    name: 'Peta',
+    icon: 'map',
+    bg: 'linear-gradient(135deg, #22c55e, #15803d)',
+    page: 0,
+    seoTitle: 'Peta & Lokasi — andu OS',
+    seoDescription: 'Eksplorasi lokasi dan navigasi cepat di dalam ekosistem andu OS.',
+    guideTitle: 'Peta andu OS',
+    guideSummary: 'Modul peta di dalam andu OS untuk akses cepat ke informasi lokasi dan rute.',
+    features: ['Akses cepat dari grid aplikasi', 'Antarmuka ringan & responsif', 'Siap dikembangkan dengan data peta']
+  },
+  {
+    id: 'files',
+    slug: 'berkas',
+    name: 'Berkas',
+    icon: 'folder',
+    bg: 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+    page: 0,
+    seoTitle: 'Manajer Berkas — andu OS',
+    seoDescription: 'Kelola folder dan berkas proyek secara ringkas di dalam andu OS.',
+    guideTitle: 'Berkas andu OS',
+    guideSummary: 'Menyediakan ruang terstruktur untuk meninjau status berkas dan sinkronisasi cloud andu.',
+    features: ['Tampilan terorganisir', 'Status sinkronisasi aktif', 'Kompatibel dengan mode jendela desktop']
+  },
+  {
+    id: 'health',
+    slug: 'kesehatan',
+    name: 'Kesehatan',
+    icon: 'heart-pulse',
+    bg: 'linear-gradient(135deg, #ec4899, #be185d)',
+    page: 0,
+    seoTitle: 'Ringkasan Kesehatan & Aktivitas — andu OS',
+    seoDescription: 'Pantau ringkasan aktivitas harian dan keseimbangan waktu layar di andu OS.',
+    guideTitle: 'Kesehatan & Keseimbangan andu OS',
+    guideSummary: 'Membantu pengguna memantau ritme aktivitas harian dan waktu fokus.',
+    features: ['Ringkasan status harian', 'Bekerja selaras dengan Mode Fokus', 'Desain kartu yang jelas']
+  },
+
+  // Page 2
+  {
+    id: 'store',
+    slug: 'app-market',
+    name: 'App Market',
+    icon: 'shopping-bag',
+    bg: 'linear-gradient(135deg, #06b6d4, #0284c7)',
+    badge: '2',
+    page: 1,
+    seoTitle: 'App Market & Pembaruan — andu OS',
+    seoDescription: 'Temukan aplikasi dan pembaruan modul di App Market andu OS.',
+    guideTitle: 'App Market andu OS',
+    guideSummary: 'Pusat informasi aplikasi dan pembaruan modul untuk ekosistem andu OS.',
+    features: ['Informasi pembaruan modul', 'Katalog aplikasi terintegrasi', 'Notifikasi pembaruan di Pusat Notifikasi']
+  },
+  {
+    id: 'wallet',
+    slug: 'dompet',
+    name: 'Dompet',
+    icon: 'wallet',
+    bg: 'linear-gradient(135deg, #14b8a6, #0f766e)',
+    page: 1,
+    seoTitle: 'Dompet Digital — andu OS',
+    seoDescription: 'Akses cepat ke modul dompet dan catatan transaksi di andu OS.',
+    guideTitle: 'Dompet andu OS',
+    guideSummary: 'Modul dompet antarmuka untuk simulasi dan pengelolaan ringkas di andu OS.',
+    features: ['Antarmuka kartu modern', 'Akses cepat dari halaman 2', 'Aman & responsif']
+  },
+  {
+    id: 'ai',
+    slug: 'andu-ai',
+    name: 'andu AI',
+    icon: 'bot',
+    bg: 'linear-gradient(135deg, #8b5cf6, #4f46e5)',
+    page: 1,
+    seoTitle: 'andu AI Asisten Workspace — andu OS',
+    seoDescription: 'Asisten pintar andu AI untuk ringkasan harian, produktivitas, dan navigasi cepat di andu OS.',
+    guideTitle: 'andu AI Assistant',
+    guideSummary: 'Asisten cerdas bawaan andu OS untuk membantu merangkum aktivitas dan meningkatkan produktivitas harian.',
+    features: ['Ringkasan aktivitas & jadwal', 'Terintegrasi dengan notifikasi sistem', 'Akses instan dari launcher']
+  },
+  {
+    id: 'podcasts',
+    slug: 'podcast',
+    name: 'Podcast',
+    icon: 'radio',
+    bg: 'linear-gradient(135deg, #9333ea, #6b21a8)',
+    page: 1,
+    seoTitle: 'Podcast & Audio — andu OS',
+    seoDescription: 'Dengarkan siaran audio dan episode pilihan di andu OS.',
+    guideTitle: 'Podcast andu OS',
+    guideSummary: 'Modul audio untuk menemani sesi kerja atau santai di andu OS.',
+    features: ['Kontrol pemutaran praktis', 'Cocok untuk mode desktop & mobile', 'Transisi mulus']
+  },
+  {
+    id: 'compass',
+    slug: 'kompas',
+    name: 'Kompas',
+    icon: 'compass',
+    bg: 'linear-gradient(135deg, #f97316, #c2410c)',
+    page: 1,
+    seoTitle: 'Kompas Arah — andu OS',
+    seoDescription: 'Utilitas kompas digital di dalam andu OS.',
+    guideTitle: 'Kompas andu OS',
+    guideSummary: 'Utilitas arah dan orientasi di dalam ekosistem andu OS.',
+    features: ['Tampilan minimalis', 'Mudah diakses dari launcher', 'Responsif di semua layar']
+  },
+  {
+    id: 'stocks',
+    slug: 'saham',
+    name: 'Saham',
+    icon: 'trending-up',
+    bg: 'linear-gradient(135deg, #2563eb, #1e40af)',
+    page: 1,
+    seoTitle: 'Pantauan Pasar & Saham — andu OS',
+    seoDescription: 'Pantau ringkasan pergerakan pasar dan indikator di andu OS.',
+    guideTitle: 'Saham & Pasar andu OS',
+    guideSummary: 'Modul ringkasan pasar dengan antarmuka bersih untuk pemantauan cepat.',
+    features: ['Fokus pada keterbacaan data', 'Terintegrasi dalam jendela OS', 'Dukungan tema gelap & terang']
+  },
+  {
+    id: 'translate',
+    slug: 'terjemahan',
+    name: 'Terjemahan',
+    icon: 'languages',
+    bg: 'linear-gradient(135deg, #6366f1, #4338ca)',
+    page: 1,
+    seoTitle: 'Terjemahan Cepat — andu OS',
+    seoDescription: 'Akses cepat modul terjemahan bahasa di andu OS.',
+    guideTitle: 'Terjemahan andu OS',
+    guideSummary: 'Membantu kebutuhan terjemahan teks secara ringkas di dalam workspace.',
+    features: ['Akses cepat dari launcher', 'Antarmuka sederhana', 'Siap dipakai di desktop maupun HP']
+  },
+  {
+    id: 'security',
+    slug: 'keamanan',
+    name: 'Keamanan',
+    icon: 'shield-check',
+    bg: 'linear-gradient(135deg, #059669, #065f46)',
+    page: 1,
+    seoTitle: 'Keamanan & Privasi Sistem — andu OS',
+    seoDescription: 'Periksa status keamanan, privasi, dan perlindungan sistem andu OS.',
+    guideTitle: 'Keamanan andu OS',
+    guideSummary: 'Memantau status perlindungan sistem dan pemindaian keamanan di andu OS.',
+    features: ['Status firewall & keamanan aktif', 'Notifikasi keamanan terpusat', 'Fokus pada privasi pengguna']
+  },
+
+  // Dock Apps
+  {
+    id: 'phone',
+    slug: 'telepon',
+    name: 'Telepon',
+    icon: 'phone',
+    bg: 'linear-gradient(135deg, #22c55e, #16a34a)',
+    badge: '1',
+    page: 'dock',
+    seoTitle: 'Dialer Telepon — andu OS',
+    seoDescription: 'Keypad telepon interaktif dengan simulasi panggilan VoLTE HD di andu OS.',
+    guideTitle: 'Telepon andu OS',
+    guideSummary: 'Keypad panggilan interaktif untuk mengetik nomor dan mensimulasikan panggilan langsung di browser.',
+    features: ['Keypad angka 0–9, *, #', 'Tombol hapus & panggil instan', 'Tersedia di Dock utama']
+  },
+  {
+    id: 'messages',
+    slug: 'pesan',
+    name: 'Pesan',
+    icon: 'message-circle',
+    bg: 'linear-gradient(135deg, #3b82f6, #2563eb)',
+    badge: '3',
+    page: 'dock',
+    seoTitle: 'Pesan & Obrolan — andu OS',
+    seoDescription: 'Aplikasi pesan interaktif untuk mengirim balasan langsung di dalam andu OS.',
+    guideTitle: 'Pesan andu OS',
+    guideSummary: 'Antarmuka obrolan interaktif untuk mengirim pesan dan melihat riwayat percakapan di andu OS.',
+    features: ['Kirim pesan instan (Enter / klik)', 'Riwayat percakapan rapi', 'Tersedia di Dock utama']
+  },
+  {
+    id: 'browser',
+    slug: 'browser',
+    name: 'Browser',
+    icon: 'globe',
+    bg: 'linear-gradient(135deg, #0ea5e9, #6366f1)',
+    page: 'dock',
+    seoTitle: 'Browser Web — andu OS',
+    seoDescription: 'Akses cepat peramban web di dalam lingkungan andu OS.',
+    guideTitle: 'Browser andu OS',
+    guideSummary: 'Modul peramban di dalam ekosistem andu OS untuk akses web cepat.',
+    features: ['Tersedia di Dock utama', 'Transisi jendela mulus', 'Responsif di berbagai ukuran layar']
+  },
+  {
+    id: 'music',
+    slug: 'musik',
+    name: 'Musik',
+    icon: 'music',
+    bg: 'linear-gradient(135deg, #ec4899, #f43f5e)',
+    page: 'dock',
+    seoTitle: 'Pemutar Musik — andu OS',
+    seoDescription: 'Putar, jeda, dan ganti lagu dengan visualizer dan antrean putar di andu OS.',
+    guideTitle: 'Musik andu OS',
+    guideSummary: 'Pemutar musik interaktif yang tersinkronisasi dengan widget homescreen dan Dynamic Island.',
+    features: ['Putar / jeda & ganti lagu', 'Antrean daftar lagu', 'Sinkron dengan Dynamic Island']
+  }
+];

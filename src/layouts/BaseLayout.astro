@@ -1,0 +1,1182 @@
+---
+import { ALL_APPS, type AppItem } from '../data/apps';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  initialAppId?: string | null;
+  appMeta?: AppItem | null;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = '/',
+  initialAppId = null,
+  appMeta = null,
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://andu.my.id';
+const normalizedPath = canonicalPath.startsWith('/') ? canonicalPath.slice(1) : canonicalPath;
+const fullUrl = `${siteOrigin}${base}${normalizedPath}`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": appMeta ? `${appMeta.name} — andu OS` : "andu OS",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Web, Desktop, iOS, Android",
+  "url": fullUrl,
+  "description": description
+};
+---
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href={fullUrl} />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="andu OS" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={fullUrl} />
+
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      --bg-stage: #06080f;
+      --glass-bg: rgba(24, 28, 42, 0.44);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-highlight: rgba(255, 255, 255, 0.28);
+      --text-primary: #ffffff;
+      --app-bg: #0e1118;
+      --app-card: #181c28;
+      --app-card-hover: #222738;
+      --app-text: #f8fafc;
+      --app-subtext: #94a3b8;
+      --app-border: rgba(255, 255, 255, 0.08);
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.22);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --brightness: 1;
+      --vh: 1vh;
+    }
+
+    html[data-theme="light"] {
+      --glass-bg: rgba(255, 255, 255, 0.48);
+      --glass-border: rgba(255, 255, 255, 0.65);
+      --glass-highlight: rgba(255, 255, 255, 0.9);
+      --app-bg: #f3f5f9;
+      --app-card: #ffffff;
+      --app-card-hover: #eef1f7;
+      --app-text: #0f172a;
+      --app-subtext: #64748b;
+      --app-border: rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea { user-select: text; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: calc(var(--vh, 1vh) * 100);
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-stage);
+      color: var(--text-primary);
+    }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 99px; }
+
+    .stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(99, 102, 241, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 80%, rgba(236, 72, 153, 0.16), transparent 44%),
+        #05070c;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phone-chassis {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: all 0.45s var(--spring);
+      z-index: 2;
+      display: flex;
+    }
+
+    .hw-btn { display: none; }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d1220;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      filter: brightness(var(--brightness));
+      transition: filter 0.2s ease, border-radius 0.45s var(--spring);
+    }
+
+    .wallpaper-layer {
+      position: absolute;
+      inset: -12%;
+      z-index: 0;
+      transition: background 0.8s ease;
+      animation: meshDrift 20s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    .wallpaper-layer::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0);
+      background-size: 28px 28px;
+      opacity: 0.35;
+    }
+
+    @keyframes meshDrift {
+      0% { transform: scale(1) translate(0, 0) rotate(0deg); }
+      50% { transform: scale(1.05) translate(-1.5%, 1%) rotate(1.2deg); }
+      100% { transform: scale(1.03) translate(1.5%, -1.5%) rotate(-1.2deg); }
+    }
+
+    .wp-0 { background: radial-gradient(at 15% 15%, #4f46e5 0px, transparent 52%), radial-gradient(at 85% 20%, #ec4899 0px, transparent 50%), radial-gradient(at 78% 85%, #06b6d4 0px, transparent 52%), radial-gradient(at 18% 85%, #7c3aed 0px, transparent 52%), #0b0f1e; }
+    .wp-1 { background: radial-gradient(at 20% 25%, #f97316 0px, transparent 52%), radial-gradient(at 80% 18%, #e11d48 0px, transparent 50%), radial-gradient(at 75% 82%, #7e22ce 0px, transparent 54%), radial-gradient(at 18% 80%, #f59e0b 0px, transparent 50%), #160b1c; }
+    .wp-2 { background: radial-gradient(at 22% 18%, #10b981 0px, transparent 50%), radial-gradient(at 82% 24%, #0284c7 0px, transparent 52%), radial-gradient(at 72% 84%, #6366f1 0px, transparent 52%), radial-gradient(at 15% 78%, #14b8a6 0px, transparent 48%), #06181c; }
+    .wp-3 { background: radial-gradient(at 50% 12%, #38bdf8 0px, transparent 54%), radial-gradient(at 18% 58%, #818cf8 0px, transparent 52%), radial-gradient(at 84% 72%, #f472b6 0px, transparent 52%), #131730; }
+    .wp-4 { background: radial-gradient(at 28% 22%, #334155 0px, transparent 52%), radial-gradient(at 82% 28%, #0f172a 0px, transparent 56%), radial-gradient(at 65% 84%, #1e293b 0px, transparent 56%), radial-gradient(at 15% 85%, #475569 0px, transparent 50%), #05070c; }
+    .wp-5 { background: radial-gradient(at 18% 20%, #fb7185 0px, transparent 52%), radial-gradient(at 82% 25%, #fbbf24 0px, transparent 48%), radial-gradient(at 72% 85%, #34d399 0px, transparent 52%), radial-gradient(at 20% 80%, #60a5fa 0px, transparent 52%), #1c1726; }
+
+    /* Status Bar */
+    .status-bar {
+      position: relative;
+      z-index: 45;
+      height: clamp(44px, 6.5vh, 54px);
+      padding: 0 clamp(14px, 2.5vw, 32px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      flex-shrink: 0;
+      background: rgba(10, 14, 24, 0.24);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sb-left, .sb-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    .sb-time { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13.5px; white-space: nowrap; }
+    .sb-date-mini { font-size: 12px; opacity: 0.78; white-space: nowrap; }
+
+    .sys-indicators-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .signal-bars { display: inline-flex; align-items: flex-end; gap: 1.8px; height: 11px; }
+    .signal-bars span { width: 2.4px; border-radius: 1.5px; background: #fff; }
+    .signal-bars span:nth-child(1) { height: 4px; }
+    .signal-bars span:nth-child(2) { height: 6.5px; }
+    .signal-bars span:nth-child(3) { height: 9px; }
+    .signal-bars span:nth-child(4) { height: 11px; }
+    .signal-bars.offline span { opacity: 0.22; }
+
+    .net-type-tag, .net-speed-tag { font-size: 10px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+    .battery-wrap { display: inline-flex; align-items: center; gap: 5px; }
+    .battery-pct { font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .battery-icon {
+      width: 22px; height: 11px; border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border-radius: 3.5px; padding: 1.5px; position: relative; display: flex; align-items: center;
+    }
+    .battery-icon::after {
+      content: ''; position: absolute; right: -3.5px; top: 50%; transform: translateY(-50%);
+      width: 2px; height: 4.5px; border-radius: 0 1.5px 1.5px 0; background: rgba(255, 255, 255, 0.75);
+    }
+    .battery-fill { height: 100%; width: 86%; background: #22c55e; border-radius: 1.5px; transition: width 0.4s ease; }
+    .battery-icon.charging .battery-fill { background: #38bdf8; }
+    .battery-icon.low .battery-fill { background: #ef4444; }
+    .bolt-icon { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-size: 8px; }
+    .battery-icon.charging .bolt-icon { display: flex; }
+
+    .notif-bell-btn {
+      position: relative; width: 30px; height: 30px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.11); border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .notif-count-badge {
+      position: absolute; top: -3px; right: -3px; min-width: 16px; height: 16px; padding: 0 4px;
+      border-radius: 99px; background: #ef4444; color: #fff; font-size: 9.5px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .notif-count-badge.hidden { display: none; }
+
+    .view-mode-switch {
+      display: inline-flex; align-items: center; background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 99px; padding: 2px; gap: 2px;
+    }
+    .view-mode-btn {
+      border: none; background: transparent; color: rgba(255, 255, 255, 0.72);
+      font-family: inherit; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px;
+      cursor: pointer; display: flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .view-mode-btn.active { background: #fff; color: #0f172a; }
+
+    /* Dynamic Island */
+    .dynamic-island-wrap { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); z-index: 65; pointer-events: none; }
+    .dynamic-island {
+      pointer-events: auto; width: 158px; height: 32px; background: #06070a;
+      border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 20px; color: #fff;
+      cursor: pointer; overflow: hidden; transition: width 0.45s var(--bounce), height 0.45s var(--bounce), border-radius 0.45s var(--bounce);
+    }
+    .dynamic-island.expanded {
+      width: min(356px, calc(100vw - 24px)); height: 156px; border-radius: 28px; cursor: default;
+      background: rgba(10, 12, 18, 0.94); backdrop-filter: blur(26px);
+    }
+    .di-compact { width: 100%; height: 32px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; }
+    .dynamic-island.expanded .di-compact { opacity: 0; pointer-events: none; }
+    .di-mini-art { width: 18px; height: 18px; border-radius: 6px; background: linear-gradient(135deg, #6366f1, #ec4899); display: flex; align-items: center; justify-content: center; }
+    .di-mini-track { font-size: 11px; font-weight: 600; max-width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .di-wave { display: flex; align-items: center; gap: 2px; height: 12px; }
+    .di-wave span { width: 2.5px; height: 4px; background: #38bdf8; border-radius: 2px; }
+    .di-wave.playing span:nth-child(1) { animation: eq 0.7s infinite alternate; }
+    .di-wave.playing span:nth-child(2) { animation: eq 0.5s 0.15s infinite alternate; }
+    .di-wave.playing span:nth-child(3) { animation: eq 0.8s 0.3s infinite alternate; }
+    .di-wave.playing span:nth-child(4) { animation: eq 0.6s 0.1s infinite alternate; }
+    @keyframes eq { 0% { height: 3px; } 100% { height: 12px; } }
+
+    .di-expanded {
+      position: absolute; inset: 0; padding: 15px 18px; display: flex; flex-direction: column; justify-content: space-between;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .dynamic-island.expanded .di-expanded { opacity: 1; pointer-events: auto; }
+    .di-top-row { display: flex; align-items: center; gap: 12px; }
+    .di-cover { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, #6366f1, #ec4899); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .di-info { flex: 1; min-width: 0; }
+    .di-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .di-artist { font-size: 11.5px; color: rgba(255, 255, 255, 0.62); }
+    .di-close-btn { width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, 0.12); border: none; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .di-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .di-ctrl-btn { background: rgba(255, 255, 255, 0.12); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .di-ctrl-btn.primary { background: #fff; color: #000; width: 38px; height: 38px; }
+    .di-quick-pills { display: flex; gap: 6px; }
+    .di-pill { font-size: 10.5px; font-weight: 600; padding: 5px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); color: #fff; border: none; cursor: pointer; }
+    .di-pill.active { background: var(--accent); }
+
+    /* Notifications */
+    .notif-toast {
+      position: absolute; top: 60px; right: 24px; width: 340px; max-width: calc(100% - 32px); z-index: 88;
+      background: rgba(15, 19, 32, 0.92); backdrop-filter: blur(26px); border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 22px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 12px;
+      transform: translateY(-20px) scale(0.95); opacity: 0; pointer-events: none;
+      transition: transform 0.4s var(--bounce), opacity 0.28s ease; cursor: pointer;
+    }
+    .notif-toast.visible { transform: translateY(0) scale(1); opacity: 1; pointer-events: auto; }
+    .notif-toast-icon { width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; }
+    .notif-toast-body { flex: 1; min-width: 0; }
+    .notif-toast-head { display: flex; justify-content: space-between; font-size: 10.5px; color: rgba(255, 255, 255, 0.6); margin-bottom: 2px; }
+    .notif-toast-app { font-weight: 700; text-transform: uppercase; }
+    .notif-toast-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+    .notif-toast-msg { font-size: 11.5px; color: rgba(255, 255, 255, 0.78); line-height: 1.35; }
+
+    .notif-drawer-backdrop {
+      position: absolute; inset: 0; z-index: 82; background: rgba(4, 6, 12, 0.38); backdrop-filter: blur(4px);
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }
+    .notif-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .notif-drawer {
+      position: absolute; top: 58px; right: 24px; width: 376px; max-width: calc(100% - 28px); max-height: calc(100% - 76px);
+      z-index: 85; background: rgba(15, 19, 32, 0.92); backdrop-filter: blur(32px); border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 26px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      transform: translateY(-16px) scale(0.96); opacity: 0; pointer-events: none;
+      transition: transform 0.35s var(--spring), opacity 0.25s ease; overflow: hidden;
+    }
+    .notif-drawer.open { transform: translateY(0) scale(1); opacity: 1; pointer-events: auto; }
+    .nd-quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .nd-toggle {
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 15px;
+      padding: 9px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #fff; font-size: 10.5px; font-weight: 600; cursor: pointer;
+    }
+    .nd-toggle.active { background: var(--accent); }
+    .nd-telemetry {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 15px; padding: 9px 11px; font-size: 11px;
+    }
+    .nd-tel-item span { display: block; font-size: 9.5px; color: rgba(255, 255, 255, 0.55); text-transform: uppercase; }
+    .nd-tel-item strong { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #fff; }
+    .nd-header { display: flex; align-items: center; justify-content: space-between; }
+    .nd-header h3 { font-size: 13.5px; font-weight: 700; }
+    .nd-actions { display: flex; gap: 6px; }
+    .nd-mini-btn { border: none; background: rgba(255, 255, 255, 0.11); color: #fff; font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 99px; cursor: pointer; }
+    .nd-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex: 1; }
+    .nd-card { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 10px 12px; display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+    .nd-card.unread { border-left: 3px solid #38bdf8; }
+    .nd-card-icon { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; }
+    .nd-card-body { flex: 1; min-width: 0; }
+    .nd-card-top { display: flex; justify-content: space-between; font-size: 10px; color: rgba(255, 255, 255, 0.58); margin-bottom: 2px; }
+    .nd-card-title { font-size: 12.5px; font-weight: 700; margin-bottom: 2px; }
+    .nd-card-desc { font-size: 11.5px; color: rgba(255, 255, 255, 0.76); line-height: 1.35; }
+    .nd-dismiss { background: transparent; border: none; color: rgba(255, 255, 255, 0.45); cursor: pointer; }
+
+    /* Workspace & App Links */
+    .home-workspace {
+      position: relative; z-index: 10; flex: 1; min-height: 0; width: 100%; max-width: 1260px; margin: 0 auto;
+      padding: clamp(10px, 2vh, 24px) clamp(16px, 3vw, 36px) clamp(4px, 1vh, 10px);
+      display: grid; grid-template-columns: minmax(290px, 370px) 1fr; gap: clamp(16px, 2.6vw, 34px); align-items: center; overflow: hidden;
+    }
+
+    .widgets-column { display: flex; flex-direction: column; gap: clamp(10px, 1.6vh, 16px); width: 100%; max-height: 100%; justify-content: center; }
+    .glass-card {
+      background: var(--glass-bg); backdrop-filter: blur(26px); border: 1px solid var(--glass-border);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24), inset 0 1px 0 var(--glass-highlight);
+      border-radius: clamp(20px, 2.2vw, 28px); color: #fff;
+    }
+    .widget-top-row { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(10px, 1.4vw, 14px); }
+    .clock-widget { padding: clamp(14px, 2vh, 20px); display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(108px, 16vh, 144px); }
+    .cw-day { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.78); }
+    .cw-time { font-size: clamp(30px, 4.4vh, 42px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; margin: 4px 0; }
+    .cw-date { font-size: 11.5px; font-weight: 500; color: rgba(255, 255, 255, 0.85); }
+    .weather-widget { padding: clamp(14px, 2vh, 20px) clamp(12px, 1.6vw, 18px); display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(108px, 16vh, 144px); cursor: pointer; }
+    .ww-header { display: flex; align-items: center; justify-content: space-between; }
+    .ww-loc { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.84); display: flex; align-items: center; gap: 3px; }
+    .ww-temp { font-size: clamp(26px, 3.8vh, 36px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+    .ww-desc { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.84); }
+
+    .music-widget { padding: clamp(12px, 1.7vh, 16px) clamp(14px, 1.8vw, 18px); display: flex; align-items: center; gap: 12px; }
+    .mw-art { width: clamp(44px, 6vh, 54px); height: clamp(44px, 6vh, 54px); border-radius: 15px; background: linear-gradient(135deg, #6366f1, #ec4899); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .mw-eq { display: flex; align-items: flex-end; gap: 2.5px; height: 15px; }
+    .mw-eq span { width: 3px; height: 4px; background: #fff; border-radius: 2px; }
+    .mw-eq.playing span:nth-child(1) { animation: eq 0.65s infinite alternate; }
+    .mw-eq.playing span:nth-child(2) { animation: eq 0.45s 0.2s infinite alternate; }
+    .mw-eq.playing span:nth-child(3) { animation: eq 0.75s 0.1s infinite alternate; }
+    .mw-eq.playing span:nth-child(4) { animation: eq 0.55s 0.3s infinite alternate; }
+    .mw-meta { flex: 1; min-width: 0; }
+    .mw-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mw-artist { font-size: 11px; color: rgba(255, 255, 255, 0.74); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mw-progress { width: 100%; height: 3.5px; background: rgba(255, 255, 255, 0.22); border-radius: 99px; margin-top: 7px; overflow: hidden; }
+    .mw-progress-fill { width: 42%; height: 100%; background: #fff; border-radius: 99px; }
+    .mw-btns { display: flex; align-items: center; gap: 5px; }
+    .mw-btn { width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.16); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .mw-btn.play { background: #fff; color: #0f172a; width: 34px; height: 34px; }
+
+    .desktop-hint-card { padding: clamp(10px, 1.4vh, 14px) 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11.5px; }
+    .dh-left { display: flex; align-items: center; gap: 8px; }
+    .dh-kbd { font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 3px 7px; border-radius: 7px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2); }
+
+    .launcher-column { display: flex; flex-direction: column; justify-content: center; height: 100%; max-height: 100%; min-width: 0; position: relative; }
+    .pages-viewport { width: 100%; overflow: hidden; position: relative; cursor: grab; padding: 6px 0; }
+    .pages-track { display: flex; width: 200%; transition: transform 0.44s var(--spring); }
+    .app-page { width: 50%; padding: 4px clamp(6px, 1vw, 14px); display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 2vh, 22px) clamp(10px, 1.6vw, 20px); }
+
+    /* Semantic <a> app items for SEO crawlability */
+    .app-item {
+      text-decoration: none;
+      display: flex; flex-direction: column; align-items: center; gap: clamp(5px, 0.8vh, 8px);
+      cursor: pointer; transition: transform 0.22s var(--spring); padding: clamp(4px, 0.6vh, 7px) 4px; border-radius: 20px; position: relative;
+    }
+    .app-item:hover { background: rgba(255, 255, 255, 0.08); transform: translateY(-2px); }
+    .app-item:hover .app-icon { transform: scale(1.06); }
+    .app-icon {
+      width: clamp(48px, 7.6vh, 68px); height: clamp(48px, 7.6vh, 68px); border-radius: clamp(14px, 2.2vh, 21px);
+      display: flex; align-items: center; justify-content: center; color: #fff; position: relative;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.22s var(--spring);
+    }
+    .app-badge {
+      position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px;
+      border-radius: 99px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; border: 2px solid rgba(15, 23, 42, 0.85);
+    }
+    .app-label { font-size: clamp(11px, 1.45vh, 12.5px); font-weight: 600; color: #fff; text-align: center; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px; }
+
+    .page-controls-bar { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: clamp(4px, 1vh, 10px); }
+    .page-nav-arrow { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.12); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .page-dots { display: flex; align-items: center; gap: 7px; padding: 5px 12px; background: rgba(255, 255, 255, 0.12); border-radius: 99px; }
+    .page-dot { width: 7px; height: 7px; border-radius: 99px; background: rgba(255, 255, 255, 0.42); cursor: pointer; }
+    .page-dot.active { width: 20px; background: #fff; }
+
+    /* Dock & Home Indicator */
+    .dock-area { position: relative; z-index: 25; padding: clamp(4px, 0.8vh, 8px) 16px clamp(8px, 1.4vh, 14px); display: flex; flex-direction: column; align-items: center; gap: clamp(5px, 0.9vh, 9px); flex-shrink: 0; }
+    .dock-bar {
+      width: auto; min-width: 310px; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.24); border-radius: clamp(22px, 3vh, 30px);
+      padding: clamp(8px, 1.2vh, 11px) clamp(14px, 2vw, 22px); display: flex; align-items: center; justify-content: center; gap: clamp(12px, 1.8vw, 18px);
+    }
+    .dock-bar .app-icon { width: clamp(44px, 6.8vh, 58px); height: clamp(44px, 6.8vh, 58px); border-radius: clamp(13px, 2vh, 18px); }
+    .dock-divider { width: 1px; height: 32px; background: rgba(255, 255, 255, 0.22); }
+    .home-indicator-zone { width: 150px; height: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .home-indicator { width: 128px; height: 4.5px; border-radius: 99px; background: rgba(255, 255, 255, 0.85); }
+
+    /* App Window */
+    .app-backdrop {
+      position: fixed; inset: 0; z-index: 48; background: rgba(4, 6, 12, 0.48); backdrop-filter: blur(8px);
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }
+    .app-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .app-window {
+      position: fixed; top: 50%; left: 50%; width: min(920px, calc(100% - 32px)); height: min(680px, calc(100% - 76px));
+      z-index: 50; background: var(--app-bg); color: var(--app-text); display: flex; flex-direction: column;
+      border-radius: clamp(20px, 2.5vw, 28px); border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65); overflow: hidden;
+      opacity: 0; pointer-events: none; transform: translate(-50%, -46%) scale(0.92);
+      transition: transform 0.4s var(--spring), opacity 0.25s ease;
+    }
+    .app-window.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+    .app-window.maximized { width: calc(100% - 16px); height: calc(100% - 60px); top: calc(50% + 22px); border-radius: 20px; }
+
+    .app-header { padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--app-border); background: var(--app-card); flex-shrink: 0; }
+    .win-traffic-lights { display: flex; align-items: center; gap: 7px; min-width: 76px; }
+    .win-dot { width: 12px; height: 12px; border-radius: 50%; border: none; cursor: pointer; }
+    .win-dot.close { background: #ef4444; }
+    .win-dot.min { background: #f59e0b; }
+    .win-dot.max { background: #22c55e; }
+    .app-header-title { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .app-close-pill { background: var(--app-card-hover); border: 1px solid var(--app-border); color: var(--app-text); padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+
+    .app-body { flex: 1; min-height: 0; overflow-y: auto; padding: clamp(14px, 2.2vw, 22px); display: flex; flex-direction: column; gap: 16px; }
+    .app-bottom-bar { height: 20px; display: flex; align-items: center; justify-content: center; background: var(--app-bg); border-top: 1px solid var(--app-border); flex-shrink: 0; cursor: pointer; }
+    .app-bottom-bar .bar { width: 110px; height: 4px; border-radius: 99px; background: var(--app-subtext); opacity: 0.45; }
+
+    /* SEO Guide Panel inside App Window (crawlable text + clean UX) */
+    .seo-guide-box {
+      background: var(--app-card);
+      border: 1px solid var(--app-border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      color: var(--app-subtext);
+      line-height: 1.55;
+    }
+    .seo-guide-box h2 { font-size: 14px; color: var(--app-text); margin-bottom: 4px; }
+    .seo-guide-box ul { padding-left: 18px; margin-top: 6px; }
+
+    /* Phone Frame Mode */
+    body.phone-frame-mode .phone-chassis {
+      width: min(390px, calc(100% - 20px)); height: min(844px, calc(100% - 16px));
+      border-radius: clamp(36px, 6vh, 52px); padding: 10px;
+      background: linear-gradient(145deg, #323644, #16181f 45%, #262934);
+      box-shadow: 0 35px 90px rgba(0, 0, 0, 0.8);
+    }
+    body.phone-frame-mode .hw-btn { display: block; position: absolute; background: #323644; border-radius: 3px; cursor: pointer; }
+    body.phone-frame-mode .btn-action { left: -3px; top: 15%; width: 3px; height: 26px; }
+    body.phone-frame-mode .btn-vol-up { left: -3px; top: 21%; width: 3px; height: 48px; }
+    body.phone-frame-mode .btn-vol-down { left: -3px; top: 29%; width: 3px; height: 48px; }
+    body.phone-frame-mode .btn-power { right: -3px; top: 24%; width: 3px; height: 70px; }
+    body.phone-frame-mode .phone-screen { border-radius: clamp(28px, 4.8vh, 42px); }
+    body.phone-frame-mode .status-bar { height: 44px; padding: 8px 18px 0; background: transparent; backdrop-filter: none; border-bottom: none; }
+    body.phone-frame-mode .sb-date-mini, body.phone-frame-mode .desktop-hint-card, body.phone-frame-mode .page-nav-arrow, body.phone-frame-mode .dock-divider, body.phone-frame-mode .net-speed-tag, body.phone-frame-mode .view-mode-btn span { display: none !important; }
+    body.phone-frame-mode .home-workspace { display: flex; flex-direction: column; padding: 6px 0 0; gap: 8px; }
+    body.phone-frame-mode .widgets-column { padding: 0 14px; gap: 8px; }
+    body.phone-frame-mode .clock-widget, body.phone-frame-mode .weather-widget { min-height: 92px; padding: 11px 13px; }
+    body.phone-frame-mode .app-page { padding: 4px 16px; gap: clamp(8px, 1.5vh, 14px) 10px; }
+    body.phone-frame-mode .app-icon { width: clamp(44px, 6.2vh, 56px); height: clamp(44px, 6.2vh, 56px); border-radius: 15px; }
+    body.phone-frame-mode .dock-area { padding: 2px 12px 8px; }
+    body.phone-frame-mode .dock-bar { width: 100%; min-width: 0; justify-content: space-between; padding: 8px 12px; gap: 6px; border-radius: 24px; }
+    body.phone-frame-mode .dock-bar .app-icon { width: clamp(42px, 6vh, 52px); height: clamp(42px, 6vh, 52px); border-radius: 14px; }
+    body.phone-frame-mode .win-traffic-lights { display: none; }
+
+    /* Mini App Controls */
+    .split-app-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    body.phone-frame-mode .split-app-layout { grid-template-columns: 1fr; }
+    .calc-wrap { display: flex; flex-direction: column; gap: 10px; }
+    .calc-display { background: var(--app-card); border: 1px solid var(--app-border); border-radius: 20px; padding: 14px 18px; text-align: right; min-height: 92px; }
+    .calc-expr { font-size: 13px; color: var(--app-subtext); min-height: 18px; font-family: 'JetBrains Mono', monospace; }
+    .calc-val { font-size: clamp(28px, 4.5vh, 38px); font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .calc-btn { height: clamp(42px, 6.2vh, 52px); border-radius: 14px; border: none; font-size: 18px; font-weight: 600; cursor: pointer; background: var(--app-card); color: var(--app-text); }
+    .calc-btn.op { background: var(--accent-soft); color: var(--accent); }
+    .calc-btn.fn { background: rgba(148, 163, 184, 0.16); color: var(--app-subtext); }
+    .calc-btn.eq { background: var(--accent); color: #fff; }
+    .calc-btn.zero { grid-column: span 2; }
+    .calc-history-panel { background: var(--app-card); border: 1px solid var(--app-border); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    body.phone-frame-mode .calc-history-panel { display: none; }
+
+    .notes-input, .notes-textarea { width: 100%; background: var(--app-card); border: 1px solid var(--app-border); color: var(--app-text); border-radius: 13px; padding: 10px 13px; font-family: inherit; font-size: 13.5px; outline: none; }
+    .notes-textarea { min-height: 96px; resize: none; margin-bottom: 10px; }
+    .btn-primary { background: var(--accent); color: #fff; border: none; border-radius: 12px; padding: 10px 15px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .note-card { background: var(--app-card); border: 1px solid var(--app-border); border-radius: 15px; padding: 12px 14px; margin-bottom: 9px; position: relative; }
+    .note-del { position: absolute; top: 10px; right: 10px; background: rgba(239, 68, 68, 0.14); color: #ef4444; border: none; width: 24px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+    .settings-group { background: var(--app-card); border: 1px solid var(--app-border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
+    .settings-group-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--app-subtext); margin-bottom: 10px; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; }
+    .setting-row + .setting-row { border-top: 1px solid var(--app-border); margin-top: 6px; padding-top: 10px; }
+    .toggle-switch { width: 44px; height: 26px; border-radius: 99px; background: rgba(148, 163, 184, 0.3); position: relative; cursor: pointer; border: none; }
+    .toggle-switch.on { background: var(--accent); }
+    .toggle-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.25s var(--spring); }
+    .toggle-switch.on::after { transform: translateX(18px); }
+    .wp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .wp-swatch { height: 58px; border-radius: 14px; cursor: pointer; border: 2.5px solid transparent; position: relative; overflow: hidden; }
+    .wp-swatch.selected { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+    .range-slider { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .cam-viewfinder { border-radius: 20px; position: relative; overflow: hidden; background: #05070c; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; min-height: 250px; }
+    .cam-live-feed { position: absolute; inset: 0; background: radial-gradient(circle at 35% 35%, rgba(56, 189, 248, 0.35), transparent 50%), radial-gradient(circle at 70% 65%, rgba(244, 114, 182, 0.35), transparent 55%), linear-gradient(160deg, #0f172a, #1e1b4b); }
+    .cam-grid-lines { position: absolute; inset: 0; background-image: linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px); background-size: 33.33% 33.33%; pointer-events: none; }
+    .cam-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+    .cam-controls { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-around; padding-top: 10px; }
+    .shutter-btn { width: 56px; height: 56px; border-radius: 50%; background: #fff; border: 4px solid rgba(255, 255, 255, 0.4); cursor: pointer; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+    .gal-item { aspect-ratio: 1; border-radius: 15px; overflow: hidden; position: relative; }
+    .gal-item span { position: absolute; bottom: 7px; left: 7px; font-size: 10px; font-weight: 600; background: rgba(0,0,0,0.55); color: #fff; padding: 3px 8px; border-radius: 99px; }
+
+    .lock-screen { position: fixed; inset: 0; z-index: 80; background: rgba(5, 7, 14, 0.94); backdrop-filter: blur(24px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; cursor: pointer; }
+    .lock-screen.locked { opacity: 1; pointer-events: auto; }
+    .lock-time { font-size: clamp(48px, 9vh, 72px); font-weight: 200; }
+
+    @media (max-width: 860px) {
+      .home-workspace { grid-template-columns: 1fr; padding: 8px 14px 4px; gap: 10px; }
+      .desktop-hint-card, .view-mode-switch, .sb-date-mini, .net-speed-tag { display: none; }
+      .split-app-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="phone-chassis" id="phoneChassis">
+      <div class="hw-btn btn-action" onclick="toggleSilentMode()"></div>
+      <div class="hw-btn btn-vol-up" onclick="adjustVolume(12)"></div>
+      <div class="hw-btn btn-vol-down" onclick="adjustVolume(-12)"></div>
+      <div class="hw-btn btn-power" onclick="toggleLockScreen()"></div>
+
+      <div class="phone-screen" id="phoneScreen">
+        <div class="wallpaper-layer wp-0" id="wallpaperLayer"></div>
+
+        <div class="lock-screen" id="lockScreen" onclick="toggleLockScreen()">
+          <i data-lucide="lock" size="26"></i>
+          <div class="lock-time" id="lockTime">09:41</div>
+          <div style="font-size:14px;font-weight:600">andu OS • Terkunci</div>
+          <div style="font-size:13px;opacity:0.65" id="lockDate">Sabtu, 5 Desember</div>
+        </div>
+
+        <div class="notif-toast" id="notifToast" onclick="handleToastClick()">
+          <div class="notif-toast-icon" id="toastIcon" style="background:linear-gradient(135deg,#6366f1,#4f46e5)"><i data-lucide="bell" size="18"></i></div>
+          <div class="notif-toast-body">
+            <div class="notif-toast-head"><span class="notif-toast-app" id="toastApp">andu OS</span><span>Baru saja</span></div>
+            <div class="notif-toast-title" id="toastTitle">Notifikasi Baru</div>
+            <div class="notif-toast-msg" id="toastMsg">Pesan sistem masuk.</div>
+          </div>
+        </div>
+
+        <div class="notif-drawer-backdrop" id="notifBackdrop" onclick="toggleNotifDrawer(false)"></div>
+        <div class="notif-drawer" id="notifDrawer">
+          <div class="nd-quick-grid">
+            <button class="nd-toggle active" id="ndWifiBtn" onclick="toggleSystemState('wifi')"><i data-lucide="wifi" size="16"></i><span id="ndWifiLabel">Wi-Fi 6E</span></button>
+            <button class="nd-toggle active" id="ndCellBtn" onclick="toggleSystemState('cellular')"><i data-lucide="signal" size="16"></i><span id="ndCellLabel">5G+ Aktif</span></button>
+            <button class="nd-toggle" id="ndDndBtn" onclick="toggleSystemState('dnd')"><i data-lucide="moon" size="16"></i><span>Fokus</span></button>
+            <button class="nd-toggle" id="ndChargeBtn" onclick="toggleSystemState('charging')"><i data-lucide="zap" size="16"></i><span id="ndChargeLabel">Isi Daya</span></button>
+          </div>
+          <div class="nd-telemetry">
+            <div class="nd-tel-item"><span>Jaringan</span><strong id="telNet">248 Mbps</strong></div>
+            <div class="nd-tel-item"><span>Baterai</span><strong id="telBat">86% • Normal</strong></div>
+            <div class="nd-tel-item"><span>Latensi</span><strong id="telPing">12 ms</strong></div>
+          </div>
+          <div class="nd-header">
+            <h3>Pusat Notifikasi (<span id="ndTotalCount">4</span>)</h3>
+            <div class="nd-actions">
+              <button class="nd-mini-btn" onclick="triggerSampleNotification()">+ Simulasi</button>
+              <button class="nd-mini-btn" onclick="clearAllNotifications()">Hapus Semua</button>
+            </div>
+          </div>
+          <div class="nd-list" id="ndList"></div>
+        </div>
+
+        <div class="status-bar">
+          <div class="sb-left">
+            <div class="brand-badge" onclick="toggleNotifDrawer()">
+              <span class="brand-dot" id="brandDot"></span>
+              <span>andu</span>
+            </div>
+            <span class="sb-time" id="sbTime">09:41</span>
+            <span class="sb-date-mini" id="sbDateMini">Sab, 5 Des</span>
+          </div>
+          <div class="sb-right">
+            <div class="view-mode-switch">
+              <button class="view-mode-btn active" id="btnModeDesktop" onclick="setViewMode('desktop')"><i data-lucide="monitor" size="13"></i><span>Desktop</span></button>
+              <button class="view-mode-btn" id="btnModePhone" onclick="setViewMode('phone')"><i data-lucide="smartphone" size="13"></i><span>Frame HP</span></button>
+            </div>
+            <div class="sys-indicators-pill" onclick="toggleNotifDrawer()">
+              <div class="signal-bars" id="signalBars"><span></span><span></span><span></span><span></span></div>
+              <span class="net-type-tag" id="netTypeTag">5G+</span>
+              <i data-lucide="wifi" size="14" id="sbWifiIcon"></i>
+              <span class="net-speed-tag" id="netSpeedTag">248 Mbps</span>
+              <div class="battery-wrap">
+                <span class="battery-pct" id="sbBattery">86%</span>
+                <div class="battery-icon" id="batteryIcon"><div class="battery-fill" id="batteryFill"></div><span class="bolt-icon">⚡</span></div>
+              </div>
+            </div>
+            <button class="notif-bell-btn" onclick="toggleNotifDrawer()"><i data-lucide="bell" size="15"></i><span class="notif-count-badge" id="notifBadge">4</span></button>
+          </div>
+        </div>
+
+        <div class="dynamic-island-wrap">
+          <div class="dynamic-island" id="dynamicIsland" onclick="toggleDynamicIsland()">
+            <div class="di-compact">
+              <div class="di-mini-art"><i data-lucide="disc-3" size="12"></i></div>
+              <span class="di-mini-track" id="diMiniTrack">Midnight Horizon</span>
+              <div class="di-wave" id="diWave"><span></span><span></span><span></span><span></span></div>
+            </div>
+            <div class="di-expanded" onclick="event.stopPropagation()">
+              <div class="di-top-row">
+                <div class="di-cover" id="diCover"><i data-lucide="music" size="22"></i></div>
+                <div class="di-info"><div class="di-title" id="diTitle">Midnight Horizon</div><div class="di-artist" id="diArtist">andu Soundscapes • Spatial</div></div>
+                <button class="di-close-btn" onclick="closeDynamicIsland()"><i data-lucide="x" size="14"></i></button>
+              </div>
+              <div class="di-controls">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <button class="di-ctrl-btn" onclick="prevTrack()"><i data-lucide="skip-back" size="15"></i></button>
+                  <button class="di-ctrl-btn primary" onclick="togglePlay()" id="diPlayBtn"><i data-lucide="play" size="16"></i></button>
+                  <button class="di-ctrl-btn" onclick="nextTrack()"><i data-lucide="skip-forward" size="15"></i></button>
+                </div>
+                <div class="di-quick-pills">
+                  <button class="di-pill" id="pillFocus" onclick="toggleSystemState('dnd')">Fokus</button>
+                  <button class="di-pill" onclick="cycleWallpaper()">Wallpaper</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-workspace">
+          <div class="widgets-column">
+            <div class="widget-top-row">
+              <div class="glass-card clock-widget">
+                <div class="cw-day" id="cwDay">SABTU</div>
+                <div class="cw-time" id="cwTime">09:41</div>
+                <div class="cw-date" id="cwDate">5 Desember 2026</div>
+              </div>
+              <div class="glass-card weather-widget" onclick="cycleWeather()">
+                <div class="ww-header">
+                  <span class="ww-loc"><i data-lucide="map-pin" size="11"></i> <span id="wwCity">Bekasi</span></span>
+                  <i data-lucide="sun" size="18" id="wwIcon" style="color:#fde047"></i>
+                </div>
+                <div class="ww-temp" id="wwTemp">31°</div>
+                <div class="ww-desc" id="wwDesc">Cerah Berawan • H:33° L:25°</div>
+              </div>
+            </div>
+            <div class="glass-card music-widget">
+              <div class="mw-art" id="mwArt"><div class="mw-eq" id="mwEq"><span></span><span></span><span></span><span></span></div></div>
+              <div class="mw-meta">
+                <div class="mw-title" id="mwTitle">Midnight Horizon</div>
+                <div class="mw-artist" id="mwArtist">andu Soundscapes</div>
+                <div class="mw-progress"><div class="mw-progress-fill" id="mwProgress"></div></div>
+              </div>
+              <div class="mw-btns">
+                <button class="mw-btn" onclick="prevTrack()"><i data-lucide="skip-back" size="14"></i></button>
+                <button class="mw-btn play" onclick="togglePlay()" id="mwPlayBtn"><i data-lucide="play" size="15"></i></button>
+                <button class="mw-btn" onclick="nextTrack()"><i data-lucide="skip-forward" size="14"></i></button>
+              </div>
+            </div>
+            <div class="glass-card desktop-hint-card">
+              <div class="dh-left"><i data-lucide="maximize-2" size="15" style="color:#a5b4fc"></i><span><strong>andu OS</strong> • SEO &amp; Auto-Fit <span class="dh-kbd">Esc</span></span></div>
+              <button class="di-pill" onclick="toggleNotifDrawer()">Notifikasi</button>
+            </div>
+          </div>
+
+          <div class="launcher-column">
+            <div class="pages-viewport" id="pagesViewport">
+              <div class="pages-track" id="pagesTrack">
+                <div class="app-page" id="appPage0"></div>
+                <div class="app-page" id="appPage1"></div>
+              </div>
+            </div>
+            <div class="page-controls-bar">
+              <button class="page-nav-arrow" onclick="goToPage(0)"><i data-lucide="chevron-left" size="14"></i></button>
+              <div class="page-dots">
+                <div class="page-dot active" id="dot0" onclick="goToPage(0)"></div>
+                <div class="page-dot" id="dot1" onclick="goToPage(1)"></div>
+              </div>
+              <button class="page-nav-arrow" onclick="goToPage(1)"><i data-lucide="chevron-right" size="14"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dock-area">
+          <div class="dock-bar" id="dockBar"></div>
+          <div class="home-indicator-zone" onclick="goHome()"><div class="home-indicator"></div></div>
+        </div>
+
+        <div class={`app-backdrop ${initialAppId ? 'open' : ''}`} id="appBackdrop" onclick="goHome()"></div>
+
+        <!-- Pre-rendered SEO App Window (open on direct route visit, or via SPA navigation) -->
+        <div class={`app-window ${initialAppId ? 'open' : ''}`} id="appWindow" data-initial-app={initialAppId || ''}>
+          <div class="app-header">
+            <div class="win-traffic-lights">
+              <button class="win-dot close" onclick="goHome()"></button>
+              <button class="win-dot min" onclick="goHome()"></button>
+              <button class="win-dot max" onclick="toggleMaximizeApp()"></button>
+            </div>
+            <div class="app-header-title" id="appHeaderTitle">
+              {appMeta ? <><i data-lucide={appMeta.icon} size="17" style="color:var(--accent)"></i> <span>{appMeta.name}</span></> : 'Aplikasi'}
+            </div>
+            <a href={base} class="app-close-pill" style="text-decoration:none" onclick="event.preventDefault(); goHome();">
+              <i data-lucide="grid" size="13"></i> Home
+            </a>
+          </div>
+          <div class="app-body" id="appBody">
+            <slot />
+          </div>
+          <div class="app-bottom-bar" onclick="goHome()"><div class="bar"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script define:vars={{ ALL_APPS, base, initialAppId }}>
+    const APPS_PAGE_1 = ALL_APPS.filter(a => a.page === 0);
+    const APPS_PAGE_2 = ALL_APPS.filter(a => a.page === 1);
+    const DOCK_APPS = ALL_APPS.filter(a => a.page === 'dock');
+
+    const TRACKS = [
+      { title: 'Midnight Horizon', artist: 'andu Soundscapes • Spatial', grad: 'linear-gradient(135deg, #6366f1, #ec4899)', dur: '3:42' },
+      { title: 'Neon Rain in Tokyo', artist: 'Synthwave Collective', grad: 'linear-gradient(135deg, #06b6d4, #3b82f6)', dur: '4:15' },
+      { title: 'Velvet Morning', artist: 'Lo-Fi Chill Beats', grad: 'linear-gradient(135deg, #f59e0b, #ef4444)', dur: '2:58' },
+      { title: 'Emerald Drift', artist: 'Ambient Architects', grad: 'linear-gradient(135deg, #10b981, #0d9488)', dur: '5:04' }
+    ];
+
+    const WEATHERS = [
+      { city: 'Bekasi', temp: '31°', desc: 'Cerah Berawan • H:33° L:25°', icon: 'sun', color: '#fde047' },
+      { city: 'Jakarta', temp: '30°', desc: 'Berawan Sebagian • H:32° L:24°', icon: 'cloud-sun', color: '#bae6fd' },
+      { city: 'Bandung', temp: '22°', desc: 'Sejuk Berkabut • H:24° L:17°', icon: 'cloud', color: '#e2e8f0' },
+      { city: 'Bali', temp: '29°', desc: 'Cerah Tropis • H:31° L:25°', icon: 'sun', color: '#facc15' }
+    ];
+
+    const WALLPAPERS = [
+      { id: 0, name: 'andu Nebula', cls: 'wp-0' },
+      { id: 1, name: 'Sunset Glow', cls: 'wp-1' },
+      { id: 2, name: 'Emerald Ocean', cls: 'wp-2' },
+      { id: 3, name: 'Sky Aurora', cls: 'wp-3' },
+      { id: 4, name: 'Obsidian Pro', cls: 'wp-4' },
+      { id: 5, name: 'Pastel Dream', cls: 'wp-5' }
+    ];
+
+    const state = {
+      viewMode: 'desktop',
+      currentPage: 0,
+      trackIndex: 0,
+      isPlaying: false,
+      progress: 42,
+      weatherIndex: 0,
+      wallpaperIndex: 0,
+      theme: 'dark',
+      brightness: 100,
+      volume: 65,
+      silent: false,
+      locked: false,
+      wifi: true,
+      cellular: true,
+      dnd: false,
+      charging: false,
+      batteryLevel: 86,
+      netSpeed: 248,
+      ping: 12,
+      notifDrawerOpen: false,
+      lastToastAppId: null,
+      notifications: [
+        { id: 101, app: 'Pesan', appId: 'messages', title: 'Raka Pratama', msg: 'Rute SEO per aplikasi di andu OS sudah aktif!', time: '2m lalu', unread: true, icon: 'message-circle', bg: 'linear-gradient(135deg,#3b82f6,#2563eb)' },
+        { id: 102, app: 'Telepon', appId: 'phone', title: 'Panggilan Tak Terjawab', msg: 'Dina Larasati • Kantor (09:30)', time: '11m lalu', unread: true, icon: 'phone-missed', bg: 'linear-gradient(135deg,#22c55e,#16a34a)' },
+        { id: 103, app: 'App Market', appId: 'store', title: '2 Pembaruan Tersedia', msg: 'andu AI & Kalkulator Pro siap diperbarui.', time: '34m lalu', unread: true, icon: 'shopping-bag', bg: 'linear-gradient(135deg,#06b6d4,#0284c7)' },
+        { id: 104, app: 'Cuaca', appId: 'weather', title: 'Info Cuaca Bekasi', msg: 'Cerah berawan sepanjang pagi dengan suhu 31°C.', time: '1j lalu', unread: false, icon: 'sun', bg: 'linear-gradient(135deg,#0ea5e9,#2563eb)' }
+      ],
+      activeApp: initialAppId || null,
+      appMaximized: false,
+      calcExpr: '',
+      calcCurrent: '0',
+      calcHistory: ['125 × 8 = 1000', '45000 + 12500 = 57500'],
+      notes: JSON.parse(localStorage.getItem('andu_notes') || 'null') || [
+        { id: 1, title: 'Selamat Datang di andu OS (Astro)', body: 'Setiap aplikasi memiliki URL tersendiri agar mudah di-crawl mesin pencari di GitHub Pages.', date: 'Hari ini, 09:41' }
+      ],
+      photos: [
+        { title: 'Aurora Borealis', grad: 'linear-gradient(135deg, #06b6d4, #4f46e5, #ec4899)' },
+        { title: 'Senja di Puncak', grad: 'linear-gradient(135deg, #f97316, #db2777, #312e81)' },
+        { title: 'Hutan Pinus', grad: 'linear-gradient(135deg, #10b981, #065f46, #0f172a)' }
+      ],
+      camFilter: 'none'
+    };
+
+    function syncViewportHeight() {
+      document.documentElement.style.setProperty('--vh', `${window.innerHeight * 0.01}px`);
+    }
+
+    function init() {
+      syncViewportHeight();
+      window.addEventListener('resize', syncViewportHeight);
+      renderLauncherIcons();
+      updateClock();
+      setInterval(updateClock, 1000);
+      setInterval(tickRealisticIndicators, 3200);
+      renderNotifications();
+      updateSystemIndicatorsUI();
+
+      // Hydrate interactive controls if opened directly via SSR/SSG route
+      if (state.activeApp) {
+        const bodyEl = document.getElementById('appBody');
+        if (bodyEl && !bodyEl.querySelector('[data-hydrated]')) {
+          bodyEl.innerHTML = renderInteractiveAppHTML(state.activeApp);
+        }
+      }
+      lucide.createIcons();
+    }
+
+    function renderLauncherIcons() {
+      document.getElementById('appPage0').innerHTML = APPS_PAGE_1.map(a => createAppAnchor(a, true)).join('');
+      document.getElementById('appPage1').innerHTML = APPS_PAGE_2.map(a => createAppAnchor(a, true)).join('');
+      document.getElementById('dockBar').innerHTML = DOCK_APPS.map((a, idx) =>
+        (idx === 2 ? '<div class="dock-divider"></div>' : '') + createAppAnchor(a, false)
+      ).join('');
+    }
+
+    function createAppAnchor(app, showLabel) {
+      const href = `${base}${app.slug}/`;
+      const badge = app.badge ? `<span class="app-badge">${app.badge}</span>` : '';
+      return `
+        <a href="${href}" class="app-item" title="${app.name}" onclick="event.preventDefault(); navigateToApp('${app.id}', true)">
+          <div class="app-icon" style="background:${app.bg}">
+            <i data-lucide="${app.icon}" size="24"></i>
+            ${badge}
+          </div>
+          ${showLabel ? `<span class="app-label">${app.name}</span>` : ''}
+        </a>
+      `;
+    }
+
+    function navigateToApp(appId, pushUrl = true) {
+      if (appId === 'wallpaper') {
+        cycleWallpaper();
+        return;
+      }
+      const appObj = ALL_APPS.find(a => a.id === appId);
+      if (!appObj) return;
+      state.activeApp = appId;
+      toggleNotifDrawer(false);
+
+      if (pushUrl && window.history && window.history.pushState) {
+        window.history.pushState({ appId }, appObj.seoTitle, `${base}${appObj.slug}/`);
+      }
+      document.title = appObj.seoTitle;
+
+      document.getElementById('appHeaderTitle').innerHTML = `<i data-lucide="${appObj.icon}" size="17" style="color:var(--accent)"></i> <span>${appObj.name}</span>`;
+      document.getElementById('appBody').innerHTML = renderInteractiveAppHTML(appId);
+      document.getElementById('appBackdrop').classList.add('open');
+      document.getElementById('appWindow').classList.add('open');
+      lucide.createIcons();
+    }
+
+    function goHome() {
+      state.activeApp = null;
+      if (window.history && window.history.pushState) {
+        window.history.pushState({}, 'andu OS — Interactive Workspace', base);
+      }
+      document.title = 'andu OS — Interactive Desktop & Mobile Workspace';
+      document.getElementById('appWindow').classList.remove('open');
+      document.getElementById('appBackdrop').classList.remove('open');
+    }
+
+    window.addEventListener('popstate', () => {
+      const clean = window.location.pathname.replace(base, '').replace(/\/+$/, '');
+      const matched = ALL_APPS.find(a => a.slug === clean);
+      if (matched) navigateToApp(matched.id, false);
+      else {
+        state.activeApp = null;
+        document.getElementById('appWindow').classList.remove('open');
+        document.getElementById('appBackdrop').classList.remove('open');
+      }
+    });
+
+    function renderInteractiveAppHTML(appId) {
+      const appObj = ALL_APPS.find(a => a.id === appId) || ALL_APPS[0];
+      const seoPanel = `
+        <section class="seo-guide-box">
+          <h2>${escapeHTML(appObj.guideTitle)}</h2>
+          <p>${escapeHTML(appObj.guideSummary)}</p>
+          <ul>${appObj.features.map(f => `<li>${escapeHTML(f)}</li>`).join('')}</ul>
+        </section>
+      `;
+
+      let toolHTML = '';
+      if (appId === 'calculator') {
+        toolHTML = `
+          <div class="split-app-layout">
+            <div class="calc-wrap">
+              <div class="calc-display">
+                <div class="calc-expr" id="calcExpr">${state.calcExpr}</div>
+                <div class="calc-val" id="calcVal">${state.calcCurrent}</div>
+              </div>
+              <div class="calc-grid">
+                <button class="calc-btn fn" onclick="calcInput('AC')">AC</button>
+                <button class="calc-btn fn" onclick="calcInput('DEL')">⌫</button>
+                <button class="calc-btn fn" onclick="calcInput('%')">%</button>
+                <button class="calc-btn op" onclick="calcInput('÷')">÷</button>
+                <button class="calc-btn" onclick="calcInput('7')">7</button>
+                <button class="calc-btn" onclick="calcInput('8')">8</button>
+                <button class="calc-btn" onclick="calcInput('9')">9</button>
+                <button class="calc-btn op" onclick="calcInput('×')">×</button>
+                <button class="calc-btn" onclick="calcInput('4')">4</button>
+                <button class="calc-btn" onclick="calcInput('5')">5</button>
+                <button class="calc-btn" onclick="calcInput('6')">6</button>
+                <button class="calc-btn op" onclick="calcInput('−')">−</button>
+                <button class="calc-btn" onclick="calcInput('1')">1</button>
+                <button class="calc-btn" onclick="calcInput('2')">2</button>
+                <button class="calc-btn" onclick="calcInput('3')">3</button>
+                <button class="calc-btn op" onclick="calcInput('+')">+</button>
+                <button class="calc-btn zero" onclick="calcInput('0')">0</button>
+                <button class="calc-btn" onclick="calcInput('.')">.</button>
+                <button class="calc-btn eq" onclick="calcInput('=')">=</button>
+              </div>
+            </div>
+            <div class="calc-history-panel" id="calcHistoryList">
+              <div class="settings-group-title" style="margin-bottom:2px">Riwayat Hitung</div>
+              ${state.calcHistory.map(h => `<div style="padding:8px 11px;border-radius:11px;background:var(--app-bg);font-family:'JetBrains Mono',monospace;font-size:12px;">${escapeHTML(h)}</div>`).join('')}
+            </div>
+          </div>
+        `;
+      } else if (appId === 'notes') {
+        toolHTML = `
+          <div class="split-app-layout">
+            <div class="settings-group" style="margin-bottom:0">
+              <div class="settings-group-title">Catatan Baru</div>
+              <input id="noteTitleInput" class="notes-input" placeholder="Judul catatan..." style="margin-bottom:8px" />
+              <textarea id="noteBodyInput" class="notes-textarea" placeholder="Tulis catatan..."></textarea>
+              <button class="btn-primary" style="width:100%" onclick="addNote()">Simpan Catatan</button>
+            </div>
+            <div id="notesList">${renderNotesList()}</div>
+          </div>
+        `;
+      } else if (appId === 'settings') {
+        toolHTML = `
+          <div class="settings-group">
+            <div class="settings-group-title">Preferensi Tampilan</div>
+            <div class="setting-row"><span>Mode Gelap</span><button class="toggle-switch ${state.theme==='dark'?'on':''}" onclick="toggleTheme()"></button></div>
+            <div class="setting-row"><span>Mode Frame HP</span><button class="toggle-switch ${state.viewMode==='phone'?'on':''}" onclick="setViewMode(state.viewMode==='phone'?'desktop':'phone')"></button></div>
+            <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+              <span>Kecerahan (<strong id="brightVal">${state.brightness}%</strong>)</span>
+              <input type="range" min="40" max="115" value="${state.brightness}" class="range-slider" oninput="setBrightness(this.value)" />
+            </div>
+          </div>
+          <div class="wp-grid">
+            ${WALLPAPERS.map(w => `<div class="wp-swatch ${w.cls} ${state.wallpaperIndex===w.id?'selected':''}" onclick="applyWallpaper(${w.id});navigateToApp('settings',false)"></div>`).join('')}
+          </div>
+        `;
+      } else if (appId === 'camera' || appId === 'gallery') {
+        toolHTML = `
+          <div class="cam-viewfinder">
+            <div class="cam-live-feed" id="camFeed" style="filter:${state.camFilter}"></div>
+            <div class="cam-grid-lines"></div>
+            <div class="cam-flash" id="camFlash"></div>
+            <div style="position:relative;z-index:2;display:flex;gap:6px;">
+              <button class="di-pill" onclick="setCamFilter('none')">Normal</button>
+              <button class="di-pill" onclick="setCamFilter('hue-rotate(90deg) saturate(1.4)')">Vivid</button>
+              <button class="di-pill" onclick="setCamFilter('grayscale(1) contrast(1.2)')">Mono</button>
+            </div>
+            <div class="cam-controls">
+              <button class="shutter-btn" onclick="capturePhoto()"></button>
+            </div>
+          </div>
+          <div class="gallery-grid" id="galGrid">
+            ${state.photos.map(p => `<div class="gal-item" style="background:${p.grad};filter:${p.filter||'none'}"><span>${escapeHTML(p.title)}</span></div>`).join('')}
+          </div>
+        `;
+      }
+
+      return `<div data-hydrated="true">${toolHTML}${seoPanel}</div>`;
+    }
+
+    // Core helpers
+    function updateClock() {
+      const now = new Date();
+      const t = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+      const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      document.getElementById('sbTime').textContent = t;
+      document.getElementById('cwTime').textContent = t;
+      document.getElementById('lockTime').textContent = t;
+      document.getElementById('cwDay').textContent = days[now.getDay()].toUpperCase();
+      document.getElementById('cwDate').textContent = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+    }
+
+    function tickRealisticIndicators() {
+      if (state.wifi || state.cellular) {
+        state.netSpeed = Math.max(80, Math.min(460, state.netSpeed + (Math.floor(Math.random()*40)-20)));
+        state.ping = Math.max(8, Math.min(35, state.ping + (Math.floor(Math.random()*6)-3)));
+      } else { state.netSpeed = 0; state.ping = 0; }
+      updateSystemIndicatorsUI();
+    }
+
+    function updateSystemIndicatorsUI() {
+      document.getElementById('signalBars').className = 'signal-bars' + (state.cellular ? '' : ' offline');
+      document.getElementById('netTypeTag').textContent = state.cellular ? '5G+' : 'SOS';
+      document.getElementById('sbWifiIcon').style.opacity = state.wifi ? '1' : '0.28';
+      document.getElementById('netSpeedTag').textContent = (state.wifi || state.cellular) ? `${state.netSpeed} Mbps` : 'Offline';
+      document.getElementById('sbBattery').textContent = `${state.batteryLevel}%`;
+      document.getElementById('batteryFill').style.width = `${state.batteryLevel}%`;
+      document.getElementById('batteryIcon').classList.toggle('charging', state.charging);
+      if (document.getElementById('telNet')) {
+        document.getElementById('telNet').textContent = `${state.netSpeed} Mbps`;
+        document.getElementById('telBat').textContent = `${state.batteryLevel}% • ${state.charging?'Charging':'Normal'}`;
+        document.getElementById('telPing').textContent = `${state.ping} ms`;
+      }
+    }
+
+    function toggleSystemState(k) { state[k] = !state[k]; updateSystemIndicatorsUI(); }
+    function toggleNotifDrawer(force) {
+      state.notifDrawerOpen = typeof force === 'boolean' ? force : !state.notifDrawerOpen;
+      document.getElementById('notifDrawer').classList.toggle('open', state.notifDrawerOpen);
+      document.getElementById('notifBackdrop').classList.toggle('open', state.notifDrawerOpen);
+      if (state.notifDrawerOpen) { state.notifications.forEach(n => n.unread = false); renderNotifications(); }
+    }
+    function pushNotification(item) {
+      state.notifications.unshift({ id: Date.now()+Math.random(), app: item.app||'andu OS', appId: item.appId||null, title: item.title, msg: item.msg, time: 'Baru saja', unread: true, icon: item.icon||'bell', bg: item.bg||'linear-gradient(135deg,#6366f1,#4f46e5)' });
+      renderNotifications();
+      if (!state.dnd) {
+        state.lastToastAppId = item.appId || null;
+        document.getElementById('toastApp').textContent = item.app || 'andu OS';
+        document.getElementById('toastTitle').textContent = item.title;
+        document.getElementById('toastMsg').textContent = item.msg;
+        document.getElementById('notifToast').classList.add('visible');
+        setTimeout(() => document.getElementById('notifToast').classList.remove('visible'), 3800);
+      }
+    }
+    function handleToastClick() { document.getElementById('notifToast').classList.remove('visible'); if (state.lastToastAppId) navigateToApp(state.lastToastAppId, true); }
+    function triggerSampleNotification() { pushNotification({ app: 'andu OS', appId: 'notes', title: 'Pengingat Catatan', msg: 'Semua halaman aplikasi sudah ter-render statis untuk SEO.', icon: 'sparkles' }); }
+    function clearAllNotifications() { state.notifications = []; renderNotifications(); }
+    function renderNotifications() {
+      const unread = state.notifications.filter(n => n.unread).length;
+      const badge = document.getElementById('notifBadge');
+      badge.textContent = unread; badge.classList.toggle('hidden', unread === 0);
+      document.getElementById('ndTotalCount').textContent = state.notifications.length;
+      document.getElementById('ndList').innerHTML = state.notifications.length ? state.notifications.map(n => `
+        <div class="nd-card ${n.unread?'unread':''}" onclick="toggleNotifDrawer(false);${n.appId?`navigateToApp('${n.appId}',true)`:''}">
+          <div class="nd-card-icon" style="background:${n.bg}"><i data-lucide="${n.icon}" size="16"></i></div>
+          <div class="nd-card-body"><div class="nd-card-top"><span>${escapeHTML(n.app)}</span><span>${escapeHTML(n.time)}</span></div><div class="nd-card-title">${escapeHTML(n.title)}</div><div class="nd-card-desc">${escapeHTML(n.msg)}</div></div>
+        </div>
+      `).join('') : '<div style="text-align:center;padding:20px;opacity:0.6;font-size:12px">Tidak ada notifikasi.</div>';
+      lucide.createIcons();
+    }
+
+    function setViewMode(m) { state.viewMode = m; document.body.classList.toggle('phone-frame-mode', m === 'phone'); document.getElementById('btnModeDesktop').classList.toggle('active', m === 'desktop'); document.getElementById('btnModePhone').classList.toggle('active', m === 'phone'); }
+    function goToPage(p) { state.currentPage = Math.max(0, Math.min(1, p)); document.getElementById('pagesTrack').style.transform = `translateX(-${state.currentPage*50}%)`; document.getElementById('dot0').classList.toggle('active', state.currentPage===0); document.getElementById('dot1').classList.toggle('active', state.currentPage===1); }
+    function toggleDynamicIsland() { document.getElementById('dynamicIsland').classList.add('expanded'); }
+    function closeDynamicIsland() { document.getElementById('dynamicIsland').classList.remove('expanded'); }
+    function togglePlay() { state.isPlaying = !state.isPlaying; const ic = state.isPlaying ? 'pause' : 'play'; document.getElementById('mwPlayBtn').innerHTML = `<i data-lucide="${ic}" size="15"></i>`; document.getElementById('diPlayBtn').innerHTML = `<i data-lucide="${ic}" size="16"></i>`; lucide.createIcons(); }
+    function nextTrack() { state.trackIndex = (state.trackIndex+1)%TRACKS.length; document.getElementById('mwTitle').textContent = TRACKS[state.trackIndex].title; document.getElementById('diTitle').textContent = TRACKS[state.trackIndex].title; }
+    function prevTrack() { state.trackIndex = (state.trackIndex-1+TRACKS.length)%TRACKS.length; document.getElementById('mwTitle').textContent = TRACKS[state.trackIndex].title; document.getElementById('diTitle').textContent = TRACKS[state.trackIndex].title; }
+    function cycleWeather() { state.weatherIndex = (state.weatherIndex+1)%WEATHERS.length; const w = WEATHERS[state.weatherIndex]; document.getElementById('wwCity').textContent = w.city; document.getElementById('wwTemp').textContent = w.temp; document.getElementById('wwDesc').textContent = w.desc; }
+    function cycleWallpaper() { state.wallpaperIndex = (state.wallpaperIndex+1)%WALLPAPERS.length; applyWallpaper(state.wallpaperIndex); }
+    function applyWallpaper(i) { state.wallpaperIndex = i; document.getElementById('wallpaperLayer').className = `wallpaper-layer ${WALLPAPERS[i].cls}`; }
+    function toggleMaximizeApp() { state.appMaximized = !state.appMaximized; document.getElementById('appWindow').classList.toggle('maximized', state.appMaximized); }
+    function toggleLockScreen() { state.locked = !state.locked; document.getElementById('lockScreen').classList.toggle('locked', state.locked); }
+    function toggleSilentMode() { state.silent = !state.silent; pushNotification({ app: 'andu OS', title: state.silent ? 'Mode Hening' : 'Mode Dering', msg: 'Status suara diperbarui.' }); }
+    function adjustVolume() { pushNotification({ app: 'andu OS', title: 'Volume Sistem', msg: 'Pengaturan volume diperbarui.' }); }
+
+    function calcInput(val) {
+      if (val === 'AC') { state.calcExpr=''; state.calcCurrent='0'; }
+      else if (val === 'DEL') { state.calcCurrent = state.calcCurrent.length>1 ? state.calcCurrent.slice(0,-1) : '0'; }
+      else if (val === '%') { state.calcCurrent = String(parseFloat(state.calcCurrent)/100); }
+      else if (['+','−','×','÷'].includes(val)) { state.calcExpr = `${state.calcCurrent} ${val}`; state.calcCurrent = '0'; }
+      else if (val === '=' && state.calcExpr) {
+        const [aStr, op] = state.calcExpr.split(' '); const a = parseFloat(aStr); const b = parseFloat(state.calcCurrent);
+        let r = op==='+'?a+b:op==='−'?a-b:op==='×'?a*b:b!==0?a/b:'Error';
+        const fmt = typeof r==='number' ? String(Number(r.toFixed(6))) : r;
+        state.calcHistory.unshift(`${a} ${op} ${b} = ${fmt}`); state.calcExpr=''; state.calcCurrent=fmt;
+      } else { if (val==='.' && state.calcCurrent.includes('.')) return; state.calcCurrent = state.calcCurrent==='0' && val!=='.' ? val : state.calcCurrent+val; }
+      if (document.getElementById('calcExpr')) document.getElementById('calcExpr').textContent = state.calcExpr;
+      if (document.getElementById('calcVal')) document.getElementById('calcVal').textContent = state.calcCurrent;
+    }
+
+    function renderNotesList() {
+      return state.notes.map(n => `<div class="note-card"><button class="note-del" onclick="deleteNote(${n.id})">×</button><h4>${escapeHTML(n.title)}</h4><p style="font-size:12.5px;color:var(--app-subtext);margin-top:4px">${escapeHTML(n.body)}</p></div>`).join('');
+    }
+    function addNote() {
+      const t = document.getElementById('noteTitleInput').value.trim() || 'Catatan';
+      const b = document.getElementById('noteBodyInput').value.trim(); if (!b) return;
+      state.notes.unshift({ id: Date.now(), title: t, body: b, date: 'Baru saja' });
+      localStorage.setItem('andu_notes', JSON.stringify(state.notes));
+      document.getElementById('noteTitleInput').value = ''; document.getElementById('noteBodyInput').value = '';
+      document.getElementById('notesList').innerHTML = renderNotesList();
+    }
+    function deleteNote(id) { state.notes = state.notes.filter(n => n.id !== id); localStorage.setItem('andu_notes', JSON.stringify(state.notes)); document.getElementById('notesList').innerHTML = renderNotesList(); }
+    function toggleTheme() { state.theme = state.theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme', state.theme); }
+    function setBrightness(v) { state.brightness = v; document.documentElement.style.setProperty('--brightness', v/100); if (document.getElementById('brightVal')) document.getElementById('brightVal').textContent = `${v}%`; }
+    function setCamFilter(f) { state.camFilter = f; if (document.getElementById('camFeed')) document.getElementById('camFeed').style.filter = f; }
+    function capturePhoto() {
+      state.photos.unshift({ title: 'Foto Baru', grad: 'radial-gradient(circle at 35% 35%, #38bdf8, #4f46e5 55%, #ec4899)', filter: state.camFilter });
+      pushNotification({ app: 'Kamera', appId: 'gallery', title: 'Foto Tersimpan', msg: 'Hasil jepretan ditambahkan ke Galeri.' });
+      if (document.getElementById('galGrid')) document.getElementById('galGrid').innerHTML = state.photos.map(p => `<div class="gal-item" style="background:${p.grad};filter:${p.filter||'none'}"><span>${escapeHTML(p.title)}</span></div>`).join('');
+    }
+    function escapeHTML(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

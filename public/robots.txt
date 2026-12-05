@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://andu.my.id/sitemap.xml

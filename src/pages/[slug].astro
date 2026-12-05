@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ALL_APPS, type AppItem } from '../data/apps';
+
+export function getStaticPaths() {
+  return ALL_APPS.map((app) => ({
+    params: { slug: app.slug },
+    props: { app },
+  }));
+}
+
+interface Props {
+  app: AppItem;
+}
+
+const { app } = Astro.props;
+---
+<BaseLayout
+  title={app.seoTitle}
+  description={app.seoDescription}
+  canonicalPath={`/${app.slug}/`}
+  initialAppId={app.id}
+  appMeta={app}
+>
+  <section class="seo-guide-box">
+    <h1>{app.guideTitle}</h1>
+    <p>{app.guideSummary}</p>
+    <ul>
+      {app.features.map((feat) => (
+        <li>{feat}</li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
