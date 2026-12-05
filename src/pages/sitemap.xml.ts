@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { ALL_APPS } from '../data/apps';
 
 export const GET: APIRoute = ({ site }) => {
-  const origin = site ? site.toString().replace(/\/$/, '') : 'https://andu.my.id';
+  const origin = site ? site.toString().replace(/\/$/, '') : 'https://abdulsalamyunus.github.io';
   const base = import.meta.env.BASE_URL.endsWith('/')
     ? import.meta.env.BASE_URL
     : `${import.meta.env.BASE_URL}/`;
@@ -22,8 +22,7 @@ ${urls
     <priority>${loc.endsWith(base) ? '1.0' : '0.8'}</priority>
   </url>`
   )
-  .join('
-')}
+  .join('\n')}
 </urlset>`;
 
   return new Response(xml, {

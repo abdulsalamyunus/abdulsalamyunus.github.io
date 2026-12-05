@@ -21,9 +21,13 @@ const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 
-const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://andu.my.id';
+const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://abdulsalamyunus.github.io';
 const normalizedPath = canonicalPath.startsWith('/') ? canonicalPath.slice(1) : canonicalPath;
 const fullUrl = `${siteOrigin}${base}${normalizedPath}`;
+
+const page0Apps = ALL_APPS.filter((a) => a.page === 0);
+const page1Apps = ALL_APPS.filter((a) => a.page === 1);
+const dockApps = ALL_APPS.filter((a) => a.page === 'dock');
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -57,15 +61,17 @@ const jsonLd = {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script is:inline src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 
-  <style>
+  <style is:global>
     :root {
       --bg-stage: #06080f;
       --glass-bg: rgba(24, 28, 42, 0.44);
+      --glass-bg-strong: rgba(16, 19, 30, 0.78);
       --glass-border: rgba(255, 255, 255, 0.16);
       --glass-highlight: rgba(255, 255, 255, 0.28);
       --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.72);
       --app-bg: #0e1118;
       --app-card: #181c28;
       --app-card-hover: #222738;
@@ -82,6 +88,7 @@ const jsonLd = {
 
     html[data-theme="light"] {
       --glass-bg: rgba(255, 255, 255, 0.48);
+      --glass-bg-strong: rgba(255, 255, 255, 0.84);
       --glass-border: rgba(255, 255, 255, 0.65);
       --glass-highlight: rgba(255, 255, 255, 0.9);
       --app-bg: #f3f5f9;
@@ -134,6 +141,10 @@ const jsonLd = {
       position: relative;
       width: 100%;
       height: 100%;
+      border-radius: 0;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
       transition: all 0.45s var(--spring);
       z-index: 2;
       display: flex;
@@ -145,6 +156,7 @@ const jsonLd = {
       position: relative;
       width: 100%;
       height: 100%;
+      border-radius: 0;
       overflow: hidden;
       background: #0d1220;
       display: flex;
@@ -197,14 +209,18 @@ const jsonLd = {
       gap: 8px;
       font-size: 13px;
       font-weight: 600;
+      letter-spacing: -0.01em;
       color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.25);
       flex-shrink: 0;
       background: rgba(10, 14, 24, 0.24);
       backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .sb-left, .sb-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .sb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .sb-right { display: flex; align-items: center; justify-content: flex-end; gap: 7px; min-width: 0; }
 
     .brand-badge {
       display: inline-flex;
@@ -218,7 +234,10 @@ const jsonLd = {
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      transition: background 0.2s, transform 0.15s;
     }
+    .brand-badge:hover { background: rgba(255, 255, 255, 0.2); }
+    .brand-badge:active { transform: scale(0.96); }
 
     .brand-dot {
       width: 7px;
@@ -226,10 +245,17 @@ const jsonLd = {
       border-radius: 50%;
       background: #22c55e;
       box-shadow: 0 0 8px #22c55e;
+      animation: livePulse 2.2s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
     }
 
     .sb-time { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13.5px; white-space: nowrap; }
-    .sb-date-mini { font-size: 12px; opacity: 0.78; white-space: nowrap; }
+    .sb-date-mini { font-size: 12px; opacity: 0.78; font-weight: 500; white-space: nowrap; }
 
     .sys-indicators-pill {
       display: inline-flex;
@@ -241,17 +267,22 @@ const jsonLd = {
       border: 1px solid rgba(255, 255, 255, 0.14);
       cursor: pointer;
       white-space: nowrap;
+      transition: background 0.2s, transform 0.15s;
     }
+    .sys-indicators-pill:hover { background: rgba(255, 255, 255, 0.18); }
+    .sys-indicators-pill:active { transform: scale(0.97); }
 
     .signal-bars { display: inline-flex; align-items: flex-end; gap: 1.8px; height: 11px; }
-    .signal-bars span { width: 2.4px; border-radius: 1.5px; background: #fff; }
+    .signal-bars span { width: 2.4px; border-radius: 1.5px; background: #fff; transition: opacity 0.3s; }
     .signal-bars span:nth-child(1) { height: 4px; }
     .signal-bars span:nth-child(2) { height: 6.5px; }
     .signal-bars span:nth-child(3) { height: 9px; }
     .signal-bars span:nth-child(4) { height: 11px; }
     .signal-bars.offline span { opacity: 0.22; }
 
-    .net-type-tag, .net-speed-tag { font-size: 10px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+    .net-type-tag { font-size: 10px; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+    .net-speed-tag { font-size: 10px; font-weight: 600; opacity: 0.74; font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
     .battery-wrap { display: inline-flex; align-items: center; gap: 5px; }
     .battery-pct { font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .battery-icon {
@@ -262,47 +293,58 @@ const jsonLd = {
       content: ''; position: absolute; right: -3.5px; top: 50%; transform: translateY(-50%);
       width: 2px; height: 4.5px; border-radius: 0 1.5px 1.5px 0; background: rgba(255, 255, 255, 0.75);
     }
-    .battery-fill { height: 100%; width: 86%; background: #22c55e; border-radius: 1.5px; transition: width 0.4s ease; }
+    .battery-fill { height: 100%; width: 86%; background: #22c55e; border-radius: 1.5px; transition: width 0.4s ease, background 0.3s ease; }
     .battery-icon.charging .battery-fill { background: #38bdf8; }
     .battery-icon.low .battery-fill { background: #ef4444; }
-    .bolt-icon { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-size: 8px; }
+    .bolt-icon { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-size: 8px; color: #fff; text-shadow: 0 0 3px #000; }
     .battery-icon.charging .bolt-icon { display: flex; }
 
     .notif-bell-btn {
       position: relative; width: 30px; height: 30px; border-radius: 50%;
       background: rgba(255, 255, 255, 0.11); border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer;
+      color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+      transition: background 0.2s, transform 0.15s;
     }
+    .notif-bell-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .notif-bell-btn:active { transform: scale(0.92); }
     .notif-count-badge {
       position: absolute; top: -3px; right: -3px; min-width: 16px; height: 16px; padding: 0 4px;
       border-radius: 99px; background: #ef4444; color: #fff; font-size: 9.5px; font-weight: 800;
       display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.6);
+      transition: transform 0.25s var(--bounce), opacity 0.2s;
     }
-    .notif-count-badge.hidden { display: none; }
+    .notif-count-badge.hidden { transform: scale(0); opacity: 0; pointer-events: none; }
 
     .view-mode-switch {
       display: inline-flex; align-items: center; background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 99px; padding: 2px; gap: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 99px; padding: 2px; gap: 2px; flex-shrink: 0;
     }
     .view-mode-btn {
       border: none; background: transparent; color: rgba(255, 255, 255, 0.72);
       font-family: inherit; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px;
       cursor: pointer; display: flex; align-items: center; gap: 4px; white-space: nowrap;
+      transition: all 0.25s var(--spring);
     }
-    .view-mode-btn.active { background: #fff; color: #0f172a; }
+    .view-mode-btn.active { background: #ffffff; color: #0f172a; box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
 
     /* Dynamic Island */
-    .dynamic-island-wrap { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); z-index: 65; pointer-events: none; }
+    .dynamic-island-wrap { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); z-index: 65; display: flex; justify-content: center; pointer-events: none; }
     .dynamic-island {
       pointer-events: auto; width: 158px; height: 32px; background: #06070a;
       border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 20px; color: #fff;
-      cursor: pointer; overflow: hidden; transition: width 0.45s var(--bounce), height 0.45s var(--bounce), border-radius 0.45s var(--bounce);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.45);
+      cursor: pointer; overflow: hidden;
+      transition: width 0.45s var(--bounce), height 0.45s var(--bounce), border-radius 0.45s var(--bounce), background 0.3s ease;
+      position: relative;
     }
+    .dynamic-island:hover:not(.expanded) { width: 176px; }
     .dynamic-island.expanded {
       width: min(356px, calc(100vw - 24px)); height: 156px; border-radius: 28px; cursor: default;
       background: rgba(10, 12, 18, 0.94); backdrop-filter: blur(26px);
+      box-shadow: 0 24px 55px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.15);
     }
-    .di-compact { width: 100%; height: 32px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; }
+    .di-compact { width: 100%; height: 32px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; transition: opacity 0.2s; }
     .dynamic-island.expanded .di-compact { opacity: 0; pointer-events: none; }
     .di-mini-art { width: 18px; height: 18px; border-radius: 6px; background: linear-gradient(135deg, #6366f1, #ec4899); display: flex; align-items: center; justify-content: center; }
     .di-mini-track { font-size: 11px; font-weight: 600; max-width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -316,9 +358,10 @@ const jsonLd = {
 
     .di-expanded {
       position: absolute; inset: 0; padding: 15px 18px; display: flex; flex-direction: column; justify-content: space-between;
-      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+      opacity: 0; pointer-events: none; transform: scale(0.92);
+      transition: opacity 0.28s ease 0.08s, transform 0.35s var(--spring);
     }
-    .dynamic-island.expanded .di-expanded { opacity: 1; pointer-events: auto; }
+    .dynamic-island.expanded .di-expanded { opacity: 1; pointer-events: auto; transform: scale(1); }
     .di-top-row { display: flex; align-items: center; gap: 12px; }
     .di-cover { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, #6366f1, #ec4899); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .di-info { flex: 1; min-width: 0; }
@@ -326,17 +369,20 @@ const jsonLd = {
     .di-artist { font-size: 11.5px; color: rgba(255, 255, 255, 0.62); }
     .di-close-btn { width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, 0.12); border: none; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .di-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .di-ctrl-btn { background: rgba(255, 255, 255, 0.12); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .di-ctrl-btn { background: rgba(255, 255, 255, 0.12); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.15s; }
+    .di-ctrl-btn:active { transform: scale(0.9); }
     .di-ctrl-btn.primary { background: #fff; color: #000; width: 38px; height: 38px; }
     .di-quick-pills { display: flex; gap: 6px; }
-    .di-pill { font-size: 10.5px; font-weight: 600; padding: 5px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); color: #fff; border: none; cursor: pointer; }
+    .di-pill { font-size: 10.5px; font-weight: 600; padding: 5px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); color: #fff; border: none; cursor: pointer; transition: background 0.2s; }
+    .di-pill:hover { background: rgba(255, 255, 255, 0.22); }
     .di-pill.active { background: var(--accent); }
 
     /* Notifications */
     .notif-toast {
       position: absolute; top: 60px; right: 24px; width: 340px; max-width: calc(100% - 32px); z-index: 88;
-      background: rgba(15, 19, 32, 0.92); backdrop-filter: blur(26px); border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 22px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 12px;
+      background: rgba(15, 19, 32, 0.92); backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 22px; padding: 12px 14px;
+      display: flex; align-items: flex-start; gap: 12px; box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
       transform: translateY(-20px) scale(0.95); opacity: 0; pointer-events: none;
       transition: transform 0.4s var(--bounce), opacity 0.28s ease; cursor: pointer;
     }
@@ -356,8 +402,9 @@ const jsonLd = {
 
     .notif-drawer {
       position: absolute; top: 58px; right: 24px; width: 376px; max-width: calc(100% - 28px); max-height: calc(100% - 76px);
-      z-index: 85; background: rgba(15, 19, 32, 0.92); backdrop-filter: blur(32px); border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 26px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      z-index: 85; background: rgba(15, 19, 32, 0.92); backdrop-filter: blur(32px); -webkit-backdrop-filter: blur(32px);
+      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 26px; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px; box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65);
       transform: translateY(-16px) scale(0.96); opacity: 0; pointer-events: none;
       transition: transform 0.35s var(--spring), opacity 0.25s ease; overflow: hidden;
     }
@@ -366,8 +413,10 @@ const jsonLd = {
     .nd-toggle {
       background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 15px;
       padding: 9px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #fff; font-size: 10.5px; font-weight: 600; cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
     }
-    .nd-toggle.active { background: var(--accent); }
+    .nd-toggle.active { background: var(--accent); border-color: rgba(255, 255, 255, 0.28); }
+    .nd-toggle:active { transform: scale(0.94); }
     .nd-telemetry {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 15px; padding: 9px 11px; font-size: 11px;
@@ -378,17 +427,20 @@ const jsonLd = {
     .nd-header h3 { font-size: 13.5px; font-weight: 700; }
     .nd-actions { display: flex; gap: 6px; }
     .nd-mini-btn { border: none; background: rgba(255, 255, 255, 0.11); color: #fff; font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 99px; cursor: pointer; }
-    .nd-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex: 1; }
-    .nd-card { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 10px 12px; display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+    .nd-mini-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .nd-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex: 1; min-height: 80px; }
+    .nd-card { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 10px 12px; display: flex; align-items: flex-start; gap: 10px; cursor: pointer; transition: background 0.2s; }
+    .nd-card:hover { background: rgba(255, 255, 255, 0.14); }
     .nd-card.unread { border-left: 3px solid #38bdf8; }
     .nd-card-icon { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; }
     .nd-card-body { flex: 1; min-width: 0; }
     .nd-card-top { display: flex; justify-content: space-between; font-size: 10px; color: rgba(255, 255, 255, 0.58); margin-bottom: 2px; }
     .nd-card-title { font-size: 12.5px; font-weight: 700; margin-bottom: 2px; }
     .nd-card-desc { font-size: 11.5px; color: rgba(255, 255, 255, 0.76); line-height: 1.35; }
-    .nd-dismiss { background: transparent; border: none; color: rgba(255, 255, 255, 0.45); cursor: pointer; }
+    .nd-dismiss { background: transparent; border: none; color: rgba(255, 255, 255, 0.45); cursor: pointer; padding: 2px; }
+    .nd-dismiss:hover { color: #fff; }
 
-    /* Workspace & App Links */
+    /* Workspace & Semantic App Grid */
     .home-workspace {
       position: relative; z-index: 10; flex: 1; min-height: 0; width: 100%; max-width: 1260px; margin: 0 auto;
       padding: clamp(10px, 2vh, 24px) clamp(16px, 3vw, 36px) clamp(4px, 1vh, 10px);
@@ -397,23 +449,26 @@ const jsonLd = {
 
     .widgets-column { display: flex; flex-direction: column; gap: clamp(10px, 1.6vh, 16px); width: 100%; max-height: 100%; justify-content: center; }
     .glass-card {
-      background: var(--glass-bg); backdrop-filter: blur(26px); border: 1px solid var(--glass-border);
+      background: var(--glass-bg); backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+      border: 1px solid var(--glass-border);
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24), inset 0 1px 0 var(--glass-highlight);
       border-radius: clamp(20px, 2.2vw, 28px); color: #fff;
     }
     .widget-top-row { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(10px, 1.4vw, 14px); }
-    .clock-widget { padding: clamp(14px, 2vh, 20px); display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(108px, 16vh, 144px); }
+    .clock-widget { padding: clamp(14px, 2vh, 20px); display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(108px, 16vh, 144px); position: relative; overflow: hidden; }
     .cw-day { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.78); }
-    .cw-time { font-size: clamp(30px, 4.4vh, 42px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; margin: 4px 0; }
+    .cw-time { font-size: clamp(30px, 4.4vh, 42px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; margin: 4px 0; text-shadow: 0 4px 16px rgba(0,0,0,0.2); }
     .cw-date { font-size: 11.5px; font-weight: 500; color: rgba(255, 255, 255, 0.85); }
-    .weather-widget { padding: clamp(14px, 2vh, 20px) clamp(12px, 1.6vw, 18px); display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(108px, 16vh, 144px); cursor: pointer; }
+    .weather-widget { padding: clamp(14px, 2vh, 20px) clamp(12px, 1.6vw, 18px); display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(108px, 16vh, 144px); cursor: pointer; transition: transform 0.2s var(--spring); }
+    .weather-widget:hover { transform: translateY(-2px); }
+    .weather-widget:active { transform: scale(0.96); }
     .ww-header { display: flex; align-items: center; justify-content: space-between; }
     .ww-loc { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.84); display: flex; align-items: center; gap: 3px; }
     .ww-temp { font-size: clamp(26px, 3.8vh, 36px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
     .ww-desc { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.84); }
 
     .music-widget { padding: clamp(12px, 1.7vh, 16px) clamp(14px, 1.8vw, 18px); display: flex; align-items: center; gap: 12px; }
-    .mw-art { width: clamp(44px, 6vh, 54px); height: clamp(44px, 6vh, 54px); border-radius: 15px; background: linear-gradient(135deg, #6366f1, #ec4899); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .mw-art { width: clamp(44px, 6vh, 54px); height: clamp(44px, 6vh, 54px); border-radius: 15px; background: linear-gradient(135deg, #6366f1, #ec4899); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 8px 18px rgba(0,0,0,0.28); transition: background 0.5s; }
     .mw-eq { display: flex; align-items: flex-end; gap: 2.5px; height: 15px; }
     .mw-eq span { width: 3px; height: 4px; background: #fff; border-radius: 2px; }
     .mw-eq.playing span:nth-child(1) { animation: eq 0.65s infinite alternate; }
@@ -424,91 +479,142 @@ const jsonLd = {
     .mw-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .mw-artist { font-size: 11px; color: rgba(255, 255, 255, 0.74); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .mw-progress { width: 100%; height: 3.5px; background: rgba(255, 255, 255, 0.22); border-radius: 99px; margin-top: 7px; overflow: hidden; }
-    .mw-progress-fill { width: 42%; height: 100%; background: #fff; border-radius: 99px; }
+    .mw-progress-fill { width: 42%; height: 100%; background: #fff; border-radius: 99px; transition: width 0.5s linear; }
     .mw-btns { display: flex; align-items: center; gap: 5px; }
-    .mw-btn { width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.16); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .mw-btn { width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.16); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.15s, background 0.2s; }
+    .mw-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    .mw-btn:active { transform: scale(0.88); }
     .mw-btn.play { background: #fff; color: #0f172a; width: 34px; height: 34px; }
 
-    .desktop-hint-card { padding: clamp(10px, 1.4vh, 14px) 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11.5px; }
-    .dh-left { display: flex; align-items: center; gap: 8px; }
-    .dh-kbd { font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 3px 7px; border-radius: 7px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2); }
+    .desktop-hint-card { padding: clamp(10px, 1.4vh, 14px) 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11.5px; color: rgba(255,255,255,0.85); }
+    .dh-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .dh-kbd { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600; padding: 3px 7px; border-radius: 7px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2); }
 
     .launcher-column { display: flex; flex-direction: column; justify-content: center; height: 100%; max-height: 100%; min-width: 0; position: relative; }
-    .pages-viewport { width: 100%; overflow: hidden; position: relative; cursor: grab; padding: 6px 0; }
-    .pages-track { display: flex; width: 200%; transition: transform 0.44s var(--spring); }
-    .app-page { width: 50%; padding: 4px clamp(6px, 1vw, 14px); display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 2vh, 22px) clamp(10px, 1.6vw, 20px); }
+    .pages-viewport { width: 100%; overflow: hidden; position: relative; cursor: grab; padding: 6px 0; display: flex; align-items: center; }
+    .pages-viewport:active { cursor: grabbing; }
+    .pages-track { display: flex; width: 200%; transition: transform 0.44s var(--spring); will-change: transform; }
+    .app-page { width: 50%; padding: 4px clamp(6px, 1vw, 14px); display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 2vh, 22px) clamp(10px, 1.6vw, 20px); align-content: center; }
 
-    /* Semantic <a> app items for SEO crawlability */
-    .app-item {
+    /* Semantic <a> app items styled as clean squircles */
+    a.app-item {
       text-decoration: none;
-      display: flex; flex-direction: column; align-items: center; gap: clamp(5px, 0.8vh, 8px);
-      cursor: pointer; transition: transform 0.22s var(--spring); padding: clamp(4px, 0.6vh, 7px) 4px; border-radius: 20px; position: relative;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(5px, 0.8vh, 8px);
+      cursor: pointer;
+      transition: transform 0.22s var(--spring), background 0.2s;
+      padding: clamp(4px, 0.6vh, 7px) 4px;
+      border-radius: 20px;
+      position: relative;
     }
-    .app-item:hover { background: rgba(255, 255, 255, 0.08); transform: translateY(-2px); }
-    .app-item:hover .app-icon { transform: scale(1.06); }
+    a.app-item:hover { background: rgba(255, 255, 255, 0.08); transform: translateY(-2px); }
+    a.app-item:hover .app-icon {
+      transform: scale(1.06);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.36), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+    a.app-item:active .app-icon { transform: scale(0.92); }
+
     .app-icon {
-      width: clamp(48px, 7.6vh, 68px); height: clamp(48px, 7.6vh, 68px); border-radius: clamp(14px, 2.2vh, 21px);
-      display: flex; align-items: center; justify-content: center; color: #fff; position: relative;
+      width: clamp(50px, 7.6vh, 68px);
+      height: clamp(50px, 7.6vh, 68px);
+      border-radius: clamp(15px, 2.2vh, 21px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      position: relative;
       box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.35);
-      transition: transform 0.22s var(--spring);
+      transition: transform 0.22s var(--spring), box-shadow 0.22s ease;
+      flex-shrink: 0;
     }
     .app-badge {
       position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px;
       border-radius: 99px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 800;
       display: flex; align-items: center; justify-content: center; border: 2px solid rgba(15, 23, 42, 0.85);
+      box-shadow: 0 3px 8px rgba(239, 68, 68, 0.5);
     }
-    .app-label { font-size: clamp(11px, 1.45vh, 12.5px); font-weight: 600; color: #fff; text-align: center; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px; }
+    .app-label {
+      font-size: clamp(11px, 1.45vh, 12.5px);
+      font-weight: 600;
+      color: #fff;
+      text-align: center;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 96px;
+    }
 
-    .page-controls-bar { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: clamp(4px, 1vh, 10px); }
-    .page-nav-arrow { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.12); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .page-dots { display: flex; align-items: center; gap: 7px; padding: 5px 12px; background: rgba(255, 255, 255, 0.12); border-radius: 99px; }
-    .page-dot { width: 7px; height: 7px; border-radius: 99px; background: rgba(255, 255, 255, 0.42); cursor: pointer; }
+    .page-controls-bar { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: clamp(4px, 1vh, 10px); flex-shrink: 0; }
+    .page-nav-arrow { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.12); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; backdrop-filter: blur(10px); }
+    .page-nav-arrow:hover { background: rgba(255, 255, 255, 0.24); }
+    .page-dots { display: flex; align-items: center; gap: 7px; padding: 5px 12px; background: rgba(255, 255, 255, 0.12); border-radius: 99px; backdrop-filter: blur(12px); }
+    .page-dot { width: 7px; height: 7px; border-radius: 99px; background: rgba(255, 255, 255, 0.42); transition: width 0.3s var(--spring), background 0.3s ease; cursor: pointer; }
     .page-dot.active { width: 20px; background: #fff; }
 
-    /* Dock & Home Indicator */
+    /* Floating Dock */
     .dock-area { position: relative; z-index: 25; padding: clamp(4px, 0.8vh, 8px) 16px clamp(8px, 1.4vh, 14px); display: flex; flex-direction: column; align-items: center; gap: clamp(5px, 0.9vh, 9px); flex-shrink: 0; }
     .dock-bar {
-      width: auto; min-width: 310px; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(28px);
-      border: 1px solid rgba(255, 255, 255, 0.24); border-radius: clamp(22px, 3vh, 30px);
-      padding: clamp(8px, 1.2vh, 11px) clamp(14px, 2vw, 22px); display: flex; align-items: center; justify-content: center; gap: clamp(12px, 1.8vw, 18px);
+      width: auto; min-width: 310px; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.24); box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
+      border-radius: clamp(22px, 3vh, 30px);
+      padding: clamp(8px, 1.2vh, 11px) clamp(14px, 2vw, 22px);
+      display: flex; align-items: center; justify-content: center; gap: clamp(12px, 1.8vw, 18px);
     }
-    .dock-bar .app-icon { width: clamp(44px, 6.8vh, 58px); height: clamp(44px, 6.8vh, 58px); border-radius: clamp(13px, 2vh, 18px); }
+    .dock-bar a.app-item { padding: 2px; }
+    .dock-bar .app-icon { width: clamp(46px, 6.8vh, 58px); height: clamp(46px, 6.8vh, 58px); border-radius: clamp(14px, 2vh, 18px); }
     .dock-divider { width: 1px; height: 32px; background: rgba(255, 255, 255, 0.22); }
     .home-indicator-zone { width: 150px; height: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .home-indicator { width: 128px; height: 4.5px; border-radius: 99px; background: rgba(255, 255, 255, 0.85); }
+    .home-indicator { width: 128px; height: 4.5px; border-radius: 99px; background: rgba(255, 255, 255, 0.85); box-shadow: 0 1px 4px rgba(0,0,0,0.35); }
 
-    /* App Window */
+    /* Application Window (Scoped inside .phone-screen so Phone Frame Mode fits cleanly!) */
     .app-backdrop {
-      position: fixed; inset: 0; z-index: 48; background: rgba(4, 6, 12, 0.48); backdrop-filter: blur(8px);
+      position: absolute; inset: 0; z-index: 48; background: rgba(4, 6, 12, 0.48); backdrop-filter: blur(8px);
       opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
     }
     .app-backdrop.open { opacity: 1; pointer-events: auto; }
 
     .app-window {
-      position: fixed; top: 50%; left: 50%; width: min(920px, calc(100% - 32px)); height: min(680px, calc(100% - 76px));
-      z-index: 50; background: var(--app-bg); color: var(--app-text); display: flex; flex-direction: column;
-      border-radius: clamp(20px, 2.5vw, 28px); border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65); overflow: hidden;
-      opacity: 0; pointer-events: none; transform: translate(-50%, -46%) scale(0.92);
-      transition: transform 0.4s var(--spring), opacity 0.25s ease;
+      position: absolute; top: 50%; left: 50%;
+      width: min(920px, calc(100% - 32px));
+      height: min(670px, calc(100% - 76px));
+      z-index: 50; background: var(--app-bg); color: var(--app-text);
+      display: flex; flex-direction: column;
+      border-radius: clamp(20px, 2.5vw, 28px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      opacity: 0; pointer-events: none;
+      transform: translate(-50%, -46%) scale(0.92);
+      transition: transform 0.4s var(--spring), opacity 0.25s ease, width 0.35s var(--spring), height 0.35s var(--spring), border-radius 0.35s var(--spring);
     }
     .app-window.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
     .app-window.maximized { width: calc(100% - 16px); height: calc(100% - 60px); top: calc(50% + 22px); border-radius: 20px; }
 
     .app-header { padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--app-border); background: var(--app-card); flex-shrink: 0; }
     .win-traffic-lights { display: flex; align-items: center; gap: 7px; min-width: 76px; }
-    .win-dot { width: 12px; height: 12px; border-radius: 50%; border: none; cursor: pointer; }
+    .win-dot { width: 12px; height: 12px; border-radius: 50%; border: none; cursor: pointer; transition: transform 0.15s; }
+    .win-dot:hover { transform: scale(1.15); }
     .win-dot.close { background: #ef4444; }
     .win-dot.min { background: #f59e0b; }
     .win-dot.max { background: #22c55e; }
     .app-header-title { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .app-close-pill { background: var(--app-card-hover); border: 1px solid var(--app-border); color: var(--app-text); padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+    .app-close-pill {
+      text-decoration: none;
+      background: var(--app-card-hover); border: 1px solid var(--app-border); color: var(--app-text);
+      padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .app-close-pill:hover { background: var(--accent-soft); color: var(--accent); }
 
     .app-body { flex: 1; min-height: 0; overflow-y: auto; padding: clamp(14px, 2.2vw, 22px); display: flex; flex-direction: column; gap: 16px; }
     .app-bottom-bar { height: 20px; display: flex; align-items: center; justify-content: center; background: var(--app-bg); border-top: 1px solid var(--app-border); flex-shrink: 0; cursor: pointer; }
     .app-bottom-bar .bar { width: 110px; height: 4px; border-radius: 99px; background: var(--app-subtext); opacity: 0.45; }
 
-    /* SEO Guide Panel inside App Window (crawlable text + clean UX) */
+    /* SEO Guide Panel inside App Window */
     .seo-guide-box {
       background: var(--app-card);
       border: 1px solid var(--app-border);
@@ -517,62 +623,115 @@ const jsonLd = {
       font-size: 12.5px;
       color: var(--app-subtext);
       line-height: 1.55;
+      margin-top: 14px;
     }
-    .seo-guide-box h2 { font-size: 14px; color: var(--app-text); margin-bottom: 4px; }
+    .seo-guide-box h1, .seo-guide-box h2 { font-size: 14.5px; color: var(--app-text); margin-bottom: 4px; }
     .seo-guide-box ul { padding-left: 18px; margin-top: 6px; }
 
-    /* Phone Frame Mode */
-    body.phone-frame-mode .phone-chassis {
-      width: min(390px, calc(100% - 20px)); height: min(844px, calc(100% - 16px));
-      border-radius: clamp(36px, 6vh, 52px); padding: 10px;
-      background: linear-gradient(145deg, #323644, #16181f 45%, #262934);
-      box-shadow: 0 35px 90px rgba(0, 0, 0, 0.8);
+    /* Hardware Overlays */
+    .volume-hud {
+      position: absolute; left: 18px; top: 140px; z-index: 90; width: 42px; height: 140px; border-radius: 20px;
+      background: rgba(15, 18, 28, 0.88); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      opacity: 0; transform: translateX(-16px); pointer-events: none; transition: opacity 0.25s ease, transform 0.3s var(--spring);
     }
-    body.phone-frame-mode .hw-btn { display: block; position: absolute; background: #323644; border-radius: 3px; cursor: pointer; }
+    .volume-hud.visible { opacity: 1; transform: translateX(0); }
+    .vol-track { width: 8px; height: 82px; background: rgba(255, 255, 255, 0.2); border-radius: 99px; overflow: hidden; display: flex; align-items: flex-end; }
+    .vol-fill { width: 100%; height: 65%; background: #fff; border-radius: 99px; transition: height 0.2s; }
+
+    .lock-screen {
+      position: absolute; inset: 0; z-index: 80; background: rgba(5, 7, 14, 0.94); backdrop-filter: blur(24px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      opacity: 0; pointer-events: none; transition: opacity 0.35s ease; cursor: pointer;
+    }
+    .lock-screen.locked { opacity: 1; pointer-events: auto; }
+    .lock-time { font-size: clamp(48px, 9vh, 72px); font-weight: 200; letter-spacing: -0.04em; }
+    .lock-hint { font-size: 12.5px; color: rgba(255, 255, 255, 0.65); padding: 8px 18px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); }
+
+    /* Phone Frame Mode (Auto-fit to viewport) */
+    body.phone-frame-mode .phone-chassis {
+      width: min(390px, calc(100% - 20px));
+      height: min(844px, calc(100% - 16px));
+      border-radius: clamp(36px, 6vh, 52px);
+      padding: 10px;
+      background: linear-gradient(145deg, #323644, #16181f 45%, #262934);
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.14), 0 35px 90px rgba(0, 0, 0, 0.8), inset 0 0 6px rgba(255, 255, 255, 0.22);
+    }
+    body.phone-frame-mode .hw-btn { display: block; position: absolute; background: linear-gradient(90deg, #272a34, #3d4150); border-radius: 3px; cursor: pointer; z-index: 1; }
     body.phone-frame-mode .btn-action { left: -3px; top: 15%; width: 3px; height: 26px; }
     body.phone-frame-mode .btn-vol-up { left: -3px; top: 21%; width: 3px; height: 48px; }
     body.phone-frame-mode .btn-vol-down { left: -3px; top: 29%; width: 3px; height: 48px; }
     body.phone-frame-mode .btn-power { right: -3px; top: 24%; width: 3px; height: 70px; }
-    body.phone-frame-mode .phone-screen { border-radius: clamp(28px, 4.8vh, 42px); }
+    body.phone-frame-mode .phone-screen { border-radius: clamp(28px, 4.8vh, 42px); box-shadow: inset 0 0 0 2px #050608; }
     body.phone-frame-mode .status-bar { height: 44px; padding: 8px 18px 0; background: transparent; backdrop-filter: none; border-bottom: none; }
-    body.phone-frame-mode .sb-date-mini, body.phone-frame-mode .desktop-hint-card, body.phone-frame-mode .page-nav-arrow, body.phone-frame-mode .dock-divider, body.phone-frame-mode .net-speed-tag, body.phone-frame-mode .view-mode-btn span { display: none !important; }
-    body.phone-frame-mode .home-workspace { display: flex; flex-direction: column; padding: 6px 0 0; gap: 8px; }
+    body.phone-frame-mode .sb-date-mini,
+    body.phone-frame-mode .desktop-hint-card,
+    body.phone-frame-mode .page-nav-arrow,
+    body.phone-frame-mode .dock-divider,
+    body.phone-frame-mode .net-speed-tag,
+    body.phone-frame-mode .view-mode-btn span { display: none !important; }
+    body.phone-frame-mode .sys-indicators-pill { padding: 3px 7px; gap: 5px; }
+    body.phone-frame-mode .brand-badge { padding: 3px 7px; font-size: 10px; }
+    body.phone-frame-mode .view-mode-btn { padding: 4px 7px; }
+    body.phone-frame-mode .dynamic-island-wrap { top: 8px; }
+    body.phone-frame-mode .dynamic-island { width: 112px; height: 30px; }
+    body.phone-frame-mode .dynamic-island.expanded { width: min(336px, calc(100% - 20px)); height: 154px; }
+    body.phone-frame-mode .di-mini-track { display: none; }
+    body.phone-frame-mode .notif-toast, body.phone-frame-mode .notif-drawer { top: 48px; right: 10px; left: 10px; width: auto; }
+    body.phone-frame-mode .home-workspace { display: flex; flex-direction: column; padding: 6px 0 0; gap: 8px; max-width: 100%; }
     body.phone-frame-mode .widgets-column { padding: 0 14px; gap: 8px; }
     body.phone-frame-mode .clock-widget, body.phone-frame-mode .weather-widget { min-height: 92px; padding: 11px 13px; }
+    body.phone-frame-mode .cw-time { font-size: clamp(24px, 3.6vh, 32px); }
+    body.phone-frame-mode .ww-temp { font-size: clamp(22px, 3.2vh, 28px); }
+    body.phone-frame-mode .launcher-column { width: 100%; flex: 1; min-height: 0; justify-content: center; }
     body.phone-frame-mode .app-page { padding: 4px 16px; gap: clamp(8px, 1.5vh, 14px) 10px; }
     body.phone-frame-mode .app-icon { width: clamp(44px, 6.2vh, 56px); height: clamp(44px, 6.2vh, 56px); border-radius: 15px; }
-    body.phone-frame-mode .dock-area { padding: 2px 12px 8px; }
+    body.phone-frame-mode .app-label { font-size: 10.5px; max-width: 72px; }
+    body.phone-frame-mode .dock-area { padding: 2px 12px 8px; gap: 6px; }
     body.phone-frame-mode .dock-bar { width: 100%; min-width: 0; justify-content: space-between; padding: 8px 12px; gap: 6px; border-radius: 24px; }
     body.phone-frame-mode .dock-bar .app-icon { width: clamp(42px, 6vh, 52px); height: clamp(42px, 6vh, 52px); border-radius: 14px; }
+    body.phone-frame-mode .app-window, body.phone-frame-mode .app-window.maximized {
+      top: 0; left: 0; width: 100%; height: 100%; border-radius: clamp(28px, 4.8vh, 42px); border: none; transform: scale(0.92);
+    }
+    body.phone-frame-mode .app-window.open { transform: scale(1); }
+    body.phone-frame-mode .app-header { padding: 42px 16px 10px; }
     body.phone-frame-mode .win-traffic-lights { display: none; }
 
-    /* Mini App Controls */
+    /* Mini Apps Styling */
     .split-app-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     body.phone-frame-mode .split-app-layout { grid-template-columns: 1fr; }
+
     .calc-wrap { display: flex; flex-direction: column; gap: 10px; }
-    .calc-display { background: var(--app-card); border: 1px solid var(--app-border); border-radius: 20px; padding: 14px 18px; text-align: right; min-height: 92px; }
+    .calc-display { background: var(--app-card); border: 1px solid var(--app-border); border-radius: 20px; padding: 14px 18px; text-align: right; min-height: 92px; display: flex; flex-direction: column; justify-content: flex-end; }
     .calc-expr { font-size: 13px; color: var(--app-subtext); min-height: 18px; font-family: 'JetBrains Mono', monospace; }
-    .calc-val { font-size: clamp(28px, 4.5vh, 38px); font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+    .calc-val { font-size: clamp(28px, 4.5vh, 38px); font-weight: 700; font-family: 'JetBrains Mono', monospace; overflow: hidden; text-overflow: ellipsis; }
     .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .calc-btn { height: clamp(42px, 6.2vh, 52px); border-radius: 14px; border: none; font-size: 18px; font-weight: 600; cursor: pointer; background: var(--app-card); color: var(--app-text); }
+    .calc-btn { height: clamp(42px, 6.2vh, 52px); border-radius: 14px; border: none; font-family: inherit; font-size: 18px; font-weight: 600; cursor: pointer; background: var(--app-card); color: var(--app-text); transition: transform 0.12s, background 0.15s; }
+    .calc-btn:hover { background: var(--app-card-hover); }
+    .calc-btn:active { transform: scale(0.92); }
     .calc-btn.op { background: var(--accent-soft); color: var(--accent); }
     .calc-btn.fn { background: rgba(148, 163, 184, 0.16); color: var(--app-subtext); }
     .calc-btn.eq { background: var(--accent); color: #fff; }
     .calc-btn.zero { grid-column: span 2; }
-    .calc-history-panel { background: var(--app-card); border: 1px solid var(--app-border); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .calc-history-panel { background: var(--app-card); border: 1px solid var(--app-border); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
     body.phone-frame-mode .calc-history-panel { display: none; }
 
     .notes-input, .notes-textarea { width: 100%; background: var(--app-card); border: 1px solid var(--app-border); color: var(--app-text); border-radius: 13px; padding: 10px 13px; font-family: inherit; font-size: 13.5px; outline: none; }
-    .notes-textarea { min-height: 96px; resize: none; margin-bottom: 10px; }
+    .notes-input:focus, .notes-textarea:focus { border-color: var(--accent); }
+    .notes-textarea { min-height: 110px; resize: none; margin-bottom: 10px; }
     .btn-primary { background: var(--accent); color: #fff; border: none; border-radius: 12px; padding: 10px 15px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-primary:active { transform: scale(0.97); }
     .note-card { background: var(--app-card); border: 1px solid var(--app-border); border-radius: 15px; padding: 12px 14px; margin-bottom: 9px; position: relative; }
+    .note-card h4 { font-size: 14px; margin-bottom: 3px; padding-right: 26px; }
+    .note-card p { font-size: 12.5px; color: var(--app-subtext); line-height: 1.4; white-space: pre-wrap; }
+    .note-meta { font-size: 10px; color: var(--app-subtext); margin-top: 6px; opacity: 0.7; }
     .note-del { position: absolute; top: 10px; right: 10px; background: rgba(239, 68, 68, 0.14); color: #ef4444; border: none; width: 24px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
     .settings-group { background: var(--app-card); border: 1px solid var(--app-border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
     .settings-group-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--app-subtext); margin-bottom: 10px; }
     .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; }
     .setting-row + .setting-row { border-top: 1px solid var(--app-border); margin-top: 6px; padding-top: 10px; }
-    .toggle-switch { width: 44px; height: 26px; border-radius: 99px; background: rgba(148, 163, 184, 0.3); position: relative; cursor: pointer; border: none; }
+    .toggle-switch { width: 44px; height: 26px; border-radius: 99px; background: rgba(148, 163, 184, 0.3); position: relative; cursor: pointer; border: none; flex-shrink: 0; }
     .toggle-switch.on { background: var(--accent); }
     .toggle-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.25s var(--spring); }
     .toggle-switch.on::after { transform: translateX(18px); }
@@ -581,54 +740,75 @@ const jsonLd = {
     .wp-swatch.selected { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
     .range-slider { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
-    .cam-viewfinder { border-radius: 20px; position: relative; overflow: hidden; background: #05070c; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; min-height: 250px; }
-    .cam-live-feed { position: absolute; inset: 0; background: radial-gradient(circle at 35% 35%, rgba(56, 189, 248, 0.35), transparent 50%), radial-gradient(circle at 70% 65%, rgba(244, 114, 182, 0.35), transparent 55%), linear-gradient(160deg, #0f172a, #1e1b4b); }
+    .cam-viewfinder { border-radius: 20px; position: relative; overflow: hidden; background: #05070c; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; min-height: 260px; }
+    .cam-live-feed { position: absolute; inset: 0; background: radial-gradient(circle at 35% 35%, rgba(56, 189, 248, 0.35), transparent 50%), radial-gradient(circle at 70% 65%, rgba(244, 114, 182, 0.35), transparent 55%), linear-gradient(160deg, #0f172a, #1e1b4b); transition: filter 0.3s; }
     .cam-grid-lines { position: absolute; inset: 0; background-image: linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px); background-size: 33.33% 33.33%; pointer-events: none; }
+    .cam-reticle { position: absolute; top: 50%; left: 50%; width: 64px; height: 64px; transform: translate(-50%, -50%); border: 1.5px solid rgba(250, 204, 21, 0.85); border-radius: 14px; pointer-events: none; }
     .cam-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
     .cam-controls { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-around; padding-top: 10px; }
-    .shutter-btn { width: 56px; height: 56px; border-radius: 50%; background: #fff; border: 4px solid rgba(255, 255, 255, 0.4); cursor: pointer; }
+    .shutter-btn { width: 58px; height: 58px; border-radius: 50%; background: #fff; border: 4px solid rgba(255, 255, 255, 0.4); cursor: pointer; transition: transform 0.15s; }
+    .shutter-btn:active { transform: scale(0.88); }
+
     .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
     .gal-item { aspect-ratio: 1; border-radius: 15px; overflow: hidden; position: relative; }
     .gal-item span { position: absolute; bottom: 7px; left: 7px; font-size: 10px; font-weight: 600; background: rgba(0,0,0,0.55); color: #fff; padding: 3px 8px; border-radius: 99px; }
-
-    .lock-screen { position: fixed; inset: 0; z-index: 80; background: rgba(5, 7, 14, 0.94); backdrop-filter: blur(24px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; cursor: pointer; }
-    .lock-screen.locked { opacity: 1; pointer-events: auto; }
-    .lock-time { font-size: clamp(48px, 9vh, 72px); font-weight: 200; }
 
     @media (max-width: 860px) {
       .home-workspace { grid-template-columns: 1fr; padding: 8px 14px 4px; gap: 10px; }
       .desktop-hint-card, .view-mode-switch, .sb-date-mini, .net-speed-tag { display: none; }
       .split-app-layout { grid-template-columns: 1fr; }
     }
+
+    @media (max-height: 620px) {
+      .desktop-hint-card, .home-indicator-zone { display: none !important; }
+      .clock-widget, .weather-widget { min-height: 82px; padding: 10px 14px; }
+      .app-icon { width: 44px; height: 44px; }
+    }
   </style>
 </head>
 <body>
   <div class="stage">
     <div class="phone-chassis" id="phoneChassis">
-      <div class="hw-btn btn-action" onclick="toggleSilentMode()"></div>
-      <div class="hw-btn btn-vol-up" onclick="adjustVolume(12)"></div>
-      <div class="hw-btn btn-vol-down" onclick="adjustVolume(-12)"></div>
-      <div class="hw-btn btn-power" onclick="toggleLockScreen()"></div>
+      <div class="hw-btn btn-action" title="Mode Hening" onclick="toggleSilentMode()"></div>
+      <div class="hw-btn btn-vol-up" title="Volume Naik" onclick="adjustVolume(12)"></div>
+      <div class="hw-btn btn-vol-down" title="Volume Turun" onclick="adjustVolume(-12)"></div>
+      <div class="hw-btn btn-power" title="Kunci / Bangunkan Layar" onclick="toggleLockScreen()"></div>
 
       <div class="phone-screen" id="phoneScreen">
         <div class="wallpaper-layer wp-0" id="wallpaperLayer"></div>
 
-        <div class="lock-screen" id="lockScreen" onclick="toggleLockScreen()">
-          <i data-lucide="lock" size="26"></i>
-          <div class="lock-time" id="lockTime">09:41</div>
-          <div style="font-size:14px;font-weight:600">andu OS • Terkunci</div>
-          <div style="font-size:13px;opacity:0.65" id="lockDate">Sabtu, 5 Desember</div>
+        <!-- Volume HUD -->
+        <div class="volume-hud" id="volumeHud">
+          <i data-lucide="volume-2" size="18"></i>
+          <div class="vol-track"><div class="vol-fill" id="volFill"></div></div>
+          <span style="font-size:10px;font-weight:700" id="volPct">65%</span>
         </div>
 
+        <!-- Lock Screen -->
+        <div class="lock-screen" id="lockScreen" onclick="toggleLockScreen()">
+          <i data-lucide="lock" size="26" style="opacity:0.75"></i>
+          <div class="lock-time" id="lockTime">09:41</div>
+          <div style="font-size:14px;opacity:0.85;font-weight:600">andu OS • Terkunci</div>
+          <div style="font-size:13px;opacity:0.65" id="lockDate">Sabtu, 5 Desember</div>
+          <div class="lock-hint">Klik di mana saja untuk membuka kunci</div>
+        </div>
+
+        <!-- Live Notification Toast -->
         <div class="notif-toast" id="notifToast" onclick="handleToastClick()">
-          <div class="notif-toast-icon" id="toastIcon" style="background:linear-gradient(135deg,#6366f1,#4f46e5)"><i data-lucide="bell" size="18"></i></div>
+          <div class="notif-toast-icon" id="toastIcon" style="background:linear-gradient(135deg,#6366f1,#4f46e5)">
+            <i data-lucide="bell" size="18"></i>
+          </div>
           <div class="notif-toast-body">
-            <div class="notif-toast-head"><span class="notif-toast-app" id="toastApp">andu OS</span><span>Baru saja</span></div>
+            <div class="notif-toast-head">
+              <span class="notif-toast-app" id="toastApp">andu OS</span>
+              <span>Baru saja</span>
+            </div>
             <div class="notif-toast-title" id="toastTitle">Notifikasi Baru</div>
             <div class="notif-toast-msg" id="toastMsg">Pesan sistem masuk.</div>
           </div>
         </div>
 
+        <!-- Notification & Control Center Drawer -->
         <div class="notif-drawer-backdrop" id="notifBackdrop" onclick="toggleNotifDrawer(false)"></div>
         <div class="notif-drawer" id="notifDrawer">
           <div class="nd-quick-grid">
@@ -652,9 +832,10 @@ const jsonLd = {
           <div class="nd-list" id="ndList"></div>
         </div>
 
+        <!-- Status Bar -->
         <div class="status-bar">
           <div class="sb-left">
-            <div class="brand-badge" onclick="toggleNotifDrawer()">
+            <div class="brand-badge" onclick="toggleNotifDrawer()" title="andu OS — Buka Pusat Kontrol">
               <span class="brand-dot" id="brandDot"></span>
               <span>andu</span>
             </div>
@@ -662,11 +843,11 @@ const jsonLd = {
             <span class="sb-date-mini" id="sbDateMini">Sab, 5 Des</span>
           </div>
           <div class="sb-right">
-            <div class="view-mode-switch">
+            <div class="view-mode-switch" title="Ubah Tampilan Desktop / Frame HP">
               <button class="view-mode-btn active" id="btnModeDesktop" onclick="setViewMode('desktop')"><i data-lucide="monitor" size="13"></i><span>Desktop</span></button>
               <button class="view-mode-btn" id="btnModePhone" onclick="setViewMode('phone')"><i data-lucide="smartphone" size="13"></i><span>Frame HP</span></button>
             </div>
-            <div class="sys-indicators-pill" onclick="toggleNotifDrawer()">
+            <div class="sys-indicators-pill" onclick="toggleNotifDrawer()" title="Status Sinyal, Wi-Fi & Baterai">
               <div class="signal-bars" id="signalBars"><span></span><span></span><span></span><span></span></div>
               <span class="net-type-tag" id="netTypeTag">5G+</span>
               <i data-lucide="wifi" size="14" id="sbWifiIcon"></i>
@@ -676,10 +857,11 @@ const jsonLd = {
                 <div class="battery-icon" id="batteryIcon"><div class="battery-fill" id="batteryFill"></div><span class="bolt-icon">⚡</span></div>
               </div>
             </div>
-            <button class="notif-bell-btn" onclick="toggleNotifDrawer()"><i data-lucide="bell" size="15"></i><span class="notif-count-badge" id="notifBadge">4</span></button>
+            <button class="notif-bell-btn" onclick="toggleNotifDrawer()" title="Pusat Notifikasi"><i data-lucide="bell" size="15"></i><span class="notif-count-badge" id="notifBadge">4</span></button>
           </div>
         </div>
 
+        <!-- Interactive Dynamic Island -->
         <div class="dynamic-island-wrap">
           <div class="dynamic-island" id="dynamicIsland" onclick="toggleDynamicIsland()">
             <div class="di-compact">
@@ -708,6 +890,7 @@ const jsonLd = {
           </div>
         </div>
 
+        <!-- Home Workspace (Static SSR App Grid Links for 100% SEO Crawlability!) -->
         <div class="home-workspace">
           <div class="widgets-column">
             <div class="widget-top-row">
@@ -716,7 +899,7 @@ const jsonLd = {
                 <div class="cw-time" id="cwTime">09:41</div>
                 <div class="cw-date" id="cwDate">5 Desember 2026</div>
               </div>
-              <div class="glass-card weather-widget" onclick="cycleWeather()">
+              <div class="glass-card weather-widget" onclick="cycleWeather()" title="Klik untuk ganti kota & cuaca">
                 <div class="ww-header">
                   <span class="ww-loc"><i data-lucide="map-pin" size="11"></i> <span id="wwCity">Bekasi</span></span>
                   <i data-lucide="sun" size="18" id="wwIcon" style="color:#fde047"></i>
@@ -725,6 +908,7 @@ const jsonLd = {
                 <div class="ww-desc" id="wwDesc">Cerah Berawan • H:33° L:25°</div>
               </div>
             </div>
+
             <div class="glass-card music-widget">
               <div class="mw-art" id="mwArt"><div class="mw-eq" id="mwEq"><span></span><span></span><span></span><span></span></div></div>
               <div class="mw-meta">
@@ -733,13 +917,17 @@ const jsonLd = {
                 <div class="mw-progress"><div class="mw-progress-fill" id="mwProgress"></div></div>
               </div>
               <div class="mw-btns">
-                <button class="mw-btn" onclick="prevTrack()"><i data-lucide="skip-back" size="14"></i></button>
-                <button class="mw-btn play" onclick="togglePlay()" id="mwPlayBtn"><i data-lucide="play" size="15"></i></button>
-                <button class="mw-btn" onclick="nextTrack()"><i data-lucide="skip-forward" size="14"></i></button>
+                <button class="mw-btn" onclick="prevTrack()" title="Sebelumnya"><i data-lucide="skip-back" size="14"></i></button>
+                <button class="mw-btn play" onclick="togglePlay()" id="mwPlayBtn" title="Putar / Jeda"><i data-lucide="play" size="15"></i></button>
+                <button class="mw-btn" onclick="nextTrack()" title="Berikutnya"><i data-lucide="skip-forward" size="14"></i></button>
               </div>
             </div>
+
             <div class="glass-card desktop-hint-card">
-              <div class="dh-left"><i data-lucide="maximize-2" size="15" style="color:#a5b4fc"></i><span><strong>andu OS</strong> • SEO &amp; Auto-Fit <span class="dh-kbd">Esc</span></span></div>
+              <div class="dh-left">
+                <i data-lucide="maximize-2" size="15" style="color:#a5b4fc;flex-shrink:0"></i>
+                <span><strong>andu OS</strong> • SEO &amp; Auto-Fit <span class="dh-kbd">←</span> <span class="dh-kbd">→</span> <span class="dh-kbd">Esc</span></span>
+              </div>
               <button class="di-pill" onclick="toggleNotifDrawer()">Notifikasi</button>
             </div>
           </div>
@@ -747,57 +935,107 @@ const jsonLd = {
           <div class="launcher-column">
             <div class="pages-viewport" id="pagesViewport">
               <div class="pages-track" id="pagesTrack">
-                <div class="app-page" id="appPage0"></div>
-                <div class="app-page" id="appPage1"></div>
+                <!-- Page 1 (Pre-rendered semantic links) -->
+                <nav class="app-page" id="appPage0" aria-label="Aplikasi Halaman 1">
+                  {page0Apps.map((app) => (
+                    <a
+                      href={`${base}${app.slug}/`}
+                      class="app-item"
+                      title={app.name}
+                      onclick={`return handleAppAnchorClick(event, '${app.id}')`}
+                    >
+                      <div class="app-icon" style={`background:${app.bg}`}>
+                        <i data-lucide={app.icon} size="26"></i>
+                        {app.badge && <span class="app-badge">{app.badge}</span>}
+                      </div>
+                      <span class="app-label">{app.name}</span>
+                    </a>
+                  ))}
+                </nav>
+
+                <!-- Page 2 (Pre-rendered semantic links) -->
+                <nav class="app-page" id="appPage1" aria-label="Aplikasi Halaman 2">
+                  {page1Apps.map((app) => (
+                    <a
+                      href={`${base}${app.slug}/`}
+                      class="app-item"
+                      title={app.name}
+                      onclick={`return handleAppAnchorClick(event, '${app.id}')`}
+                    >
+                      <div class="app-icon" style={`background:${app.bg}`}>
+                        <i data-lucide={app.icon} size="26"></i>
+                        {app.badge && <span class="app-badge">{app.badge}</span>}
+                      </div>
+                      <span class="app-label">{app.name}</span>
+                    </a>
+                  ))}
+                </nav>
               </div>
             </div>
+
             <div class="page-controls-bar">
-              <button class="page-nav-arrow" onclick="goToPage(0)"><i data-lucide="chevron-left" size="14"></i></button>
+              <button class="page-nav-arrow" onclick="goToPage(0)" title="Halaman 1"><i data-lucide="chevron-left" size="14"></i></button>
               <div class="page-dots">
                 <div class="page-dot active" id="dot0" onclick="goToPage(0)"></div>
                 <div class="page-dot" id="dot1" onclick="goToPage(1)"></div>
               </div>
-              <button class="page-nav-arrow" onclick="goToPage(1)"><i data-lucide="chevron-right" size="14"></i></button>
+              <button class="page-nav-arrow" onclick="goToPage(1)" title="Halaman 2"><i data-lucide="chevron-right" size="14"></i></button>
             </div>
           </div>
         </div>
 
+        <!-- Bottom Floating Dock (Pre-rendered semantic links) -->
         <div class="dock-area">
-          <div class="dock-bar" id="dockBar"></div>
-          <div class="home-indicator-zone" onclick="goHome()"><div class="home-indicator"></div></div>
+          <nav class="dock-bar" id="dockBar" aria-label="Dock Utama">
+            {dockApps.map((app, idx) => (
+              <>
+                {idx === 2 && <div class="dock-divider"></div>}
+                <a
+                  href={`${base}${app.slug}/`}
+                  class="app-item"
+                  title={app.name}
+                  onclick={`return handleAppAnchorClick(event, '${app.id}')`}
+                >
+                  <div class="app-icon" style={`background:${app.bg}`}>
+                    <i data-lucide={app.icon} size="24"></i>
+                    {app.badge && <span class="app-badge">{app.badge}</span>}
+                  </div>
+                </a>
+              </>
+            ))}
+          </nav>
+          <div class="home-indicator-zone" onclick="goHome()" title="Kembali ke Homescreen">
+            <div class="home-indicator"></div>
+          </div>
         </div>
 
         <div class={`app-backdrop ${initialAppId ? 'open' : ''}`} id="appBackdrop" onclick="goHome()"></div>
 
-        <!-- Pre-rendered SEO App Window (open on direct route visit, or via SPA navigation) -->
+        <!-- Pre-rendered SEO App Window -->
         <div class={`app-window ${initialAppId ? 'open' : ''}`} id="appWindow" data-initial-app={initialAppId || ''}>
           <div class="app-header">
             <div class="win-traffic-lights">
-              <button class="win-dot close" onclick="goHome()"></button>
-              <button class="win-dot min" onclick="goHome()"></button>
-              <button class="win-dot max" onclick="toggleMaximizeApp()"></button>
+              <button class="win-dot close" onclick="goHome()" title="Tutup (Esc)"></button>
+              <button class="win-dot min" onclick="goHome()" title="Minimize"></button>
+              <button class="win-dot max" onclick="toggleMaximizeApp()" title="Perbesar / Pulihkan"></button>
             </div>
             <div class="app-header-title" id="appHeaderTitle">
               {appMeta ? <><i data-lucide={appMeta.icon} size="17" style="color:var(--accent)"></i> <span>{appMeta.name}</span></> : 'Aplikasi'}
             </div>
-            <a href={base} class="app-close-pill" style="text-decoration:none" onclick="event.preventDefault(); goHome();">
+            <a href={base} class="app-close-pill" onclick="event.preventDefault(); goHome();">
               <i data-lucide="grid" size="13"></i> Home
             </a>
           </div>
           <div class="app-body" id="appBody">
             <slot />
           </div>
-          <div class="app-bottom-bar" onclick="goHome()"><div class="bar"></div></div>
+          <div class="app-bottom-bar" onclick="goHome()" title="Tutup Aplikasi"><div class="bar"></div></div>
         </div>
       </div>
     </div>
   </div>
 
   <script define:vars={{ ALL_APPS, base, initialAppId }}>
-    const APPS_PAGE_1 = ALL_APPS.filter(a => a.page === 0);
-    const APPS_PAGE_2 = ALL_APPS.filter(a => a.page === 1);
-    const DOCK_APPS = ALL_APPS.filter(a => a.page === 'dock');
-
     const TRACKS = [
       { title: 'Midnight Horizon', artist: 'andu Soundscapes • Spatial', grad: 'linear-gradient(135deg, #6366f1, #ec4899)', dur: '3:42' },
       { title: 'Neon Rain in Tokyo', artist: 'Synthwave Collective', grad: 'linear-gradient(135deg, #06b6d4, #3b82f6)', dur: '4:15' },
@@ -819,6 +1057,13 @@ const jsonLd = {
       { id: 3, name: 'Sky Aurora', cls: 'wp-3' },
       { id: 4, name: 'Obsidian Pro', cls: 'wp-4' },
       { id: 5, name: 'Pastel Dream', cls: 'wp-5' }
+    ];
+
+    const SAMPLE_INCOMING_NOTIFS = [
+      { app: 'Pesan', appId: 'messages', title: 'Raka Pratama', msg: 'Build Astro andu OS di GitHub Pages sudah mulus banget!', icon: 'message-circle', bg: 'linear-gradient(135deg,#3b82f6,#2563eb)' },
+      { app: 'Kalender', appId: 'calendar', title: 'Pengingat Jadwal • 10:00', msg: 'Design System Review & UI Polish dimulai dalam 15 menit.', icon: 'calendar', bg: 'linear-gradient(135deg,#ef4444,#dc2626)' },
+      { app: 'andu AI', appId: 'ai', title: 'Ringkasan Harian Siap', msg: 'Semua halaman aplikasi sudah terindeks dengan sitemap.xml.', icon: 'bot', bg: 'linear-gradient(135deg,#8b5cf6,#4f46e5)' },
+      { app: 'Keamanan', appId: 'security', title: 'Pemindaian Sistem Selesai', msg: 'Tidak ditemukan ancaman. Firewall andu OS aktif.', icon: 'shield-check', bg: 'linear-gradient(135deg,#059669,#065f46)' }
     ];
 
     const state = {
@@ -855,15 +1100,25 @@ const jsonLd = {
       calcCurrent: '0',
       calcHistory: ['125 × 8 = 1000', '45000 + 12500 = 57500'],
       notes: JSON.parse(localStorage.getItem('andu_notes') || 'null') || [
-        { id: 1, title: 'Selamat Datang di andu OS (Astro)', body: 'Setiap aplikasi memiliki URL tersendiri agar mudah di-crawl mesin pencari di GitHub Pages.', date: 'Hari ini, 09:41' }
+        { id: 1, title: 'Selamat Datang di andu OS', body: 'Setiap aplikasi memiliki URL statis tersendiri agar ter-crawl mesin pencari, sambil tetap halus seperti aplikasi native.', date: 'Hari ini, 09:41' },
+        { id: 2, title: 'Ide Desain UI/UX', body: 'Kombinasi mesh gradient, glassmorphism blur(26px), dan layout desktop bento auto-fit.', date: 'Kemarin' }
       ],
       photos: [
         { title: 'Aurora Borealis', grad: 'linear-gradient(135deg, #06b6d4, #4f46e5, #ec4899)' },
         { title: 'Senja di Puncak', grad: 'linear-gradient(135deg, #f97316, #db2777, #312e81)' },
-        { title: 'Hutan Pinus', grad: 'linear-gradient(135deg, #10b981, #065f46, #0f172a)' }
+        { title: 'Hutan Pinus', grad: 'linear-gradient(135deg, #10b981, #065f46, #0f172a)' },
+        { title: 'Langit Biru', grad: 'linear-gradient(135deg, #38bdf8, #2563eb)' },
+        { title: 'Cyberpunk Neon', grad: 'linear-gradient(135deg, #a855f7, #ec4899, #f59e0b)' },
+        { title: 'Minimalist Sand', grad: 'linear-gradient(135deg, #d6d3d1, #78716c)' }
       ],
       camFilter: 'none'
     };
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
 
     function syncViewportHeight() {
       document.documentElement.style.setProperty('--vh', `${window.innerHeight * 0.01}px`);
@@ -872,43 +1127,41 @@ const jsonLd = {
     function init() {
       syncViewportHeight();
       window.addEventListener('resize', syncViewportHeight);
-      renderLauncherIcons();
       updateClock();
       setInterval(updateClock, 1000);
+      setInterval(tickMusicProgress, 1000);
       setInterval(tickRealisticIndicators, 3200);
+      setupSwipeGestures();
+      setupKeyboardShortcuts();
       renderNotifications();
       updateSystemIndicatorsUI();
 
-      // Hydrate interactive controls if opened directly via SSR/SSG route
+      // Close dynamic island when clicking outside
+      const screenEl = document.getElementById('phoneScreen');
+      if (screenEl) {
+        screenEl.addEventListener('click', (e) => {
+          const di = document.getElementById('dynamicIsland');
+          if (di && di.classList.contains('expanded') && !di.contains(e.target)) {
+            closeDynamicIsland();
+          }
+        });
+      }
+
+      // Hydrate interactive app content when visiting /kalkulator/ etc. directly
       if (state.activeApp) {
         const bodyEl = document.getElementById('appBody');
         if (bodyEl && !bodyEl.querySelector('[data-hydrated]')) {
           bodyEl.innerHTML = renderInteractiveAppHTML(state.activeApp);
         }
       }
-      lucide.createIcons();
+      refreshIcons();
     }
 
-    function renderLauncherIcons() {
-      document.getElementById('appPage0').innerHTML = APPS_PAGE_1.map(a => createAppAnchor(a, true)).join('');
-      document.getElementById('appPage1').innerHTML = APPS_PAGE_2.map(a => createAppAnchor(a, true)).join('');
-      document.getElementById('dockBar').innerHTML = DOCK_APPS.map((a, idx) =>
-        (idx === 2 ? '<div class="dock-divider"></div>' : '') + createAppAnchor(a, false)
-      ).join('');
-    }
-
-    function createAppAnchor(app, showLabel) {
-      const href = `${base}${app.slug}/`;
-      const badge = app.badge ? `<span class="app-badge">${app.badge}</span>` : '';
-      return `
-        <a href="${href}" class="app-item" title="${app.name}" onclick="event.preventDefault(); navigateToApp('${app.id}', true)">
-          <div class="app-icon" style="background:${app.bg}">
-            <i data-lucide="${app.icon}" size="24"></i>
-            ${badge}
-          </div>
-          ${showLabel ? `<span class="app-label">${app.name}</span>` : ''}
-        </a>
-      `;
+    function handleAppAnchorClick(event, appId) {
+      if (event) event.preventDefault();
+      if (window.__wasSwiping) return false;
+      navigateToApp(appId, true);
+      return false;
     }
 
     function navigateToApp(appId, pushUrl = true) {
@@ -930,7 +1183,7 @@ const jsonLd = {
       document.getElementById('appBody').innerHTML = renderInteractiveAppHTML(appId);
       document.getElementById('appBackdrop').classList.add('open');
       document.getElementById('appWindow').classList.add('open');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function goHome() {
@@ -995,56 +1248,194 @@ const jsonLd = {
                 <button class="calc-btn eq" onclick="calcInput('=')">=</button>
               </div>
             </div>
-            <div class="calc-history-panel" id="calcHistoryList">
-              <div class="settings-group-title" style="margin-bottom:2px">Riwayat Hitung</div>
-              ${state.calcHistory.map(h => `<div style="padding:8px 11px;border-radius:11px;background:var(--app-bg);font-family:'JetBrains Mono',monospace;font-size:12px;">${escapeHTML(h)}</div>`).join('')}
+            <div class="calc-history-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="settings-group-title" style="margin-bottom:0">Riwayat Perhitungan</span>
+                <button onclick="clearCalcHistory()" style="background:transparent;border:none;color:var(--accent);font-size:11.5px;font-weight:600;cursor:pointer;">Bersihkan</button>
+              </div>
+              <div id="calcHistoryList" style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+                ${state.calcHistory.map(h => `<div style="padding:9px 12px;border-radius:12px;background:var(--app-bg);border:1px solid var(--app-border);font-family:'JetBrains Mono',monospace;font-size:12.5px;">${escapeHTML(h)}</div>`).join('')}
+              </div>
+              <div style="margin-top:auto;font-size:11.5px;color:var(--app-subtext);padding-top:10px;border-top:1px solid var(--app-border);">
+                Tip Desktop: Anda bisa mengetik angka dan operator langsung dari keyboard.
+              </div>
             </div>
           </div>
         `;
       } else if (appId === 'notes') {
         toolHTML = `
           <div class="split-app-layout">
-            <div class="settings-group" style="margin-bottom:0">
-              <div class="settings-group-title">Catatan Baru</div>
+            <div class="settings-group" style="margin-bottom:0;display:flex;flex-direction:column;">
+              <div class="settings-group-title">Tulis Catatan Baru</div>
               <input id="noteTitleInput" class="notes-input" placeholder="Judul catatan..." style="margin-bottom:8px" />
-              <textarea id="noteBodyInput" class="notes-textarea" placeholder="Tulis catatan..."></textarea>
-              <button class="btn-primary" style="width:100%" onclick="addNote()">Simpan Catatan</button>
+              <textarea id="noteBodyInput" class="notes-textarea" placeholder="Tulis ide, daftar tugas, atau pengingat di andu OS..."></textarea>
+              <button class="btn-primary" style="width:100%" onclick="addNote()"><i data-lucide="plus" size="15"></i> Simpan Catatan</button>
             </div>
             <div id="notesList">${renderNotesList()}</div>
           </div>
         `;
       } else if (appId === 'settings') {
         toolHTML = `
-          <div class="settings-group">
-            <div class="settings-group-title">Preferensi Tampilan</div>
-            <div class="setting-row"><span>Mode Gelap</span><button class="toggle-switch ${state.theme==='dark'?'on':''}" onclick="toggleTheme()"></button></div>
-            <div class="setting-row"><span>Mode Frame HP</span><button class="toggle-switch ${state.viewMode==='phone'?'on':''}" onclick="setViewMode(state.viewMode==='phone'?'desktop':'phone')"></button></div>
-            <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:6px;">
-              <span>Kecerahan (<strong id="brightVal">${state.brightness}%</strong>)</span>
-              <input type="range" min="40" max="115" value="${state.brightness}" class="range-slider" oninput="setBrightness(this.value)" />
+          <div class="split-app-layout">
+            <div>
+              <div class="settings-group">
+                <div class="settings-group-title">Tampilan &amp; Auto-Fit</div>
+                <div class="setting-row">
+                  <div>
+                    <div style="font-weight:600;font-size:13.5px;">Mode Gelap (Dark Mode)</div>
+                    <div style="font-size:11.5px;color:var(--app-subtext);">Tema antarmuka aplikasi</div>
+                  </div>
+                  <button class="toggle-switch ${state.theme==='dark'?'on':''}" id="themeToggle" onclick="toggleTheme()"></button>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div style="font-weight:600;font-size:13.5px;">Mode Frame Smartphone</div>
+                    <div style="font-size:11.5px;color:var(--app-subtext);">Beralih antara Desktop &amp; Bezel HP</div>
+                  </div>
+                  <button class="toggle-switch ${state.viewMode==='phone'?'on':''}" onclick="setViewMode(state.viewMode==='phone'?'desktop':'phone');navigateToApp('settings',false)"></button>
+                </div>
+                <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+                  <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;">
+                    <span>Kecerahan Layar</span>
+                    <span id="brightVal">${state.brightness}%</span>
+                  </div>
+                  <input type="range" min="40" max="115" value="${state.brightness}" class="range-slider" oninput="setBrightness(this.value)" />
+                </div>
+              </div>
+              <div class="settings-group" style="margin-bottom:0">
+                <div class="settings-group-title">Konektivitas &amp; Daya</div>
+                <div class="setting-row"><span style="font-size:13.5px;">Wi-Fi 6E (andu_5G)</span><button class="toggle-switch ${state.wifi?'on':''}" onclick="toggleSystemState('wifi');navigateToApp('settings',false)"></button></div>
+                <div class="setting-row"><span style="font-size:13.5px;">Jaringan Seluler 5G+</span><button class="toggle-switch ${state.cellular?'on':''}" onclick="toggleSystemState('cellular');navigateToApp('settings',false)"></button></div>
+                <div class="setting-row"><span style="font-size:13.5px;">Simulasi Pengisian Daya</span><button class="toggle-switch ${state.charging?'on':''}" onclick="toggleSystemState('charging');navigateToApp('settings',false)"></button></div>
+              </div>
+            </div>
+            <div>
+              <div class="settings-group">
+                <div class="settings-group-title">Pilih Wallpaper Mesh</div>
+                <div class="wp-grid">
+                  ${WALLPAPERS.map(w => `
+                    <div class="wp-swatch ${w.cls} ${state.wallpaperIndex===w.id?'selected':''}" onclick="applyWallpaper(${w.id});navigateToApp('settings',false)">
+                      <span style="position:absolute;bottom:5px;left:7px;font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.6);">${w.name}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="settings-group" style="margin-bottom:0;">
+                <div class="settings-group-title">Informasi andu OS</div>
+                <div style="font-size:12.5px;line-height:1.65;color:var(--app-subtext);">
+                  <div><strong style="color:var(--app-text);">OS:</strong> andu OS v2.7 (Astro SSG)</div>
+                  <div><strong style="color:var(--app-text);">Viewport:</strong> ${window.innerWidth} × ${window.innerHeight} px</div>
+                  <div><strong style="color:var(--app-text);">Jaringan:</strong> ${state.netSpeed} Mbps (${state.ping} ms)</div>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="wp-grid">
-            ${WALLPAPERS.map(w => `<div class="wp-swatch ${w.cls} ${state.wallpaperIndex===w.id?'selected':''}" onclick="applyWallpaper(${w.id});navigateToApp('settings',false)"></div>`).join('')}
-          </div>
         `;
-      } else if (appId === 'camera' || appId === 'gallery') {
+      } else if (appId === 'camera') {
         toolHTML = `
           <div class="cam-viewfinder">
             <div class="cam-live-feed" id="camFeed" style="filter:${state.camFilter}"></div>
             <div class="cam-grid-lines"></div>
+            <div class="cam-reticle"></div>
             <div class="cam-flash" id="camFlash"></div>
-            <div style="position:relative;z-index:2;display:flex;gap:6px;">
-              <button class="di-pill" onclick="setCamFilter('none')">Normal</button>
-              <button class="di-pill" onclick="setCamFilter('hue-rotate(90deg) saturate(1.4)')">Vivid</button>
-              <button class="di-pill" onclick="setCamFilter('grayscale(1) contrast(1.2)')">Mono</button>
+            <div style="position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+              <span style="background:rgba(0,0,0,0.55);color:#facc15;font-size:11px;font-weight:700;padding:5px 11px;border-radius:99px;">andu PRO CAM</span>
+              <div style="display:flex;gap:6px;">
+                <button class="di-pill" onclick="setCamFilter('none')">Normal</button>
+                <button class="di-pill" onclick="setCamFilter('hue-rotate(90deg) saturate(1.4)')">Vivid</button>
+                <button class="di-pill" onclick="setCamFilter('grayscale(1) contrast(1.2)')">Mono</button>
+              </div>
             </div>
             <div class="cam-controls">
-              <button class="shutter-btn" onclick="capturePhoto()"></button>
+              <button class="di-pill" style="padding:8px 13px;" onclick="navigateToApp('gallery', true)">Galeri (${state.photos.length})</button>
+              <button class="shutter-btn" onclick="capturePhoto()" title="Ambil Foto"></button>
+              <span style="color:#fff;font-size:11.5px;font-weight:700;background:rgba(0,0,0,0.45);padding:5px 10px;border-radius:99px;">1.0×</span>
             </div>
+          </div>
+        `;
+      } else if (appId === 'gallery') {
+        toolHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-size:13px;color:var(--app-subtext);">Semua Foto (${state.photos.length} item)</span>
+            <button class="btn-primary" style="padding:7px 13px;font-size:12px;" onclick="navigateToApp('camera', true)">
+              <i data-lucide="camera" size="14"></i> Buka Kamera
+            </button>
           </div>
           <div class="gallery-grid" id="galGrid">
             ${state.photos.map(p => `<div class="gal-item" style="background:${p.grad};filter:${p.filter||'none'}"><span>${escapeHTML(p.title)}</span></div>`).join('')}
+          </div>
+        `;
+      } else if (appId === 'music') {
+        const cur = TRACKS[state.trackIndex];
+        toolHTML = `
+          <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;">
+            <div style="width:136px;height:136px;border-radius:28px;background:${cur.grad};display:flex;align-items:center;justify-content:center;box-shadow:0 18px 38px rgba(0,0,0,0.35);">
+              <i data-lucide="disc-3" size="56" color="#fff"></i>
+            </div>
+            <div>
+              <h2 style="font-size:19px;font-weight:800;">${cur.title}</h2>
+              <p style="font-size:12.5px;color:var(--app-subtext);margin-top:3px;">${cur.artist}</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;">
+              <button class="mw-btn" style="width:42px;height:42px;background:var(--app-card);color:var(--app-text);" onclick="prevTrack();navigateToApp('music',false)"><i data-lucide="skip-back" size="17"></i></button>
+              <button class="btn-primary" style="width:54px;height:54px;border-radius:50%;" onclick="togglePlay();navigateToApp('music',false)"><i data-lucide="${state.isPlaying ? 'pause' : 'play'}" size="20"></i></button>
+              <button class="mw-btn" style="width:42px;height:42px;background:var(--app-card);color:var(--app-text);" onclick="nextTrack();navigateToApp('music',false)"><i data-lucide="skip-forward" size="17"></i></button>
+            </div>
+            <div style="width:100%;max-width:480px;text-align:left;margin-top:4px;">
+              <div class="settings-group-title">Antrean Lagu andu Music</div>
+              ${TRACKS.map((tr, i) => `
+                <div onclick="selectTrack(${i})" style="padding:10px 14px;border-radius:14px;background:${i===state.trackIndex?'var(--accent-soft)':'var(--app-card)'};margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+                  <span style="font-size:13px;font-weight:${i===state.trackIndex?'700':'500'}">${tr.title}</span>
+                  <span style="font-size:11.5px;color:var(--app-subtext);">${tr.dur}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (appId === 'phone') {
+        toolHTML = `
+          <div style="max-width:380px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:14px;">
+            <div style="text-align:center;padding:6px 0;">
+              <div id="dialNumber" style="font-size:28px;font-weight:700;letter-spacing:0.04em;min-height:38px;font-family:'JetBrains Mono',monospace;">0812-8890-2026</div>
+              <div style="font-size:11.5px;color:var(--accent);">andu VoLTE HD</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+              ${['1','2','3','4','5','6','7','8','9','*','0','#'].map(d => `<button class="calc-btn" style="height:48px;border-radius:16px;" onclick="appendDial('${d}')">${d}</button>`).join('')}
+            </div>
+            <div style="display:flex;justify-content:center;gap:16px;">
+              <button class="btn-primary" style="background:#22c55e;width:54px;height:54px;border-radius:50%;" onclick="startCall()"><i data-lucide="phone" size="20"></i></button>
+              <button class="calc-btn fn" style="width:54px;height:54px;border-radius:50%;" onclick="clearDial()"><i data-lucide="delete" size="18"></i></button>
+            </div>
+          </div>
+        `;
+      } else if (appId === 'messages') {
+        toolHTML = `
+          <div style="max-width:560px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px;">
+            <div id="chatBox" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px;">
+              <div style="align-self:flex-start;background:var(--app-card);padding:10px 14px;border-radius:16px 16px 16px 4px;max-width:80%;font-size:13px;">
+                Halo! Semua tombol dan tampilan andu OS di GitHub Pages sekarang sudah aktif penuh.
+              </div>
+              <div style="align-self:flex-end;background:var(--accent);color:#fff;padding:10px 14px;border-radius:16px 16px 4px 16px;max-width:80%;font-size:13px;">
+                Mantap! URL tiap aplikasi juga bisa langsung diakses &amp; di-crawl mesin pencari.
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="chatInput" class="notes-input" placeholder="Ketik pesan..." onkeydown="if(event.key==='Enter')sendChat()" />
+              <button class="btn-primary" onclick="sendChat()"><i data-lucide="send" size="16"></i></button>
+            </div>
+          </div>
+        `;
+      } else {
+        toolHTML = `
+          <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:10px 0;">
+            <div style="width:76px;height:76px;border-radius:24px;background:${appObj.bg};display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 16px 34px rgba(0,0,0,0.3);">
+              <i data-lucide="${appObj.icon}" size="34"></i>
+            </div>
+            <h2 style="font-size:20px;font-weight:800;">${escapeHTML(appObj.name)}</h2>
+            <p style="font-size:13.5px;color:var(--app-subtext);max-width:440px;line-height:1.55;">
+              Modul <strong>${escapeHTML(appObj.name)}</strong> aktif di ekosistem <strong>andu OS</strong> dengan dukungan halaman statis SEO.
+            </p>
+            <button class="btn-primary" onclick="goHome()">Kembali ke Homescreen</button>
           </div>
         `;
       }
@@ -1052,131 +1443,466 @@ const jsonLd = {
       return `<div data-hydrated="true">${toolHTML}${seoPanel}</div>`;
     }
 
-    // Core helpers
+    /* Core Clock & System Telemetry */
     function updateClock() {
       const now = new Date();
-      const t = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const t = `${hh}:${mm}`;
       const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+      const daysShort = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
       const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const monthsShort = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
       document.getElementById('sbTime').textContent = t;
+      document.getElementById('sbDateMini').textContent = `${daysShort[now.getDay()]}, ${now.getDate()} ${monthsShort[now.getMonth()]}`;
       document.getElementById('cwTime').textContent = t;
-      document.getElementById('lockTime').textContent = t;
       document.getElementById('cwDay').textContent = days[now.getDay()].toUpperCase();
       document.getElementById('cwDate').textContent = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+      document.getElementById('lockTime').textContent = t;
+      document.getElementById('lockDate').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
     }
 
     function tickRealisticIndicators() {
-      if (state.wifi || state.cellular) {
-        state.netSpeed = Math.max(80, Math.min(460, state.netSpeed + (Math.floor(Math.random()*40)-20)));
-        state.ping = Math.max(8, Math.min(35, state.ping + (Math.floor(Math.random()*6)-3)));
-      } else { state.netSpeed = 0; state.ping = 0; }
+      if (state.wifi) {
+        state.netSpeed = Math.max(115, Math.min(480, state.netSpeed + (Math.floor(Math.random()*44)-22)));
+        state.ping = Math.max(7, Math.min(24, state.ping + (Math.floor(Math.random()*5)-2)));
+      } else if (state.cellular) {
+        state.netSpeed = Math.max(42, Math.min(145, state.netSpeed + (Math.floor(Math.random()*24)-10)));
+        state.ping = Math.max(16, Math.min(42, state.ping + (Math.floor(Math.random()*7)-3)));
+      } else {
+        state.netSpeed = 0; state.ping = 0;
+      }
+      if (state.charging && state.batteryLevel < 100 && Math.random() > 0.45) state.batteryLevel += 1;
       updateSystemIndicatorsUI();
     }
 
     function updateSystemIndicatorsUI() {
       document.getElementById('signalBars').className = 'signal-bars' + (state.cellular ? '' : ' offline');
-      document.getElementById('netTypeTag').textContent = state.cellular ? '5G+' : 'SOS';
+      const netTag = document.getElementById('netTypeTag');
+      netTag.textContent = state.cellular ? '5G+' : 'SOS';
+      netTag.style.opacity = state.cellular ? '0.95' : '0.45';
       document.getElementById('sbWifiIcon').style.opacity = state.wifi ? '1' : '0.28';
       document.getElementById('netSpeedTag').textContent = (state.wifi || state.cellular) ? `${state.netSpeed} Mbps` : 'Offline';
+
       document.getElementById('sbBattery').textContent = `${state.batteryLevel}%`;
       document.getElementById('batteryFill').style.width = `${state.batteryLevel}%`;
-      document.getElementById('batteryIcon').classList.toggle('charging', state.charging);
-      if (document.getElementById('telNet')) {
-        document.getElementById('telNet').textContent = `${state.netSpeed} Mbps`;
-        document.getElementById('telBat').textContent = `${state.batteryLevel}% • ${state.charging?'Charging':'Normal'}`;
-        document.getElementById('telPing').textContent = `${state.ping} ms`;
+      const batIcon = document.getElementById('batteryIcon');
+      batIcon.classList.toggle('charging', state.charging);
+      batIcon.classList.toggle('low', !state.charging && state.batteryLevel <= 20);
+
+      const brandDot = document.getElementById('brandDot');
+      if (state.dnd) { brandDot.style.background = '#a855f7'; brandDot.style.boxShadow = '0 0 8px #a855f7'; }
+      else if (!state.wifi && !state.cellular) { brandDot.style.background = '#ef4444'; brandDot.style.boxShadow = '0 0 8px #ef4444'; }
+      else { brandDot.style.background = '#22c55e'; brandDot.style.boxShadow = '0 0 8px #22c55e'; }
+
+      const ndWifi = document.getElementById('ndWifiBtn');
+      if (ndWifi) {
+        ndWifi.classList.toggle('active', state.wifi);
+        document.getElementById('ndWifiLabel').textContent = state.wifi ? 'Wi-Fi 6E' : 'Wi-Fi Mati';
+        document.getElementById('ndCellBtn').classList.toggle('active', state.cellular);
+        document.getElementById('ndCellLabel').textContent = state.cellular ? '5G+ Aktif' : 'Data Mati';
+        document.getElementById('ndDndBtn').classList.toggle('active', state.dnd);
+        document.getElementById('ndChargeBtn').classList.toggle('active', state.charging);
+        document.getElementById('ndChargeLabel').textContent = state.charging ? 'Mengisi...' : 'Isi Daya';
+        document.getElementById('telNet').textContent = (state.wifi || state.cellular) ? `${state.netSpeed} Mbps` : 'Terputus';
+        document.getElementById('telBat').textContent = `${state.batteryLevel}% • ${state.charging ? 'Charging' : 'Normal'}`;
+        document.getElementById('telPing').textContent = (state.wifi || state.cellular) ? `${state.ping} ms` : '--';
       }
     }
 
-    function toggleSystemState(k) { state[k] = !state[k]; updateSystemIndicatorsUI(); }
+    function toggleSystemState(k) {
+      state[k] = !state[k];
+      const pill = document.getElementById('pillFocus');
+      if (pill && k === 'dnd') pill.classList.toggle('active', state.dnd);
+      updateSystemIndicatorsUI();
+    }
+
+    /* Notifications */
+    let toastTimeout = null;
     function toggleNotifDrawer(force) {
       state.notifDrawerOpen = typeof force === 'boolean' ? force : !state.notifDrawerOpen;
       document.getElementById('notifDrawer').classList.toggle('open', state.notifDrawerOpen);
       document.getElementById('notifBackdrop').classList.toggle('open', state.notifDrawerOpen);
       if (state.notifDrawerOpen) { state.notifications.forEach(n => n.unread = false); renderNotifications(); }
     }
+
     function pushNotification(item) {
-      state.notifications.unshift({ id: Date.now()+Math.random(), app: item.app||'andu OS', appId: item.appId||null, title: item.title, msg: item.msg, time: 'Baru saja', unread: true, icon: item.icon||'bell', bg: item.bg||'linear-gradient(135deg,#6366f1,#4f46e5)' });
+      const n = {
+        id: Date.now() + Math.random(),
+        app: item.app || 'andu OS',
+        appId: item.appId || null,
+        title: item.title,
+        msg: item.msg,
+        time: 'Baru saja',
+        unread: true,
+        icon: item.icon || 'bell',
+        bg: item.bg || 'linear-gradient(135deg,#6366f1,#4f46e5)'
+      };
+      state.notifications.unshift(n);
       renderNotifications();
       if (!state.dnd) {
-        state.lastToastAppId = item.appId || null;
-        document.getElementById('toastApp').textContent = item.app || 'andu OS';
-        document.getElementById('toastTitle').textContent = item.title;
-        document.getElementById('toastMsg').textContent = item.msg;
-        document.getElementById('notifToast').classList.add('visible');
-        setTimeout(() => document.getElementById('notifToast').classList.remove('visible'), 3800);
+        state.lastToastAppId = n.appId;
+        const iconWrap = document.getElementById('toastIcon');
+        iconWrap.style.background = n.bg;
+        iconWrap.innerHTML = `<i data-lucide="${n.icon}" size="18"></i>`;
+        document.getElementById('toastApp').textContent = n.app;
+        document.getElementById('toastTitle').textContent = n.title;
+        document.getElementById('toastMsg').textContent = n.msg;
+        refreshIcons();
+        const toast = document.getElementById('notifToast');
+        toast.classList.add('visible');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.remove('visible'), 4000);
       }
     }
-    function handleToastClick() { document.getElementById('notifToast').classList.remove('visible'); if (state.lastToastAppId) navigateToApp(state.lastToastAppId, true); }
-    function triggerSampleNotification() { pushNotification({ app: 'andu OS', appId: 'notes', title: 'Pengingat Catatan', msg: 'Semua halaman aplikasi sudah ter-render statis untuk SEO.', icon: 'sparkles' }); }
-    function clearAllNotifications() { state.notifications = []; renderNotifications(); }
+
+    function handleToastClick() {
+      document.getElementById('notifToast').classList.remove('visible');
+      if (state.lastToastAppId) navigateToApp(state.lastToastAppId, true);
+      else toggleNotifDrawer(true);
+    }
+
+    function triggerSampleNotification() {
+      const pick = SAMPLE_INCOMING_NOTIFS[Math.floor(Math.random() * SAMPLE_INCOMING_NOTIFS.length)];
+      pushNotification(pick);
+    }
+
+    function dismissNotification(id, e) {
+      if (e) e.stopPropagation();
+      state.notifications = state.notifications.filter(n => n.id !== id);
+      renderNotifications();
+    }
+
+    function clearAllNotifications() {
+      state.notifications = [];
+      renderNotifications();
+    }
+
     function renderNotifications() {
       const unread = state.notifications.filter(n => n.unread).length;
       const badge = document.getElementById('notifBadge');
-      badge.textContent = unread; badge.classList.toggle('hidden', unread === 0);
+      badge.textContent = unread;
+      badge.classList.toggle('hidden', unread === 0);
       document.getElementById('ndTotalCount').textContent = state.notifications.length;
-      document.getElementById('ndList').innerHTML = state.notifications.length ? state.notifications.map(n => `
-        <div class="nd-card ${n.unread?'unread':''}" onclick="toggleNotifDrawer(false);${n.appId?`navigateToApp('${n.appId}',true)`:''}">
-          <div class="nd-card-icon" style="background:${n.bg}"><i data-lucide="${n.icon}" size="16"></i></div>
-          <div class="nd-card-body"><div class="nd-card-top"><span>${escapeHTML(n.app)}</span><span>${escapeHTML(n.time)}</span></div><div class="nd-card-title">${escapeHTML(n.title)}</div><div class="nd-card-desc">${escapeHTML(n.msg)}</div></div>
-        </div>
-      `).join('') : '<div style="text-align:center;padding:20px;opacity:0.6;font-size:12px">Tidak ada notifikasi.</div>';
-      lucide.createIcons();
+      const list = document.getElementById('ndList');
+      list.innerHTML = state.notifications.length
+        ? state.notifications.map(n => `
+            <div class="nd-card ${n.unread?'unread':''}" onclick="openNotifTarget('${n.appId||''}', ${n.id})">
+              <div class="nd-card-icon" style="background:${n.bg}"><i data-lucide="${n.icon}" size="16"></i></div>
+              <div class="nd-card-body">
+                <div class="nd-card-top"><span>${escapeHTML(n.app)}</span><span>${escapeHTML(n.time)}</span></div>
+                <div class="nd-card-title">${escapeHTML(n.title)}</div>
+                <div class="nd-card-desc">${escapeHTML(n.msg)}</div>
+              </div>
+              <button class="nd-dismiss" onclick="dismissNotification(${n.id}, event)" title="Hapus"><i data-lucide="x" size="14"></i></button>
+            </div>
+          `).join('')
+        : '<div style="text-align:center;padding:24px;opacity:0.55;font-size:12.5px">Tidak ada notifikasi baru di andu OS.</div>';
+      refreshIcons();
     }
 
-    function setViewMode(m) { state.viewMode = m; document.body.classList.toggle('phone-frame-mode', m === 'phone'); document.getElementById('btnModeDesktop').classList.toggle('active', m === 'desktop'); document.getElementById('btnModePhone').classList.toggle('active', m === 'phone'); }
-    function goToPage(p) { state.currentPage = Math.max(0, Math.min(1, p)); document.getElementById('pagesTrack').style.transform = `translateX(-${state.currentPage*50}%)`; document.getElementById('dot0').classList.toggle('active', state.currentPage===0); document.getElementById('dot1').classList.toggle('active', state.currentPage===1); }
+    function openNotifTarget(appId, notifId) {
+      const t = state.notifications.find(n => n.id === notifId);
+      if (t) t.unread = false;
+      renderNotifications();
+      toggleNotifDrawer(false);
+      if (appId) navigateToApp(appId, true);
+    }
+
+    /* Mode, Music, Weather, Wallpaper, Hardware */
+    function setViewMode(m) {
+      state.viewMode = m;
+      document.body.classList.toggle('phone-frame-mode', m === 'phone');
+      document.getElementById('btnModeDesktop').classList.toggle('active', m === 'desktop');
+      document.getElementById('btnModePhone').classList.toggle('active', m === 'phone');
+      refreshIcons();
+    }
+
+    function goToPage(p) {
+      state.currentPage = Math.max(0, Math.min(1, p));
+      document.getElementById('pagesTrack').style.transform = `translateX(-${state.currentPage * 50}%)`;
+      document.getElementById('dot0').classList.toggle('active', state.currentPage === 0);
+      document.getElementById('dot1').classList.toggle('active', state.currentPage === 1);
+    }
+
+    function setupSwipeGestures() {
+      const viewport = document.getElementById('pagesViewport');
+      const track = document.getElementById('pagesTrack');
+      if (!viewport || !track) return;
+      let startX = 0, currentX = 0, isDragging = false, moved = false;
+
+      const onStart = (x) => { isDragging = true; moved = false; startX = x; currentX = x; track.style.transition = 'none'; };
+      const onMove = (x) => {
+        if (!isDragging) return;
+        currentX = x;
+        const diff = currentX - startX;
+        if (Math.abs(diff) > 8) moved = true;
+        track.style.transform = `translateX(${(-state.currentPage * 50) + (diff / viewport.offsetWidth) * 50}%)`;
+      };
+      const onEnd = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        track.style.transition = 'transform 0.44s var(--spring)';
+        const diff = currentX - startX;
+        if (diff < -45 && state.currentPage === 0) goToPage(1);
+        else if (diff > 45 && state.currentPage === 1) goToPage(0);
+        else goToPage(state.currentPage);
+        window.__wasSwiping = moved;
+        setTimeout(() => { window.__wasSwiping = false; }, 80);
+      };
+
+      viewport.addEventListener('mousedown', (e) => onStart(e.clientX));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX));
+      window.addEventListener('mouseup', onEnd);
+      viewport.addEventListener('touchstart', (e) => onStart(e.touches[0].clientX), { passive: true });
+      viewport.addEventListener('touchmove', (e) => onMove(e.touches[0].clientX), { passive: true });
+      viewport.addEventListener('touchend', onEnd);
+    }
+
+    function setupKeyboardShortcuts() {
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (e.key === 'Escape') {
+          if (state.notifDrawerOpen) toggleNotifDrawer(false);
+          else if (state.activeApp) goHome();
+          else closeDynamicIsland();
+          return;
+        }
+        if (!state.activeApp) {
+          if (e.key === 'ArrowRight') goToPage(1);
+          if (e.key === 'ArrowLeft') goToPage(0);
+          return;
+        }
+        if (state.activeApp === 'calculator') {
+          if (/^[0-9]$/.test(e.key)) calcInput(e.key);
+          else if (e.key === '.') calcInput('.');
+          else if (e.key === '+') calcInput('+');
+          else if (e.key === '-') calcInput('−');
+          else if (e.key === '*') calcInput('×');
+          else if (e.key === '/') { e.preventDefault(); calcInput('÷'); }
+          else if (e.key === '%') calcInput('%');
+          else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcInput('='); }
+          else if (e.key === 'Backspace') calcInput('DEL');
+          else if (e.key.toLowerCase() === 'c') calcInput('AC');
+        }
+      });
+    }
+
     function toggleDynamicIsland() { document.getElementById('dynamicIsland').classList.add('expanded'); }
     function closeDynamicIsland() { document.getElementById('dynamicIsland').classList.remove('expanded'); }
-    function togglePlay() { state.isPlaying = !state.isPlaying; const ic = state.isPlaying ? 'pause' : 'play'; document.getElementById('mwPlayBtn').innerHTML = `<i data-lucide="${ic}" size="15"></i>`; document.getElementById('diPlayBtn').innerHTML = `<i data-lucide="${ic}" size="16"></i>`; lucide.createIcons(); }
-    function nextTrack() { state.trackIndex = (state.trackIndex+1)%TRACKS.length; document.getElementById('mwTitle').textContent = TRACKS[state.trackIndex].title; document.getElementById('diTitle').textContent = TRACKS[state.trackIndex].title; }
-    function prevTrack() { state.trackIndex = (state.trackIndex-1+TRACKS.length)%TRACKS.length; document.getElementById('mwTitle').textContent = TRACKS[state.trackIndex].title; document.getElementById('diTitle').textContent = TRACKS[state.trackIndex].title; }
-    function cycleWeather() { state.weatherIndex = (state.weatherIndex+1)%WEATHERS.length; const w = WEATHERS[state.weatherIndex]; document.getElementById('wwCity').textContent = w.city; document.getElementById('wwTemp').textContent = w.temp; document.getElementById('wwDesc').textContent = w.desc; }
-    function cycleWallpaper() { state.wallpaperIndex = (state.wallpaperIndex+1)%WALLPAPERS.length; applyWallpaper(state.wallpaperIndex); }
+
+    function updateMusicUI() {
+      const t = TRACKS[state.trackIndex];
+      document.getElementById('mwTitle').textContent = t.title;
+      document.getElementById('mwArtist').textContent = t.artist;
+      document.getElementById('mwArt').style.background = t.grad;
+      document.getElementById('diTitle').textContent = t.title;
+      document.getElementById('diArtist').textContent = t.artist;
+      document.getElementById('diMiniTrack').textContent = t.title;
+      document.getElementById('diCover').style.background = t.grad;
+      document.getElementById('mwEq').classList.toggle('playing', state.isPlaying);
+      document.getElementById('diWave').classList.toggle('playing', state.isPlaying);
+      const ic = state.isPlaying ? 'pause' : 'play';
+      document.getElementById('mwPlayBtn').innerHTML = `<i data-lucide="${ic}" size="15"></i>`;
+      document.getElementById('diPlayBtn').innerHTML = `<i data-lucide="${ic}" size="16"></i>`;
+      refreshIcons();
+    }
+
+    function togglePlay() { state.isPlaying = !state.isPlaying; updateMusicUI(); }
+    function nextTrack() { state.trackIndex = (state.trackIndex + 1) % TRACKS.length; state.progress = 12; state.isPlaying = true; updateMusicUI(); }
+    function prevTrack() { state.trackIndex = (state.trackIndex - 1 + TRACKS.length) % TRACKS.length; state.progress = 12; state.isPlaying = true; updateMusicUI(); }
+    function selectTrack(idx) { state.trackIndex = idx; state.isPlaying = true; updateMusicUI(); navigateToApp('music', false); }
+    function tickMusicProgress() {
+      if (!state.isPlaying) return;
+      state.progress = state.progress >= 100 ? 0 : state.progress + 1.5;
+      document.getElementById('mwProgress').style.width = `${state.progress}%`;
+    }
+
+    function cycleWeather() {
+      state.weatherIndex = (state.weatherIndex + 1) % WEATHERS.length;
+      const w = WEATHERS[state.weatherIndex];
+      document.getElementById('wwCity').textContent = w.city;
+      document.getElementById('wwTemp').textContent = w.temp;
+      document.getElementById('wwDesc').textContent = w.desc;
+      const iconEl = document.getElementById('wwIcon');
+      iconEl.setAttribute('data-lucide', w.icon);
+      iconEl.style.color = w.color;
+      refreshIcons();
+    }
+
+    function cycleWallpaper() { state.wallpaperIndex = (state.wallpaperIndex + 1) % WALLPAPERS.length; applyWallpaper(state.wallpaperIndex); }
     function applyWallpaper(i) { state.wallpaperIndex = i; document.getElementById('wallpaperLayer').className = `wallpaper-layer ${WALLPAPERS[i].cls}`; }
     function toggleMaximizeApp() { state.appMaximized = !state.appMaximized; document.getElementById('appWindow').classList.toggle('maximized', state.appMaximized); }
     function toggleLockScreen() { state.locked = !state.locked; document.getElementById('lockScreen').classList.toggle('locked', state.locked); }
-    function toggleSilentMode() { state.silent = !state.silent; pushNotification({ app: 'andu OS', title: state.silent ? 'Mode Hening' : 'Mode Dering', msg: 'Status suara diperbarui.' }); }
-    function adjustVolume() { pushNotification({ app: 'andu OS', title: 'Volume Sistem', msg: 'Pengaturan volume diperbarui.' }); }
+    function toggleSilentMode() { state.silent = !state.silent; pushNotification({ app: 'andu OS', title: state.silent ? 'Mode Hening' : 'Mode Dering', msg: state.silent ? 'Suara dibisukan sementara.' : 'Notifikasi suara aktif kembali.', icon: state.silent ? 'bell-off' : 'bell-ring' }); }
 
+    let volTimer = null;
+    function adjustVolume(delta) {
+      state.volume = Math.max(0, Math.min(100, state.volume + delta));
+      document.getElementById('volFill').style.height = `${state.volume}%`;
+      document.getElementById('volPct').textContent = `${state.volume}%`;
+      const hud = document.getElementById('volumeHud');
+      hud.classList.add('visible');
+      clearTimeout(volTimer);
+      volTimer = setTimeout(() => hud.classList.remove('visible'), 1600);
+    }
+
+    /* Mini Apps Actions */
     function calcInput(val) {
-      if (val === 'AC') { state.calcExpr=''; state.calcCurrent='0'; }
-      else if (val === 'DEL') { state.calcCurrent = state.calcCurrent.length>1 ? state.calcCurrent.slice(0,-1) : '0'; }
-      else if (val === '%') { state.calcCurrent = String(parseFloat(state.calcCurrent)/100); }
+      if (val === 'AC') { state.calcExpr = ''; state.calcCurrent = '0'; }
+      else if (val === 'DEL') { state.calcCurrent = state.calcCurrent.length > 1 ? state.calcCurrent.slice(0, -1) : '0'; }
+      else if (val === '%') { state.calcCurrent = String(parseFloat(state.calcCurrent) / 100); }
       else if (['+','−','×','÷'].includes(val)) { state.calcExpr = `${state.calcCurrent} ${val}`; state.calcCurrent = '0'; }
       else if (val === '=' && state.calcExpr) {
-        const [aStr, op] = state.calcExpr.split(' '); const a = parseFloat(aStr); const b = parseFloat(state.calcCurrent);
-        let r = op==='+'?a+b:op==='−'?a-b:op==='×'?a*b:b!==0?a/b:'Error';
-        const fmt = typeof r==='number' ? String(Number(r.toFixed(6))) : r;
-        state.calcHistory.unshift(`${a} ${op} ${b} = ${fmt}`); state.calcExpr=''; state.calcCurrent=fmt;
-      } else { if (val==='.' && state.calcCurrent.includes('.')) return; state.calcCurrent = state.calcCurrent==='0' && val!=='.' ? val : state.calcCurrent+val; }
+        const [aStr, op] = state.calcExpr.split(' ');
+        const a = parseFloat(aStr), b = parseFloat(state.calcCurrent);
+        let r = op === '+' ? a + b : op === '−' ? a - b : op === '×' ? a * b : b !== 0 ? a / b : 'Error';
+        const fmt = typeof r === 'number' ? String(Number(r.toFixed(6))) : r;
+        state.calcHistory.unshift(`${a} ${op} ${b} = ${fmt}`);
+        if (state.calcHistory.length > 8) state.calcHistory.pop();
+        state.calcExpr = ''; state.calcCurrent = fmt;
+        const hl = document.getElementById('calcHistoryList');
+        if (hl) hl.innerHTML = state.calcHistory.map(h => `<div style="padding:9px 12px;border-radius:12px;background:var(--app-bg);border:1px solid var(--app-border);font-family:'JetBrains Mono',monospace;font-size:12.5px;">${escapeHTML(h)}</div>`).join('');
+      } else {
+        if (val === '.' && state.calcCurrent.includes('.')) return;
+        state.calcCurrent = state.calcCurrent === '0' && val !== '.' ? val : state.calcCurrent + val;
+      }
       if (document.getElementById('calcExpr')) document.getElementById('calcExpr').textContent = state.calcExpr;
       if (document.getElementById('calcVal')) document.getElementById('calcVal').textContent = state.calcCurrent;
     }
 
-    function renderNotesList() {
-      return state.notes.map(n => `<div class="note-card"><button class="note-del" onclick="deleteNote(${n.id})">×</button><h4>${escapeHTML(n.title)}</h4><p style="font-size:12.5px;color:var(--app-subtext);margin-top:4px">${escapeHTML(n.body)}</p></div>`).join('');
+    function clearCalcHistory() {
+      state.calcHistory = [];
+      const hl = document.getElementById('calcHistoryList');
+      if (hl) hl.innerHTML = '<div style="font-size:12px;color:var(--app-subtext);">Belum ada riwayat.</div>';
     }
-    function addNote() {
-      const t = document.getElementById('noteTitleInput').value.trim() || 'Catatan';
-      const b = document.getElementById('noteBodyInput').value.trim(); if (!b) return;
-      state.notes.unshift({ id: Date.now(), title: t, body: b, date: 'Baru saja' });
-      localStorage.setItem('andu_notes', JSON.stringify(state.notes));
-      document.getElementById('noteTitleInput').value = ''; document.getElementById('noteBodyInput').value = '';
-      document.getElementById('notesList').innerHTML = renderNotesList();
-    }
-    function deleteNote(id) { state.notes = state.notes.filter(n => n.id !== id); localStorage.setItem('andu_notes', JSON.stringify(state.notes)); document.getElementById('notesList').innerHTML = renderNotesList(); }
-    function toggleTheme() { state.theme = state.theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme', state.theme); }
-    function setBrightness(v) { state.brightness = v; document.documentElement.style.setProperty('--brightness', v/100); if (document.getElementById('brightVal')) document.getElementById('brightVal').textContent = `${v}%`; }
-    function setCamFilter(f) { state.camFilter = f; if (document.getElementById('camFeed')) document.getElementById('camFeed').style.filter = f; }
-    function capturePhoto() {
-      state.photos.unshift({ title: 'Foto Baru', grad: 'radial-gradient(circle at 35% 35%, #38bdf8, #4f46e5 55%, #ec4899)', filter: state.camFilter });
-      pushNotification({ app: 'Kamera', appId: 'gallery', title: 'Foto Tersimpan', msg: 'Hasil jepretan ditambahkan ke Galeri.' });
-      if (document.getElementById('galGrid')) document.getElementById('galGrid').innerHTML = state.photos.map(p => `<div class="gal-item" style="background:${p.grad};filter:${p.filter||'none'}"><span>${escapeHTML(p.title)}</span></div>`).join('');
-    }
-    function escapeHTML(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
-    window.addEventListener('DOMContentLoaded', init);
+    function renderNotesList() {
+      if (!state.notes.length) return '<div style="text-align:center;color:var(--app-subtext);font-size:13px;padding:24px 0;">Belum ada catatan tersimpan.</div>';
+      return state.notes.map(n => `
+        <div class="note-card">
+          <button class="note-del" onclick="deleteNote(${n.id})" title="Hapus"><i data-lucide="trash-2" size="13"></i></button>
+          <h4>${escapeHTML(n.title)}</h4>
+          <p>${escapeHTML(n.body)}</p>
+          <div class="note-meta">${escapeHTML(n.date)}</div>
+        </div>
+      `).join('');
+    }
+
+    function addNote() {
+      const tEl = document.getElementById('noteTitleInput');
+      const bEl = document.getElementById('noteBodyInput');
+      const title = tEl.value.trim() || 'Catatan Tanpa Judul';
+      const body = bEl.value.trim();
+      if (!body) return;
+      state.notes.unshift({ id: Date.now(), title, body, date: 'Baru saja' });
+      localStorage.setItem('andu_notes', JSON.stringify(state.notes));
+      tEl.value = ''; bEl.value = '';
+      document.getElementById('notesList').innerHTML = renderNotesList();
+      refreshIcons();
+    }
+
+    function deleteNote(id) {
+      state.notes = state.notes.filter(n => n.id !== id);
+      localStorage.setItem('andu_notes', JSON.stringify(state.notes));
+      document.getElementById('notesList').innerHTML = renderNotesList();
+      refreshIcons();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      const t = document.getElementById('themeToggle');
+      if (t) t.classList.toggle('on', state.theme === 'dark');
+    }
+
+    function setBrightness(v) {
+      state.brightness = v;
+      document.documentElement.style.setProperty('--brightness', v / 100);
+      const b = document.getElementById('brightVal');
+      if (b) b.textContent = `${v}%`;
+    }
+
+    function setCamFilter(f) {
+      state.camFilter = f;
+      const feed = document.getElementById('camFeed');
+      if (feed) feed.style.filter = f;
+    }
+
+    function capturePhoto() {
+      const flash = document.getElementById('camFlash');
+      if (flash) { flash.style.opacity = '0.9'; setTimeout(() => { flash.style.opacity = '0'; }, 180); }
+      const now = new Date();
+      const stamp = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      state.photos.unshift({ title: `Foto ${stamp}`, grad: 'radial-gradient(circle at 35% 35%, #38bdf8, #4f46e5 55%, #ec4899)', filter: state.camFilter });
+      pushNotification({ app: 'Kamera', appId: 'gallery', title: 'Foto Tersimpan ke Galeri', msg: `Jepretan andu Pro Cam pukul ${stamp} berhasil disimpan.`, icon: 'image', bg: 'linear-gradient(135deg,#f43f5e,#fb923c)' });
+    }
+
+    function appendDial(d) { const el = document.getElementById('dialNumber'); if (!el) return; if (el.textContent.startsWith('Memanggil')) el.textContent = ''; el.textContent += d; }
+    function clearDial() { const el = document.getElementById('dialNumber'); if (el) el.textContent = el.textContent.slice(0, -1); }
+    function startCall() { const el = document.getElementById('dialNumber'); if (el && el.textContent) el.textContent = `Memanggil ${el.textContent}...`; }
+
+    function sendChat() {
+      const input = document.getElementById('chatInput');
+      const box = document.getElementById('chatBox');
+      if (!input || !input.value.trim()) return;
+      box.innerHTML += `<div style="align-self:flex-end;background:var(--accent);color:#fff;padding:10px 14px;border-radius:16px 16px 4px 16px;max-width:80%;font-size:13px;">${escapeHTML(input.value.trim())}</div>`;
+      input.value = '';
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function escapeHTML(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    /* CRITICAL FIX: Expose all handlers globally so inline onclick works despite Astro's IIFE wrapper */
+    Object.assign(window, {
+      state,
+      handleAppAnchorClick,
+      navigateToApp,
+      goHome,
+      toggleNotifDrawer,
+      toggleSystemState,
+      triggerSampleNotification,
+      clearAllNotifications,
+      dismissNotification,
+      openNotifTarget,
+      handleToastClick,
+      setViewMode,
+      goToPage,
+      toggleDynamicIsland,
+      closeDynamicIsland,
+      togglePlay,
+      nextTrack,
+      prevTrack,
+      selectTrack,
+      cycleWeather,
+      cycleWallpaper,
+      applyWallpaper,
+      toggleMaximizeApp,
+      toggleLockScreen,
+      toggleSilentMode,
+      adjustVolume,
+      calcInput,
+      clearCalcHistory,
+      addNote,
+      deleteNote,
+      toggleTheme,
+      setBrightness,
+      setCamFilter,
+      capturePhoto,
+      appendDial,
+      clearDial,
+      startCall,
+      sendChat
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
   </script>
 </body>
 </html>

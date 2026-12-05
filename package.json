@@ -1,7 +1,7 @@
 {
   "name": "andu-os-astro",
   "type": "module",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "andu OS — SEO-friendly interactive hybrid iOS 18 / Material You & Desktop Workspace built with Astro SSG for GitHub Pages",
   "scripts": {
     "dev": "astro dev",
@@ -10,7 +10,6 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "astro": "^4.16.18",
-    "lucide": "^0.460.0"
+    "astro": "^4.16.18"
   }
 }
