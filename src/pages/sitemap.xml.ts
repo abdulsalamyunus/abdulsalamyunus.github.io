@@ -22,8 +22,7 @@ ${urls
     <priority>${loc.endsWith(base) ? '1.0' : '0.8'}</priority>
   </url>`
   )
-  .join('
-')}
+  .join('\n')}
 </urlset>`;
 
   return new Response(xml, {
