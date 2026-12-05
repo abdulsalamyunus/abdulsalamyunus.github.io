@@ -611,6 +611,11 @@ const jsonLd = {
     .app-close-pill:hover { background: var(--accent-soft); color: var(--accent); }
 
     .app-body { flex: 1; min-height: 0; overflow-y: auto; padding: clamp(14px, 2.2vw, 22px); display: flex; flex-direction: column; gap: 16px; }
+    /* Aplikasi embed (iframe) — mis. Pesan = Pesaner. Tetap di-mount di latar belakang agar polling/badge jalan. */
+    .app-embed { border: 0; display: block; width: 100%; background: #fff; }
+    .app-embed.is-fg { flex: 1; min-height: 0; }
+    .app-embed.is-bg { position: fixed; left: -10000px; top: 0; width: 900px; height: 640px; visibility: hidden; pointer-events: none; }
+    .app-badge.is-empty { display: none; }
     .app-bottom-bar { height: 20px; display: flex; align-items: center; justify-content: center; background: var(--app-bg); border-top: 1px solid var(--app-border); flex-shrink: 0; cursor: pointer; }
     .app-bottom-bar .bar { width: 110px; height: 4px; border-radius: 99px; background: var(--app-subtext); opacity: 0.45; }
 
@@ -944,7 +949,7 @@ const jsonLd = {
                       title={app.name}
                       onclick={`return handleAppAnchorClick(event, '${app.id}')`}
                     >
-                      <div class="app-icon" style={`background:${app.bg}`}>
+                      <div class="app-icon" data-app-id={app.id} style={`background:${app.bg}`}>
                         <i data-lucide={app.icon} size="26"></i>
                         {app.badge && <span class="app-badge">{app.badge}</span>}
                       </div>
@@ -962,7 +967,7 @@ const jsonLd = {
                       title={app.name}
                       onclick={`return handleAppAnchorClick(event, '${app.id}')`}
                     >
-                      <div class="app-icon" style={`background:${app.bg}`}>
+                      <div class="app-icon" data-app-id={app.id} style={`background:${app.bg}`}>
                         <i data-lucide={app.icon} size="26"></i>
                         {app.badge && <span class="app-badge">{app.badge}</span>}
                       </div>
@@ -996,7 +1001,7 @@ const jsonLd = {
                   title={app.name}
                   onclick={`return handleAppAnchorClick(event, '${app.id}')`}
                 >
-                  <div class="app-icon" style={`background:${app.bg}`}>
+                  <div class="app-icon" data-app-id={app.id} style={`background:${app.bg}`}>
                     <i data-lucide={app.icon} size="24"></i>
                     {app.badge && <span class="app-badge">{app.badge}</span>}
                   </div>
@@ -1029,6 +1034,7 @@ const jsonLd = {
           <div class="app-body" id="appBody">
             <slot />
           </div>
+          <iframe id="appEmbed" class="app-embed is-bg" title="Aplikasi" allow="camera; microphone; geolocation; clipboard-write; autoplay; fullscreen; web-share" referrerpolicy="same-origin"></iframe>
           <div class="app-bottom-bar" onclick="goHome()" title="Tutup Aplikasi"><div class="bar"></div></div>
         </div>
       </div>
@@ -1060,7 +1066,6 @@ const jsonLd = {
     ];
 
     const SAMPLE_INCOMING_NOTIFS = [
-      { app: 'Pesan', appId: 'messages', title: 'Raka Pratama', msg: 'Build Astro andu OS di GitHub Pages sudah mulus banget!', icon: 'message-circle', bg: 'linear-gradient(135deg,#3b82f6,#2563eb)' },
       { app: 'Kalender', appId: 'calendar', title: 'Pengingat Jadwal • 10:00', msg: 'Design System Review & UI Polish dimulai dalam 15 menit.', icon: 'calendar', bg: 'linear-gradient(135deg,#ef4444,#dc2626)' },
       { app: 'andu AI', appId: 'ai', title: 'Ringkasan Harian Siap', msg: 'Semua halaman aplikasi sudah terindeks dengan sitemap.xml.', icon: 'bot', bg: 'linear-gradient(135deg,#8b5cf6,#4f46e5)' },
       { app: 'Keamanan', appId: 'security', title: 'Pemindaian Sistem Selesai', msg: 'Tidak ditemukan ancaman. Firewall andu OS aktif.', icon: 'shield-check', bg: 'linear-gradient(135deg,#059669,#065f46)' }
@@ -1089,7 +1094,6 @@ const jsonLd = {
       notifDrawerOpen: false,
       lastToastAppId: null,
       notifications: [
-        { id: 101, app: 'Pesan', appId: 'messages', title: 'Raka Pratama', msg: 'Rute SEO per aplikasi di andu OS sudah aktif!', time: '2m lalu', unread: true, icon: 'message-circle', bg: 'linear-gradient(135deg,#3b82f6,#2563eb)' },
         { id: 102, app: 'Telepon', appId: 'phone', title: 'Panggilan Tak Terjawab', msg: 'Dina Larasati • Kantor (09:30)', time: '11m lalu', unread: true, icon: 'phone-missed', bg: 'linear-gradient(135deg,#22c55e,#16a34a)' },
         { id: 103, app: 'App Market', appId: 'store', title: '2 Pembaruan Tersedia', msg: 'andu AI & Kalkulator Pro siap diperbarui.', time: '34m lalu', unread: true, icon: 'shopping-bag', bg: 'linear-gradient(135deg,#06b6d4,#0284c7)' },
         { id: 104, app: 'Cuaca', appId: 'weather', title: 'Info Cuaca Bekasi', msg: 'Cerah berawan sepanjang pagi dengan suhu 31°C.', time: '1j lalu', unread: false, icon: 'sun', bg: 'linear-gradient(135deg,#0ea5e9,#2563eb)' }
@@ -1150,12 +1154,116 @@ const jsonLd = {
       // Hydrate interactive app content when visiting /kalkulator/ etc. directly
       if (state.activeApp) {
         const bodyEl = document.getElementById('appBody');
-        if (bodyEl && !bodyEl.querySelector('[data-hydrated]')) {
+        const activeObj = ALL_APPS.find(a => a.id === state.activeApp);
+        if (activeObj && activeObj.embedPath) applyAppView(state.activeApp);
+        else if (bodyEl && !bodyEl.querySelector('[data-hydrated]')) {
           bodyEl.innerHTML = renderInteractiveAppHTML(state.activeApp);
         }
       }
+      restorePesanerBadge();
+      preloadPesaner();
       refreshIcons();
     }
+
+    /* ===== Aplikasi embed (Pesan = Pesaner) ===== */
+    function ensureEmbedLoaded(appObj) {
+      const frame = document.getElementById('appEmbed');
+      if (!frame || !appObj || !appObj.embedPath) return frame;
+      if (frame.getAttribute('data-app') !== appObj.id) {
+        frame.setAttribute('data-app', appObj.id);
+        frame.title = appObj.name;
+        frame.src = `${base}${appObj.embedPath}`;
+      }
+      return frame;
+    }
+
+    function applyAppView(appId) {
+      const appObj = ALL_APPS.find(a => a.id === appId) || ALL_APPS[0];
+      const body = document.getElementById('appBody');
+      const frame = document.getElementById('appEmbed');
+      if (appObj.embedPath) {
+        ensureEmbedLoaded(appObj);
+        body.style.display = 'none';
+        frame.classList.add('is-fg');
+        frame.classList.remove('is-bg');
+      } else {
+        body.style.display = '';
+        frame.classList.remove('is-fg');
+        frame.classList.add('is-bg');
+        body.innerHTML = renderInteractiveAppHTML(appId);
+      }
+    }
+
+    function setAppBadge(appId, count) {
+      document.querySelectorAll(`.app-icon[data-app-id="${appId}"]`).forEach(icon => {
+        let badge = icon.querySelector('.app-badge');
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'app-badge';
+          icon.appendChild(badge);
+        }
+        badge.textContent = count > 99 ? '99+' : String(count);
+        badge.classList.toggle('is-empty', !(count > 0));
+      });
+    }
+
+    function pesanerSession() {
+      try { return JSON.parse(localStorage.getItem('pesaner_user') || 'null'); } catch (e) { return null; }
+    }
+
+    // Badge awal diambil dari data unread terakhir yang disimpan Pesaner (origin sama), tanpa menunggu iframe siap.
+    function restorePesanerBadge() {
+      const u = pesanerSession();
+      let n = 0;
+      if (u && u.username) {
+        try { n = parseInt(localStorage.getItem('pesaner_unread_' + u.username) || '0', 10) || 0; } catch (e) {}
+      }
+      setAppBadge('messages', n);
+    }
+
+    // Jika pengguna sudah pernah login di Pesaner, muat di latar belakang supaya badge & notifikasi tetap hidup.
+    function preloadPesaner() {
+      if (!pesanerSession()) return;
+      const appObj = ALL_APPS.find(a => a.id === 'messages');
+      if (!appObj || !appObj.embedPath) return;
+      const go = () => {
+        const run = () => ensureEmbedLoaded(appObj);
+        if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 4000 });
+        else run();
+      };
+      if (document.readyState === 'complete') setTimeout(go, 1200);
+      else window.addEventListener('load', () => setTimeout(go, 1200));
+    }
+
+    function handlePesanerUnread(d) {
+      const total = Math.max(0, parseInt(d.total, 10) || 0);
+      const delta = parseInt(d.delta, 10) || 0;
+      setAppBadge('messages', total);
+      if (total === 0) {
+        state.notifications.forEach(n => { if (n.appId === 'messages') n.unread = false; });
+        renderNotifications();
+        return;
+      }
+      if (delta > 0 && state.activeApp !== 'messages') {
+        pushNotification({
+          app: 'Pesan',
+          appId: 'messages',
+          title: d.from ? String(d.from).slice(0, 60) : 'Pesaner',
+          msg: d.preview ? String(d.preview).slice(0, 120) : `${delta} pesan baru`,
+          icon: 'message-circle',
+          bg: 'linear-gradient(135deg,#3b82f6,#2563eb)'
+        });
+      }
+    }
+
+    window.addEventListener('message', (ev) => {
+      if (ev.origin !== window.location.origin) return;
+      const frame = document.getElementById('appEmbed');
+      if (!frame || ev.source !== frame.contentWindow) return;
+      const d = ev.data;
+      if (!d || d.source !== 'pesaner') return;
+      if (d.type === 'unread') handlePesanerUnread(d);
+    });
 
     function handleAppAnchorClick(event, appId) {
       if (event) event.preventDefault();
@@ -1180,7 +1288,7 @@ const jsonLd = {
       document.title = appObj.seoTitle;
 
       document.getElementById('appHeaderTitle').innerHTML = `<i data-lucide="${appObj.icon}" size="17" style="color:var(--accent)"></i> <span>${appObj.name}</span>`;
-      document.getElementById('appBody').innerHTML = renderInteractiveAppHTML(appId);
+      applyAppView(appId);
       document.getElementById('appBackdrop').classList.add('open');
       document.getElementById('appWindow').classList.add('open');
       refreshIcons();
@@ -1405,23 +1513,6 @@ const jsonLd = {
             <div style="display:flex;justify-content:center;gap:16px;">
               <button class="btn-primary" style="background:#22c55e;width:54px;height:54px;border-radius:50%;" onclick="startCall()"><i data-lucide="phone" size="20"></i></button>
               <button class="calc-btn fn" style="width:54px;height:54px;border-radius:50%;" onclick="clearDial()"><i data-lucide="delete" size="18"></i></button>
-            </div>
-          </div>
-        `;
-      } else if (appId === 'messages') {
-        toolHTML = `
-          <div style="max-width:560px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px;">
-            <div id="chatBox" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px;">
-              <div style="align-self:flex-start;background:var(--app-card);padding:10px 14px;border-radius:16px 16px 16px 4px;max-width:80%;font-size:13px;">
-                Halo! Semua tombol dan tampilan andu OS di GitHub Pages sekarang sudah aktif penuh.
-              </div>
-              <div style="align-self:flex-end;background:var(--accent);color:#fff;padding:10px 14px;border-radius:16px 16px 4px 16px;max-width:80%;font-size:13px;">
-                Mantap! URL tiap aplikasi juga bisa langsung diakses &amp; di-crawl mesin pencari.
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;">
-              <input type="text" id="chatInput" class="notes-input" placeholder="Ketik pesan..." onkeydown="if(event.key==='Enter')sendChat()" />
-              <button class="btn-primary" onclick="sendChat()"><i data-lucide="send" size="16"></i></button>
             </div>
           </div>
         `;
@@ -1843,15 +1934,6 @@ const jsonLd = {
     function clearDial() { const el = document.getElementById('dialNumber'); if (el) el.textContent = el.textContent.slice(0, -1); }
     function startCall() { const el = document.getElementById('dialNumber'); if (el && el.textContent) el.textContent = `Memanggil ${el.textContent}...`; }
 
-    function sendChat() {
-      const input = document.getElementById('chatInput');
-      const box = document.getElementById('chatBox');
-      if (!input || !input.value.trim()) return;
-      box.innerHTML += `<div style="align-self:flex-end;background:var(--accent);color:#fff;padding:10px 14px;border-radius:16px 16px 4px 16px;max-width:80%;font-size:13px;">${escapeHTML(input.value.trim())}</div>`;
-      input.value = '';
-      box.scrollTop = box.scrollHeight;
-    }
-
     function escapeHTML(s) {
       return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
@@ -1894,8 +1976,7 @@ const jsonLd = {
       capturePhoto,
       appendDial,
       clearDial,
-      startCall,
-      sendChat
+      startCall
     });
 
     if (document.readyState === 'loading') {

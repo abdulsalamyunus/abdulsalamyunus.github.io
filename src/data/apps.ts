@@ -6,6 +6,8 @@ export interface AppItem {
   bg: string;
   badge?: string;
   page: 0 | 1 | 'dock';
+  /** Jika diisi, aplikasi dirender sebagai iframe ke path ini (relatif terhadap base), bukan mini-app bawaan. */
+  embedPath?: string;
   seoTitle: string;
   seoDescription: string;
   guideTitle: string;
@@ -300,13 +302,13 @@ export const ALL_APPS: AppItem[] = [
     name: 'Pesan',
     icon: 'message-circle',
     bg: 'linear-gradient(135deg, #3b82f6, #2563eb)',
-    badge: '3',
     page: 'dock',
-    seoTitle: 'Pesan & Obrolan — andu OS',
-    seoDescription: 'Aplikasi pesan interaktif untuk mengirim balasan langsung di dalam andu OS.',
-    guideTitle: 'Pesan andu OS',
-    guideSummary: 'Antarmuka obrolan interaktif untuk mengirim pesan dan melihat riwayat percakapan di andu OS.',
-    features: ['Kirim pesan instan (Enter / klik)', 'Riwayat percakapan rapi', 'Tersedia di Dock utama']
+    embedPath: 'apps/pesaner/',
+    seoTitle: 'Pesan & Obrolan Pesaner — andu OS',
+    seoDescription: 'Menu Pesan andu OS terhubung penuh dengan Pesaner: chat pribadi dan grup, stiker, kirim lokasi, berkas, dan profil dalam satu jendela.',
+    guideTitle: 'Pesan andu OS (Pesaner)',
+    guideSummary: 'Menu Pesan menjalankan Pesaner secara penuh di dalam andu OS: chat pribadi dan grup, pencarian pengguna, stiker, berbagi lokasi, kirim berkas dan pesan suara, serta halaman profil.',
+    features: ['Chat pribadi & grup real-time', 'Stiker, lokasi, berkas, dan pesan suara', 'Halaman profil pengguna', 'Badge & notifikasi pesan baru langsung di andu OS', 'Tersedia di Dock utama']
   },
   {
     id: 'browser',
