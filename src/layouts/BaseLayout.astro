@@ -21,7 +21,8 @@ const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 
-const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://abdulsalamyunus.github.io';
+const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://andu.my.id';
+
 const normalizedPath = canonicalPath.startsWith('/') ? canonicalPath.slice(1) : canonicalPath;
 const fullUrl = `${siteOrigin}${base}${normalizedPath}`;
 
