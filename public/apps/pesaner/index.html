@@ -1597,6 +1597,7 @@ html:not(.cute-dark) .pn-card.pn-more b{color:var(--c-ink)}
 html:not(.cute-dark) #btn-load-more-feed{background:linear-gradient(135deg,var(--c-pink),var(--c-lilac))!important;color:#fff!important}
 </style>
 <style id="os-embed-css">#pf-back-chat{position:sticky;top:0;z-index:30;display:inline-flex;align-items:center;gap:6px;margin:8px 0 0 10px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:800;background:rgba(255,255,255,.92);color:#0F2C7A;border:1px solid rgba(15,44,122,.18);box-shadow:0 4px 12px rgba(0,0,0,.12)}html[data-ctx="settings"] #pf-back-chat{display:none}</style>
+<style id="os-nologin-css">#os-nologin{display:none}html[data-ctx="pesan"]:not(.has-session) #app-login{display:none!important}html[data-ctx="pesan"]:not(.has-session) #os-nologin{display:flex;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;padding:24px;background:#F6F8FF;color:#0F2C7A;font-family:inherit}#os-nologin button{border:0;border-radius:14px;padding:11px 20px;font-weight:800;background:#2563EB;color:#fff;cursor:pointer;font-size:14px}#os-nologin p{margin:0;color:#475569;font-size:13px;max-width:280px}</style>
 </head>
 <body class="text-on-surface">
 <script type="module">
@@ -1626,6 +1627,7 @@ html:not(.cute-dark) #btn-load-more-feed{background:linear-gradient(135deg,var(-
 
 <div class="fa-bg" aria-hidden="true"><i class="fa-solid fa-star" style="top:12%;left:8%;font-size:30px;--r:-12deg"></i><i class="fa-solid fa-rocket" style="top:24%;right:12%;font-size:38px;--r:40deg;animation-delay:-2s"></i><i class="fa-solid fa-trophy" style="top:46%;left:4%;font-size:38px;animation-delay:-4s"></i><i class="fa-solid fa-gamepad" style="top:56%;right:6%;font-size:46px;--r:-12deg;animation-delay:-1s"></i><i class="fa-solid fa-paper-plane" style="bottom:20%;left:10%;font-size:30px;animation-delay:-5s"></i><i class="fa-solid fa-wand-magic-sparkles" style="bottom:10%;right:15%;font-size:38px;animation-delay:-3s"></i></div>
 <!-- ============ LOGIN SCREEN ============ -->
+<div id="os-nologin"><div style="font-size:42px">💬</div><b style="font-size:17px">Belum masuk</b><p>Masuk lewat Pengaturan › Profil untuk mulai chat. Setelah masuk, kembali ke sini.</p><button type="button" onclick="pesanerPostToOS({type:'open-profile',username:''})">Masuk sekarang</button></div>
 <div id="app-login">
   <div class="login-card">
     <div class="text-center mb-8">
@@ -4403,7 +4405,7 @@ if (PESANER_EMBED) {
     if (!d || d.source !== 'andu-os') return;
     try {
       if (d.type === 'open' && (d.tab === 'chat' || d.tab === 'profile')) {
-        document.documentElement.setAttribute('data-ctx', d.ctx === 'settings' ? 'settings' : 'pesan');
+        document.documentElement.setAttribute('data-ctx', d.ctx === 'settings' ? 'settings' : 'pesan'); if (typeof currentUser === 'undefined' || !currentUser) return;
         if (d.tab === 'profile' && d.ctx === 'settings' && typeof goToOwnProfile === 'function') goToOwnProfile();
         else if (typeof switchTab === 'function') switchTab(d.tab);
       } else if (d.type === 'logout' && typeof currentUser !== 'undefined' && currentUser && typeof handleLogout === 'function') {
@@ -4483,7 +4485,7 @@ function _initAppOrig() {
   }
 }
 
-function initApp() { _initAppOrig(); if (currentUser && window.Mon) Mon.init(currentUser); try { if (currentUser) pesanerPostToOS({ type: 'session', loggedIn: true, username: currentUser.username, name: currentUser.name || currentUser.displayName || currentUser.username }); } catch (e) {} }
+function initApp() { _initAppOrig(); if (currentUser && window.Mon) Mon.init(currentUser); try { if (currentUser) pesanerPostToOS({ type: 'session', loggedIn: true, username: currentUser.username, name: currentUser.name || currentUser.displayName || currentUser.username }); if (document.documentElement.getAttribute('data-ctx') === 'settings' && typeof goToOwnProfile === 'function') goToOwnProfile(); } catch (e) {} }
 
 // ======= TABS =======
 function switchTab(tab) {
@@ -9523,16 +9525,10 @@ function pickImageSendOptions(file) {
     return Promise.resolve(null);
   }
 
-  /* ---- Delegasi PWA & notifikasi saat tampil di dalam iframe andu OS ---- */
-  var isEmbed = function () { return typeof PESANER_EMBED !== 'undefined' && !!PESANER_EMBED; };
-  var osPwa = { canInstall: false, installed: false, isIOS: false };
-  var pendingNotif = null;
-
   /* ---- Buka layar tertentu dari notifikasi / shortcut ---- */
   function openFromNotification(d) {
     try {
       if (!d) return;
-      if (typeof currentUser === 'undefined' || !currentUser) { pendingNotif = d; return; }
       if (d.chatKey && typeof switchTab === 'function') {
         switchTab('chat');
         if (d.chatType === 'group' && typeof openGroupThread === 'function') openGroupThread(d.chatKey, d.chatName || '');
@@ -9540,18 +9536,7 @@ function pickImageSendOptions(file) {
       } else if (d.tab && typeof switchTab === 'function') switchTab(d.tab);
     } catch (e) {}
   }
-  window.pwaOpenFromOS = function (d) { openFromNotification(d); };
-  var pendingLink = (function () {
-    try {
-      var sp = new URLSearchParams(location.search);
-      var ck = sp.get('chatKey');
-      if (ck) {
-        pendingNotif = { tab: sp.get('pwa') || 'chat', chatKey: ck, chatType: sp.get('chatType') || 'personal', chatName: sp.get('chatName') || '' };
-        return null;
-      }
-      return sp.get('pwa');
-    } catch (e) { return null; }
-  })();
+  var pendingLink = (function () { try { return new URLSearchParams(location.search).get('pwa'); } catch (e) { return null; } })();
 
   /* ---- Notifikasi sistem (lewat service worker, wajib di Android) ---- */
   function notifGranted() { return 'Notification' in window && Notification.permission === 'granted'; }
@@ -9587,36 +9572,7 @@ function pickImageSendOptions(file) {
     document.getElementById('pwa-no').onclick = function () { ls('pesaner_pwa_install_dismiss', String(Date.now())); hide('pwa-install'); };
     var g = document.getElementById('pwa-go'); if (g) g.onclick = window.pwaInstall;
   }
-  window.pwaOsState = function (d) {
-    if (!d || typeof d !== 'object') return;
-    if (typeof d.canInstall === 'boolean') osPwa.canInstall = d.canInstall;
-    if (typeof d.installed === 'boolean') osPwa.installed = d.installed;
-    if (typeof d.isIOS === 'boolean') osPwa.isIOS = d.isIOS;
-    if (d.outcome === 'accepted' || d.installed) {
-      osPwa.canInstall = false;
-      osPwa.installed = true;
-      ls('pesaner_pwa_installed', '1');
-      hide('pwa-install');
-      if (d.outcome === 'accepted' || d.justInstalled) {
-        toast(tx('inst'));
-        try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
-      }
-    } else if (d.outcome === 'dismissed') {
-      ls('pesaner_pwa_install_dismiss', String(Date.now()));
-      hide('pwa-install');
-    }
-    tick();
-  };
   window.pwaInstall = function () {
-    if (isEmbed()) {
-      if (osPwa.canInstall && typeof pesanerPostToOS === 'function') {
-        hide('pwa-install');
-        pesanerPostToOS({ type: 'pwa-install' });
-        return;
-      }
-      if (isIOS || osPwa.isIOS) { showInstall(true); return; }
-      return;
-    }
     if (!deferred) { if (isIOS) showInstall(true); return; }
     hide('pwa-install');
     deferred.prompt();
@@ -9660,30 +9616,23 @@ function pickImageSendOptions(file) {
     // File lokal (file://) / HTTP biasa: PWA, service worker & izin notifikasi tidak bisa tersimpan -> jangan ganggu pengguna.
     if (!secure) return;
     if (window.pwaSyncFcm) window.pwaSyncFcm();
-    var installedNow = isStandalone() || (isEmbed() && osPwa.installed);
-    if (installedNow) ls('pesaner_pwa_installed', '1');
+    if (isStandalone()) ls('pesaner_pwa_installed', '1');
     // Kartu yang sudah tidak relevan disembunyikan (sudah terpasang / izin sudah diputuskan).
-    if (ls('pesaner_pwa_installed') === '1' || installedNow) hide('pwa-install');
+    if (ls('pesaner_pwa_installed') === '1' || isStandalone()) hide('pwa-install');
     if (!('Notification' in window) || Notification.permission !== 'default') hide('pwa-notif');
     if (notifAsking) return;
-    if (pendingNotif) { var pn = pendingNotif; pendingNotif = null; openFromNotification(pn); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
     if (pendingLink && typeof switchTab === 'function') { var p = pendingLink; pendingLink = null; if (!window.__pesanerPwaConsumed) { try { switchTab(p); history.replaceState(null, '', location.pathname); } catch (e) {} } }
     var installShown = !!document.querySelector('#pwa-install:not(.hidden)');
     var notifShown = !!document.querySelector('#pwa-notif:not(.hidden)');
     if (installShown || notifShown) return;
-    // 1) ajak pasang aplikasi (di dalam iframe delegasikan ke andu OS; standalone pakai event lokal)
-    var canPrompt = isEmbed() ? osPwa.canInstall : !!deferred;
-    var iosMode = isIOS || (isEmbed() && osPwa.isIOS);
-    if (!installedNow && ls('pesaner_pwa_installed') !== '1' && !recent('pesaner_pwa_install_dismiss', 14)) {
-      if (canPrompt) { showInstall(false); return; }
-      if (iosMode && !ls('pesaner_pwa_ios_seen')) { ls('pesaner_pwa_ios_seen', '1'); showInstall(true); return; }
+    // 1) ajak pasang aplikasi (Android/desktop: setelah event browser; iOS: panduan manual)
+    if (!isStandalone() && ls('pesaner_pwa_installed') !== '1' && !recent('pesaner_pwa_install_dismiss', 14)) {
+      if (deferred) { showInstall(false); return; }
+      if (isIOS && !ls('pesaner_pwa_ios_seen')) { ls('pesaner_pwa_ios_seen', '1'); showInstall(true); return; }
     }
     // 2) ajak aktifkan notifikasi
     if ('Notification' in window && Notification.permission === 'default' && !recent('pesaner_pwa_notif_dismiss', 14)) { showNotif(); return; }
-    if (installedNow) { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
-  }
-  if (isEmbed() && typeof pesanerPostToOS === 'function') {
-    pesanerPostToOS({ type: 'pwa-ask' });
+    if (isStandalone()) { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
   }
   try {
     if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(function (a) { if (a && a.length) ls('pesaner_pwa_installed', '1'); }).catch(function () {});

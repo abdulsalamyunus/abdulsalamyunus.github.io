@@ -59,6 +59,28 @@ Panel **Equalizer** ada di app Musik (di bawah kontrol putar, tertutup secara ba
 
 - **Hanya untuk berkas audio lokal.** Tombol *Berkas audio* (di grup *Tambah Lagu*) memasukkan mp3/m4a/wav/ogg/flac dari perangkat ke antrean (ikon 🎧). Berkas diputar lewat elemen `<audio>` + Web Audio API. Lagu YouTube diputar di iframe lintas-origin sehingga browser tidak mengizinkan audionya diproses; panel menampilkan keterangan ini saat lagu YouTube aktif.
 - **Berlaku sebelum dan saat memutar.** Pengaturan disimpan di `localStorage` (`andu_eq_v1`) dan dipakai otomatis pada lagu lokal berikutnya. Menggeser kontrol saat EQ mati menyalakannya kembali. Saklar mati = bypass penuh (suara asli).
+- **Equalizer untuk YouTube (opsional, Chrome/Edge di komputer).** Bagian *Equalizer untuk YouTube* di panel membuka jendela kecil `public/apps/eq/index.html`. Di sana pengguna memilih tab andu OS dan mencentang *Bagikan audio tab*; audio tab ditangkap (`getDisplayMedia` dengan `suppressLocalAudioPlayback`), diproses dengan DSP yang sama, lalu diputar dari jendela itu. Harus jendela terpisah: bila diputar di tab yang sama, keluaran EQ ikut tertangkap lagi sehingga terjadi umpan balik. Pengaturan dan volume disinkronkan lewat `BroadcastChannel('andu-eq-v1')`. Selama mode ini aktif, EQ lokal di-bypass dan volume YouTube/master dipatok 100% agar tidak diproses atau diredam dua kali; semuanya kembali normal saat jendela ditutup atau berbagi dihentikan. Suara tertunda sekitar 0,1–0,3 dtk dari gambar, tidak tersedia di ponsel, Firefox, dan Safari.
 - **Volume** mengikuti tombol volume OS (master gain di ujung rantai, setelah analyser).
 - Berkas lokal tidak disimpan ke playlist (URL blob hanya hidup selama sesi), jadi tidak ikut tersimpan ke `pesaner_pl_<user>` dan tidak pernah dibagikan ke Feed.
 - Perubahan di `BaseLayout.astro`: modul `EQ_*`/`eq*` sebelum `initMusic()`, cabang "lokal" pada `playTrack`, `togglePlay`, `prevTrack`, `stopMusic`, `musicSeek`, `tickMusicProgress`, `setMusicVolume`, Media Session, dan antrean; semua handler baru diekspor di `Object.assign(window, …)`.
+
+## Dompet & Catatan (akun Pesaner)
+
+`public/apps/dompet/` (Keuangan) dan `public/apps/catatan/` (Jurnal + catatan lokal) di-embed lewat iframe `#appEmbedExt`. Keduanya memakai backend Apps Script Pesaner (aksi `getFinanceData`, `saveFinanceTx`, `getJournalEntries`, dst.) dengan `username` dari `localStorage.pesaner_user`, jadi data sama dengan Pesaner. Util bersama ada di `public/apps/_shared/` (tema mengikuti OS). Tanpa login Pesaner, halaman meminta masuk lewat menu Pesan; catatan lokal tetap jalan (kunci `andu_notes`).
+
+## App Market (andu.my.id/market)
+
+Menu **App Market** memuat marketplace `https://andu.my.id/market/` di iframe kedua `#appEmbedExt` (`embedUrl` pada `src/data/apps.ts`). Repo market tetap dibangun dan diterbitkan sendiri (Jekyll, katalog disegarkan tiap jam), jadi tidak ada salinan yang bisa basi di repo OS.
+
+- **Sesi login**: `andu.my.id` dan `os.andu.my.id` satu situs (same-site), sehingga login market di `localStorage` andu.my.id tetap berlaku di dalam OS. Jika market kelak dipindah ke situs lain, browser dapat memisahkan penyimpanan iframe dan pengguna harus masuk ulang.
+- **Badge**: market (mode di dalam OS) mengirim jumlah chat belum dibaca lewat `postMessage` (`source: 'andu-market'`); OS memeriksa `origin` dan `source` lalu memasang badge di ikon App Market (disimpan di `andu_market_unread`). Badge hanya diperbarui saat App Market pernah dibuka di sesi itu.
+- **Perubahan di repo market** (lihat `market-embed-patch`): kelas `in-os` pada `<html>` bila dimuat di iframe, menyembunyikan bilah ekosistem dan footer; `core.js` mengirim badge. Tanpa patch itu iframe tetap jalan, hanya tampil dengan bilah dan footer tambahan.
+- Notifikasi tiruan "2 Pembaruan Tersedia" dan badge statis "2" dihapus.
+- Market selalu bertema terang/royal; belum mengikuti mode gelap OS.
+
+## PROGITA
+
+`public/apps/progita/index.html` (Program Digitalisasi Arsip Kecamatan Jatisampurna) di-embed lewat iframe `#appEmbedExt` dan muncul di homescreen halaman 2 (ikon "Progita", rute `/progita/`). Aplikasi tetap mandiri: login email/sandi PROGITA sendiri dan backend Apps Script sendiri (`GAS_URL` di dalam berkas), tidak memakai akun Pesaner. Cache respons di IndexedDB `progita-cache` (origin OS). Perubahan dari berkas asli: GTM/gtag dibuang dan ditambah `noindex`. Tema PROGITA (navy/teal) belum mengikuti mode gelap/terang OS.
+
+### Login PROGITA dengan akun Pesaner
+Form login Progita memakai **username + sandi Pesaner** (username terakhir otomatis terisi dari `pesaner_user`, sandi tetap diketik). Server Progita memverifikasi sandi ke Pesaner dan hanya mengizinkan akun yang dipetakan Super Admin (kolom "Pesaner Username"). Tautan "Masuk dengan email PROGITA" tersedia sebagai cadangan. Perubahan server: lihat `progita-sso/` (`progita-sso.gs`, `CATATAN-DEPLOY.md`).

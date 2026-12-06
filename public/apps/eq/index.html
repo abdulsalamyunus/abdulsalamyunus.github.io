@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Equalizer YouTube — andu OS</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b1020; --card:#151b30; --text:#eef1fa; --sub:#97a0bd; --accent:#6366f1; --line:rgba(255,255,255,.1); }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 Inter,system-ui,sans-serif; }
+  main { max-width:420px; margin:0 auto; padding:18px; }
+  h1 { font-size:17px; margin:0 0 4px; }
+  p { margin:0 0 10px; color:var(--sub); font-size:12.5px; }
+  ol { margin:0 0 14px; padding-left:20px; color:var(--sub); font-size:12.5px; }
+  li { margin-bottom:4px; }
+  button { font:inherit; font-weight:700; border:0; border-radius:12px; padding:11px 16px; cursor:pointer; background:var(--accent); color:#fff; width:100%; }
+  button.sec { background:var(--card); color:var(--text); border:1px solid var(--line); margin-top:8px; }
+  button:disabled { opacity:.5; cursor:default; }
+  button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+  #msg { margin:12px 0 0; min-height:36px; color:var(--text); font-size:13px; }
+  #msg.err { color:#f87171; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--sub); margin-right:6px; }
+  .live .dot { background:#34d399; box-shadow:0 0 0 3px rgba(52,211,153,.25); }
+  canvas { width:100%; height:80px; display:block; margin-top:12px; border-radius:12px; background:var(--card); border:1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+  <h1><span class="dot" id="dot"></span>Equalizer untuk YouTube</h1>
+  <p>Jendela ini menangkap audio tab andu OS, memprosesnya dengan pengaturan equalizer, lalu memutarnya. Suara asli tab dibisukan agar tidak dobel.</p>
+  <ol>
+    <li>Klik <b>Mulai</b> di bawah.</li>
+    <li>Pilih tab <b>andu OS</b> (bukan jendela atau layar penuh).</li>
+    <li>Centang <b>Bagikan audio tab</b>, lalu klik Bagikan.</li>
+    <li>Biarkan jendela ini tetap terbuka (boleh diperkecil).</li>
+  </ol>
+  <button id="go" type="button">Mulai</button>
+  <button id="stop" class="sec" type="button" hidden>Berhenti</button>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <canvas id="cv" aria-label="Spektrum audio"></canvas>
+</main>
+<script>
+    const EQ_BANDS = [{ f: 32, l: '32' }, { f: 64, l: '64' }, { f: 125, l: '125' }, { f: 250, l: '250' }, { f: 500, l: '500' }, { f: 1000, l: '1k' }, { f: 2000, l: '2k' }, { f: 4000, l: '4k' }, { f: 8000, l: '8k' }, { f: 16000, l: '16k' }];
+    function eqImpulse(ctx, decay, diff) {
+      const rate = ctx.sampleRate, len = Math.max(1, Math.floor(rate * Math.max(0.1, decay)));
+      const buf = ctx.createBuffer(2, len, rate), dens = 0.12 + 0.88 * diff;
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch); let lp = 0;
+        for (let i = 0; i < len; i++) {
+          const t = i / len, r = Math.random() < dens ? (Math.random() * 2 - 1) : 0;
+          lp += (r - lp) * (0.9 - 0.8 * t);                 // makin lama makin redam (nada tinggi cepat hilang)
+          d[i] = lp * Math.pow(10, -3 * t);                 // peluruhan eksponensial sekitar −60 dB
+        }
+      }
+      return buf;
+    }
+    function eqBuildGraph(ctx) {
+      const n = {}, gain = () => ctx.createGain();
+      n.pre = gain();
+      n.bands = EQ_BANDS.map((b) => { const f = ctx.createBiquadFilter(); f.type = 'peaking'; f.frequency.value = b.f; f.Q.value = 1.4; return f; });
+      n.bass = ctx.createBiquadFilter(); n.bass.type = 'lowshelf'; n.bass.frequency.value = 200;
+      n.treble = ctx.createBiquadFilter(); n.treble.type = 'highshelf'; n.treble.frequency.value = 6000;
+      n.dry = gain(); n.rPre = ctx.createDelay(0.5); n.conv = ctx.createConvolver(); n.rWet = gain(); n.mix = gain();
+      n.eMono = gain(); n.eMono.channelCount = 1; n.eMono.channelCountMode = 'explicit';
+      n.eInR = gain(); n.dL = ctx.createDelay(2); n.dR = ctx.createDelay(2);
+      [n.dL, n.dR].forEach((d) => { d.channelCount = 1; d.channelCountMode = 'explicit'; });
+      n.fLL = gain(); n.fLR = gain(); n.fRR = gain(); n.fRL = gain();
+      n.eMerge = ctx.createChannelMerger(2); n.eWet = gain(); n.eDry = gain(); n.out = gain();
+      let c = n.pre; n.bands.forEach((f) => { c.connect(f); c = f; });
+      c.connect(n.bass); n.bass.connect(n.treble);
+      n.treble.connect(n.dry); n.dry.connect(n.mix);
+      n.treble.connect(n.rPre); n.rPre.connect(n.conv); n.conv.connect(n.rWet); n.rWet.connect(n.mix);
+      n.mix.connect(n.eDry); n.eDry.connect(n.out);
+      n.mix.connect(n.eMono); n.eMono.connect(n.dL); n.eMono.connect(n.eInR); n.eInR.connect(n.dR);
+      n.dL.connect(n.fLL); n.fLL.connect(n.dL); n.dL.connect(n.fLR); n.fLR.connect(n.dR);
+      n.dR.connect(n.fRR); n.fRR.connect(n.dR); n.dR.connect(n.fRL); n.fRL.connect(n.dL);
+      n.dL.connect(n.eMerge, 0, 0); n.dR.connect(n.eMerge, 0, 1);
+      n.eMerge.connect(n.eWet); n.eWet.connect(n.out);
+      return n;
+    }
+    // Satu sumber kebenaran: dari state s dihitung semua parameter. Kalau EQ dimatikan, semua efek dibypass (suara asli).
+    function eqApplyTo(n, ctx, s, instant) {
+      const on = !!s.on, t = ctx.currentTime;
+      const set = (p, v) => { if (instant) p.value = v; else p.setTargetAtTime(v, t, 0.03); };
+      set(n.pre.gain, on ? Math.pow(10, s.pre / 20) : 1);
+      n.bands.forEach((f, i) => set(f.gain, on ? s.bands[i] : 0));
+      set(n.bass.gain, on ? s.bass : 0); set(n.treble.gain, on ? s.treble : 0);
+      const rw = on ? s.rvb.w / 100 : 0, ew = on ? s.echo.w / 100 : 0;
+      set(n.dry.gain, 1 - rw * 0.5); set(n.rWet.gain, rw); set(n.rPre.delayTime, s.rvb.p / 1000);
+      set(n.eDry.gain, 1 - ew * 0.4); set(n.eWet.gain, ew);
+      const fb = Math.min(0.9, s.echo.fb / 100), ping = s.echo.ping / 100, tm = Math.max(0.05, s.echo.t / 1000);
+      set(n.dL.delayTime, tm); set(n.dR.delayTime, tm); set(n.eInR.gain, 1 - ping);
+      set(n.fLL.gain, fb * (1 - ping)); set(n.fRR.gain, fb * (1 - ping)); set(n.fLR.gain, fb * ping); set(n.fRL.gain, fb * ping);
+    }
+
+
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const bc = 'BroadcastChannel' in window ? new BroadcastChannel('andu-eq-v1') : null;
+  let S = { on: true, bands: EQ_BANDS.map(() => 0), pre: 0, bass: 0, treble: 0, rvb: { d: 2, w: 0, p: 0, df: 60 }, echo: { t: 300, fb: 0, w: 0, ping: 0 } };
+  let vol = 65, ctx = null, g = null, stream = null, raf = 0, irTimer = 0;
+  const post = (m) => { try { bc && bc.postMessage(m); } catch (e) {} };
+  const setMsg = (t, err) => { const m = $('msg'); m.textContent = t || ''; m.classList.toggle('err', !!err); };
+  const ui = (live) => { document.body.classList.toggle('live', live); $('dot').parentNode.classList.toggle('live', live); $('go').hidden = live; $('go').disabled = false; $('stop').hidden = !live; };
+
+  function apply(rebuildIR) {
+    if (!g) return;
+    try { eqApplyTo(g, ctx, S, false); g.master.gain.setTargetAtTime(vol / 100, ctx.currentTime, 0.02); } catch (e) {}
+    if (rebuildIR) { clearTimeout(irTimer); irTimer = setTimeout(() => { try { g.conv.buffer = eqImpulse(ctx, S.rvb.d, S.rvb.df / 100); } catch (e) {} }, 160); }
+  }
+  if (bc) bc.onmessage = (e) => {
+    const m = e.data || {};
+    if (m.t === 'state' && m.s && Array.isArray(m.s.bands)) { const ir = S.rvb.d !== m.s.rvb.d || S.rvb.df !== m.s.rvb.df; S = m.s; apply(ir); }
+    else if (m.t === 'volume') { vol = Math.max(0, Math.min(100, +m.v || 0)); apply(false); }
+    else if (m.t === 'stop') stop('Dihentikan dari andu OS.');
+  };
+
+  function draw() {
+    const c = $('cv'); if (!c || !g) { raf = 0; return; }
+    const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(c.clientWidth * dpr), H = Math.round(c.clientHeight * dpr);
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    const x = c.getContext('2d'), d = new Uint8Array(g.analyser.frequencyBinCount); g.analyser.getByteFrequencyData(d);
+    x.clearRect(0, 0, W, H); x.fillStyle = '#6366f1';
+    const n = 48, bw = W / n;
+    for (let i = 0; i < n; i++) { const v = d[Math.floor(Math.pow(i / n, 2) * d.length * 0.8)] / 255; x.globalAlpha = 0.45 + v * 0.55; x.fillRect(i * bw + 1, H - v * H * 0.92, Math.max(1, bw - 2), v * H * 0.92); }
+    x.globalAlpha = 1; raf = requestAnimationFrame(draw);
+  }
+  function fail(msg) { setMsg(msg, true); ui(false); post({ t: 'status', st: 'idle', msg }); }
+  function stop(msg) {
+    if (stream) stream.getTracks().forEach((t) => { t.onended = null; t.stop(); });
+    stream = null;
+    if (ctx) { try { ctx.close(); } catch (e) {} }
+    ctx = null; g = null; ui(false);
+    setMsg(msg || 'Berhenti.'); post({ t: 'status', st: 'idle', msg: msg || '' });
+  }
+  async function start() {
+    if (ctx) return;
+    $('go').disabled = true; setMsg('Menunggu pilihan tab…');
+    let st;
+    try {
+      st = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: 1 },
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, suppressLocalAudioPlayback: true },
+        selfBrowserSurface: 'exclude', surfaceSwitching: 'exclude', systemAudio: 'exclude', monitorTypeSurfaces: 'exclude'
+      });
+    } catch (e) { fail(e && e.name === 'NotAllowedError' ? 'Izin dibatalkan. Klik Mulai untuk mencoba lagi.' : 'Gagal menangkap audio: ' + ((e && e.message) || e)); return; }
+    const v = st.getVideoTracks()[0], a = st.getAudioTracks()[0], surf = v && v.getSettings().displaySurface;
+    const drop = () => st.getTracks().forEach((t) => t.stop());
+    if (surf && surf !== 'browser') { drop(); fail('Yang dipilih bukan tab. Pilih tab andu OS (bukan jendela atau layar penuh), karena hanya tab yang bisa dibagikan tanpa umpan balik.'); return; }
+    if (!a) { drop(); fail('Tidak ada audio yang dibagikan. Ulangi, pilih tab andu OS dan centang “Bagikan audio tab”.'); return; }
+    if (a.getSettings().suppressLocalAudioPlayback === false) { drop(); fail('Browser ini tidak bisa membisukan suara asli tab, sehingga suara akan dobel. Gunakan Chrome atau Edge versi terbaru.'); return; }
+    try {
+      stream = st; ctx = new (window.AudioContext || window.webkitAudioContext)();
+      g = eqBuildGraph(ctx); g.conv.buffer = eqImpulse(ctx, S.rvb.d, S.rvb.df / 100);
+      g.analyser = ctx.createAnalyser(); g.analyser.fftSize = 2048; g.analyser.smoothingTimeConstant = 0.8;
+      g.master = ctx.createGain(); g.master.gain.value = vol / 100;
+      g.out.connect(g.analyser); g.analyser.connect(g.master); g.master.connect(ctx.destination);
+      eqApplyTo(g, ctx, S, true);
+      ctx.createMediaStreamSource(new MediaStream([a])).connect(g.pre);
+      if (ctx.state === 'suspended') await ctx.resume();
+    } catch (e) { drop(); stream = null; ctx = null; g = null; fail('Gagal menyiapkan equalizer: ' + ((e && e.message) || e)); return; }
+    st.getTracks().forEach((t) => { t.onended = () => stop('Berbagi tab dihentikan.'); });
+    if (v) v.applyConstraints({ frameRate: 1, width: 320, height: 180 }).catch(() => {});
+    ui(true); setMsg('Aktif. Suara tab andu OS sekarang diproses dan diputar dari jendela ini.');
+    post({ t: 'status', st: 'capturing', msg: '' }); post({ t: 'hello' });
+    if (!raf) raf = requestAnimationFrame(draw);
+  }
+  $('go').addEventListener('click', start);
+  $('stop').addEventListener('click', () => stop('Berhenti.'));
+  addEventListener('pagehide', () => post({ t: 'status', st: 'idle', msg: 'Jendela EQ ditutup.' }));
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)) { $('go').disabled = true; setMsg('Browser ini tidak mendukung penangkapan audio tab. Gunakan Chrome atau Edge di komputer.', true); }
+  post({ t: 'hello' });
+})();
+</script>
+</body>
+</html>

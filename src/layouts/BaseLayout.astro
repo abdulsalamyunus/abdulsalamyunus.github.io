@@ -21,8 +21,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 
-const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://andu.my.id';
-
+const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://abdulsalamyunus.github.io';
 const normalizedPath = canonicalPath.startsWith('/') ? canonicalPath.slice(1) : canonicalPath;
 const fullUrl = `${siteOrigin}${base}${normalizedPath}`;
 
@@ -737,7 +736,8 @@ const jsonLd = {
     .eqx[open] > summary::before { transform: rotate(90deg); }
     .eqx-head > div { flex: 1; min-width: 0; }
     .eqx-body { margin-top: 12px; }
-    .eqx-presets { margin-top: 0; }
+    .eqx-presets { margin-top: 12px; }
+    .eqx-capsec { border-top: 0; margin-top: 0; padding-top: 0; margin-bottom: 4px; }
     .app-bottom-bar { height: 20px; display: flex; align-items: center; justify-content: center; background: var(--app-bg); border-top: 1px solid var(--app-border); flex-shrink: 0; cursor: pointer; }
     .app-bottom-bar .bar { width: 110px; height: 4px; border-radius: 99px; background: var(--app-subtext); opacity: 0.45; }
 
@@ -1262,7 +1262,6 @@ const jsonLd = {
       lastToastAppId: null,
       notifications: [
         { id: 102, app: 'Telepon', appId: 'phone', title: 'Panggilan Tak Terjawab', msg: 'Dina Larasati • Kantor (09:30)', time: '11m lalu', unread: true, icon: 'phone-missed', bg: 'linear-gradient(135deg,#22c55e,#16a34a)' },
-        { id: 103, app: 'App Market', appId: 'store', title: '2 Pembaruan Tersedia', msg: 'andu AI & Kalkulator Pro siap diperbarui.', time: '34m lalu', unread: true, icon: 'shopping-bag', bg: 'linear-gradient(135deg,#06b6d4,#0284c7)' },
         { id: 104, app: 'Cuaca', appId: 'weather', title: 'Info Cuaca Bekasi', msg: 'Cerah berawan sepanjang pagi dengan suhu 31°C.', time: '1j lalu', unread: false, icon: 'sun', bg: 'linear-gradient(135deg,#0ea5e9,#2563eb)' }
       ],
       activeApp: initialAppId || null,
@@ -1324,13 +1323,14 @@ const jsonLd = {
       if (state.activeApp) {
         const bodyEl = document.getElementById('appBody');
         const activeObj = ALL_APPS.find(a => a.id === state.activeApp);
-        if (activeObj && activeObj.embedPath) applyAppView(state.activeApp);
+        if (activeObj && (activeObj.embedPath || activeObj.embedUrl)) applyAppView(state.activeApp);
         else if (bodyEl && !bodyEl.querySelector('[data-hydrated]')) {
           bodyEl.innerHTML = renderInteractiveAppHTML(state.activeApp);
           if (state.activeApp === 'music') { updateMusicAppDynamic(); startYtLayoutLoop(); }
         }
       }
       restorePesanerBadge();
+      restoreMarketBadge();
       preloadPesaner();
       initMusic();
       initCapataWeather();
@@ -1355,6 +1355,28 @@ const jsonLd = {
       return frame;
     }
     function messagesApp() { return ALL_APPS.find(a => a.id === 'messages'); }
+    // Alamat iframe: embedUrl (situs lain, mis. andu.my.id/market/) atau embedPath (berkas di situs OS ini).
+    function embedSrc(a) { return a.embedUrl || `${base}${a.embedPath}`; }
+
+    /* ===== App Market (andu.my.id/market/) =====
+       Dimuat di iframe kedua (#appEmbedExt). andu.my.id dan os.andu.my.id satu situs (same-site), jadi sesi login market di
+       localStorage andu.my.id tetap dipakai bersama. Market (mode "di dalam OS") mengirim jumlah pesan belum dibaca. */
+    const MARKET_ORIGIN = (() => { try { const a = ALL_APPS.find(x => x.id === 'store'); return a && a.embedUrl ? new URL(a.embedUrl).origin : ''; } catch (e) { return ''; } })();
+    window.addEventListener('message', (ev) => {
+      if (!MARKET_ORIGIN || ev.origin !== MARKET_ORIGIN) return;
+      const ext = document.getElementById('appEmbedExt');
+      if (!ext || ev.source !== ext.contentWindow) return;
+      const d = ev.data;
+      if (!d || d.source !== 'andu-market' || d.type !== 'badge' || typeof d.unread !== 'number') return;
+      const n = Math.max(0, Math.min(999, d.unread | 0));
+      try { localStorage.setItem('andu_market_unread', String(n)); } catch (e) {}
+      setAppBadge('store', n);
+    });
+    function restoreMarketBadge() {
+      let n = 0;
+      try { n = parseInt(localStorage.getItem('andu_market_unread') || '0', 10) || 0; } catch (e) {}
+      setAppBadge('store', n);
+    }
 
     // Kirim pesan ke iframe; kalau belum siap ditunda sampai Pesaner mengirim 'ready'.
     function postToPesaner(msg) {
@@ -1385,10 +1407,10 @@ const jsonLd = {
       const back = document.getElementById('appBackBtn');
       if (back) back.style.display = profileView ? 'inline-flex' : 'none';
       const ext = document.getElementById('appEmbedExt');
-      const isExt = !!appObj.embedPath && appObj.id !== 'messages' && !profileView;
+      const isExt = !!(appObj.embedPath || appObj.embedUrl) && appObj.id !== 'messages' && !profileView;
       if (ext) {
         if (isExt) {
-          if (ext.getAttribute('data-app') !== appObj.id) { ext.setAttribute('data-app', appObj.id); ext.title = appObj.name; ext.src = `${base}${appObj.embedPath}`; }
+          if (ext.getAttribute('data-app') !== appObj.id) { ext.setAttribute('data-app', appObj.id); ext.title = appObj.name; ext.src = embedSrc(appObj); }
           ext.classList.add('is-fg'); ext.classList.remove('is-bg');
         } else { ext.classList.remove('is-fg'); ext.classList.add('is-bg'); }
       }
@@ -1401,7 +1423,7 @@ const jsonLd = {
         frame.classList.add('is-fg');
         frame.classList.remove('is-bg');
         if (profileView) {
-          setAppHeader('user', 'Profil Pesaner');
+          setAppHeader('user', pesanerSession() ? 'Profil Pesaner' : 'Masuk ke Pesaner');
           postToPesaner({ type: 'open', tab: 'profile', ctx: 'settings', username: state.profileUser || '' });
         } else {
           postToPesaner({ type: 'open', tab: 'chat', ctx: 'pesan' });
@@ -1486,7 +1508,6 @@ const jsonLd = {
 
     /* ---- Profil & Keluar (dipindah dari Pesan ke Pengaturan) ---- */
     function openPesanerProfile(username) {
-      if (!pesanerSession()) { navigateToApp('messages', true); return; }
       state.profileUser = username || '';
       if (state.activeApp !== 'settings') {
         pendingSettingsView = 'profile';
@@ -1664,7 +1685,7 @@ const jsonLd = {
             ? `<div class="setting-row"><span style="font-size:13px;">Keluar dari Pesaner di perangkat ini?</span><span style="display:flex;gap:6px;"><button class="btn-primary" style="${btn}background:#ef4444;" onclick="confirmLogout(true)">Ya, keluar</button><button class="btn-primary" style="${btn}background:var(--app-card-hover);color:var(--app-text);" onclick="confirmLogout(false)">Batal</button></span></div>`
             : `<div class="setting-row"><span style="font-size:13.5px;color:#f87171;">Keluar dari Pesaner</span><button class="btn-primary" style="${btn}background:var(--app-card-hover);color:#f87171;" onclick="confirmLogout('ask')">Keluar</button></div>`}`;
       } else {
-        acct = `<div class="setting-row"><div><div style="font-weight:600;font-size:13.5px;">Belum masuk</div><div style="${sub}">Masuk lewat menu Pesan untuk chat, profil, dan playlist Feed.</div></div><button class="btn-primary" style="${btn}" onclick="navigateToApp('messages')">Masuk</button></div>`;
+        acct = `<div class="setting-row"><div><div style="font-weight:600;font-size:13.5px;">Belum masuk</div><div style="${sub}">Masuk di sini untuk chat, profil, dan playlist Feed.</div></div><button class="btn-primary" style="${btn}" onclick="openPesanerProfile()">Masuk</button></div>`;
       }
       const installDesc = i.installed ? 'Sudah terpasang di perangkat ini'
         : i.canInstall ? 'Buka dari layar utama, layar penuh'
@@ -2317,7 +2338,7 @@ const jsonLd = {
           width: '100%', height: '100%', videoId: track.id,
           playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
           events: {
-            onReady: (e) => { try { e.target.setVolume(state.volume); e.target.playVideo(); } catch (x) {} },
+            onReady: (e) => { try { e.target.setVolume(eqVol(state.volume)); e.target.playVideo(); } catch (x) {} },
             onStateChange: onYtState,
             onError: onYtError
           }
@@ -2343,7 +2364,7 @@ const jsonLd = {
     }
 
     function musicEmptyHint() {
-      toastOS(pesanerSession() ? 'Belum ada lagu — muat dari Feed atau tempel link YouTube' : 'Belum ada lagu — tempel link YouTube atau masuk lewat Pesan');
+      toastOS(pesanerSession() ? 'Belum ada lagu — muat dari Feed atau tempel link YouTube' : 'Belum ada lagu — tempel link YouTube atau masuk lewat Pengaturan');
       if (state.activeApp !== 'music') navigateToApp('music', true);
     }
     function startMusic() {
@@ -2393,7 +2414,7 @@ const jsonLd = {
       if (!MUSIC.yt || !MUSIC.yt.getDuration) return;
       try { MUSIC.yt.seekTo(frac * (MUSIC.yt.getDuration() || 0), true); tickMusicProgress(); } catch (e) {}
     }
-    function setMusicVolume(v) { eqSetVolume(v); try { if (MUSIC.yt && MUSIC.yt.setVolume) MUSIC.yt.setVolume(v); } catch (e) {} }
+    function setMusicVolume(v) { eqSetVolume(v); try { if (MUSIC.yt && MUSIC.yt.setVolume) MUSIC.yt.setVolume(eqVol(v)); } catch (e) {} }
 
     function tickMusicProgress() {
       if (!MUSIC.now) return;
@@ -2567,7 +2588,7 @@ const jsonLd = {
           <div class="music-q-t" onclick="selectTrack(${i})"><b>${escapeHTML(x.t || 'Video YouTube')}</b><span>${x.local ? 'Berkas lokal' : '@' + escapeHTML(x.by || '')}${i === cur ? (state.isPlaying ? ' • memutar' : ' • dijeda') : ''}</span></div>
           <button onclick="musicMove(${i},-1)" title="Naik">▲</button><button onclick="musicMove(${i},1)" title="Turun">▼</button><button onclick="musicRemove(${i})" title="Hapus">✕</button>
         </div>`).join('')
-        : `<p style="font-size:12.5px;color:var(--app-subtext);padding:8px 2px;">${pesanerSession() ? 'Belum ada lagu. Tekan “Muat dari Feed” atau tempel link YouTube di atas.' : 'Belum ada lagu. Tempel link YouTube di atas, atau masuk lewat Pesan untuk memuat lagu dari Feed.'}</p>`;
+        : `<p style="font-size:12.5px;color:var(--app-subtext);padding:8px 2px;">${pesanerSession() ? 'Belum ada lagu. Tekan “Muat dari Feed” atau tempel link YouTube di atas.' : 'Belum ada lagu. Tempel link YouTube di atas, atau masuk lewat Pengaturan untuk memuat lagu dari Feed.'}</p>`;
     }
 
     async function musicAdd() {
@@ -2653,7 +2674,7 @@ const jsonLd = {
       ecW:    { l: 'Campuran',    min: 0,   max: 100, step: 1,   get: s => s.echo.w,   set: (s, v) => { s.echo.w = v; },   fmt: eqFmtPct, grp: 'echo' },
       ecPing: { l: 'Ping-pong',   min: 0,   max: 100, step: 1,   get: s => s.echo.ping, set: (s, v) => { s.echo.ping = v; }, fmt: eqFmtPct, grp: 'echo' }
     };
-    const EQ = { s: null, ctx: null, g: null, audio: null, seq: 0, viz: 'curve', raf: 0, irTimer: 0, saveTimer: 0, exporting: false, col: null, colAt: 0 };
+    const EQ = { s: null, ctx: null, g: null, audio: null, seq: 0, viz: 'curve', raf: 0, irTimer: 0, saveTimer: 0, exporting: false, col: null, colAt: 0, bc: null, cap: { st: 'idle', msg: '' } };
 
     const eqNum = (v, lo, hi, d) => { v = parseFloat(v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
     function eqDefaults() {
@@ -2755,9 +2776,9 @@ const jsonLd = {
         const g = eqBuildGraph(ctx);
         g.conv.buffer = eqImpulse(ctx, EQ.s.rvb.d, EQ.s.rvb.df / 100);
         g.analyser = ctx.createAnalyser(); g.analyser.fftSize = 2048; g.analyser.smoothingTimeConstant = 0.8;
-        g.master = ctx.createGain(); g.master.gain.value = state.volume / 100;
+        g.master = ctx.createGain(); g.master.gain.value = eqVol(state.volume) / 100;
         g.out.connect(g.analyser); g.analyser.connect(g.master); g.master.connect(ctx.destination);
-        eqApplyTo(g, ctx, EQ.s, true);
+        eqApplyTo(g, ctx, eqLocalState(), true);
         const src = ctx.createMediaElementSource(eqEnsureAudio());   // terakhir: elemen baru "diambil alih" setelah graf siap
         src.connect(g.pre);
         EQ.ctx = ctx; EQ.g = g;
@@ -2765,9 +2786,15 @@ const jsonLd = {
         return true;
       } catch (e) { EQ.ctx = null; EQ.g = null; return false; }
     }
+    // Mode tangkap tab: jendela EQ yang mengatur volume akhir, jadi sisi ini dibiarkan 100% (tidak teredam dua kali).
+    const eqCapOn = () => EQ.cap.st === 'capturing';
+    const eqVol = (v) => (eqCapOn() ? 100 : v);
+    const eqLocalState = () => (eqCapOn() ? Object.assign({}, EQ.s, { on: false }) : EQ.s);   // EQ lokal di-bypass; jendela EQ yang memproses
     function eqSetVolume(v) {
-      if (EQ.g) { try { EQ.g.master.gain.setTargetAtTime(v / 100, EQ.ctx.currentTime, 0.02); } catch (e) {} }
-      else if (EQ.audio) EQ.audio.volume = Math.max(0, Math.min(1, v / 100));
+      if (EQ.bc) { try { EQ.bc.postMessage({ t: 'volume', v }); } catch (e) {} }
+      const e = eqVol(v);
+      if (EQ.g) { try { EQ.g.master.gain.setTargetAtTime(e / 100, EQ.ctx.currentTime, 0.02); } catch (x) {} }
+      else if (EQ.audio) EQ.audio.volume = Math.max(0, Math.min(1, e / 100));
     }
     function localPlay(track) {
       const a = eqEnsureAudio();
@@ -2803,10 +2830,56 @@ const jsonLd = {
     }
     function eqPickFile() { const i = $id('musicFile'); if (i) i.click(); }
 
+    /* ---- Tangkap audio tab (agar YouTube bisa diproses) ----
+       Audio tab ini ditangkap lalu diproses & diputar di jendela terpisah (public/apps/eq/). Harus jendela terpisah:
+       kalau diputar di tab yang sama, hasil EQ ikut tertangkap lagi dan menjadi umpan balik (suara melengking). */
+    function eqCapSupported() {
+      const ua = navigator.userAgent;
+      return !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && 'BroadcastChannel' in window
+        && /Chrome\/|Edg\//.test(ua) && !/Android|iPhone|iPad|iPod|Mobile|Firefox/i.test(ua);
+    }
+    function eqCapInit() {
+      if (EQ.bc || !('BroadcastChannel' in window)) return;
+      EQ.bc = new BroadcastChannel('andu-eq-v1');
+      EQ.bc.onmessage = (e) => {
+        const m = e.data || {};
+        if (m.t === 'hello') { try { EQ.bc.postMessage({ t: 'state', s: EQ.s }); EQ.bc.postMessage({ t: 'volume', v: state.volume }); } catch (x) {} }
+        else if (m.t === 'status') {
+          const was = eqCapOn();
+          EQ.cap.st = m.st === 'capturing' ? 'capturing' : 'idle'; EQ.cap.msg = m.msg || '';
+          if (was !== eqCapOn()) eqCapChanged(); else eqCapUI();
+        }
+      };
+    }
+    function eqCapChanged() {
+      eqApplyLive(false); eqSetVolume(state.volume);
+      try { if (MUSIC.yt && MUSIC.yt.setVolume) MUSIC.yt.setVolume(eqVol(state.volume)); } catch (e) {}
+      eqRefreshStatus();
+      if (!eqCapOn() && EQ.cap.msg) toastOS(EQ.cap.msg);
+    }
+    function eqCapToggle() {
+      if (eqCapOn()) { if (EQ.bc) EQ.bc.postMessage({ t: 'stop' }); return; }
+      if (!eqCapSupported()) { toastOS('Fitur ini butuh Chrome atau Edge di komputer'); return; }
+      eqCapInit();
+      const w = window.open(`${base}apps/eq/`, 'andu-eq-capture', 'popup=yes,width=420,height=580');
+      if (!w) { toastOS('Jendela diblokir browser. Izinkan pop-up untuk situs ini lalu coba lagi.'); return; }
+      try { w.focus(); } catch (e) {}
+    }
+    function eqCapUI() {
+      const btn = $id('eqCapBtn'), tx = $id('eqCapText'); if (!btn || !tx) return;
+      const sup = eqCapSupported(), on = eqCapOn();
+      btn.disabled = !sup && !on;
+      btn.textContent = on ? 'Hentikan' : 'Buka jendela EQ';
+      tx.textContent = on ? 'Aktif. Suara tab ini diproses dan diputar dari jendela EQ; jangan menutupnya.'
+        : !sup ? 'Tidak tersedia di browser ini. Butuh Chrome atau Edge di komputer.'
+        : (EQ.cap.msg || 'Belum aktif.');
+    }
+
     /* ---- Simpan & terapkan ---- */
-    function eqSave() { clearTimeout(EQ.saveTimer); EQ.saveTimer = setTimeout(() => lsJsonSet(EQ_KEY, EQ.s), 250); }
+    function eqSave() { clearTimeout(EQ.saveTimer); EQ.saveTimer = setTimeout(() => lsJsonSet(EQ_KEY, EQ.s), 250);
+      if (EQ.bc) { try { EQ.bc.postMessage({ t: 'state', s: EQ.s }); } catch (e) {} } }
     function eqApplyLive(ir) {
-      if (EQ.g) eqApplyTo(EQ.g, EQ.ctx, EQ.s, false);
+      if (EQ.g) eqApplyTo(EQ.g, EQ.ctx, eqLocalState(), false);
       if (ir && EQ.g) {
         clearTimeout(EQ.irTimer);
         EQ.irTimer = setTimeout(() => { if (EQ.g) EQ.g.conv.buffer = eqImpulse(EQ.ctx, EQ.s.rvb.d, EQ.s.rvb.df / 100); }, 160);
@@ -2839,10 +2912,12 @@ const jsonLd = {
       const st = $id('eqStatus'); if (!st) return;
       const t = MUSIC.now, loc = !!(t && t.local), yt = !!(t && !t.local);
       st.textContent = !EQ.s.on ? 'Nonaktif — suara asli tanpa pemrosesan'
+        : eqCapOn() ? 'Aktif lewat jendela EQ — memproses semua suara tab ini, termasuk YouTube'
         : loc ? (state.isPlaying ? 'Aktif — memproses lagu yang sedang diputar' : 'Aktif — dipakai saat lagu berkas lokal diputar')
         : yt ? 'Tersimpan, tetapi tidak berlaku untuk lagu YouTube'
         : 'Siap — dipakai saat lagu berkas lokal diputar';
-      const note = $id('eqNote'); if (note) note.classList.toggle('show', !loc);
+      const note = $id('eqNote'); if (note) note.classList.toggle('show', !loc && !eqCapOn());
+      eqCapUI();
     }
     // Menyalakan EQ otomatis saat pengguna menggeser kontrol, supaya perubahan langsung terdengar.
     function eqTouch() { if (!EQ.s.on) { EQ.s.on = true; eqSyncAll(); } }
@@ -2889,7 +2964,15 @@ const jsonLd = {
             <button type="button" class="eqx-sw${s.on ? ' on' : ''}" id="eqPower" role="switch" aria-checked="${s.on}" aria-label="Equalizer aktif" onclick="event.preventDefault();event.stopPropagation();eqTogglePower()"><span></span></button>
           </summary>
           <div class="eqx-body">
-            <div class="eqx-note" id="eqNote">Equalizer bekerja pada berkas audio dari perangkat Anda. Audio YouTube diputar di dalam pemutar YouTube dan tidak bisa diproses oleh browser, jadi pengaturan di sini tidak mengubah suaranya.<br /><button type="button" class="music-chip" onclick="eqPickFile()"><i data-lucide="folder-open" size="12"></i> Pilih berkas audio</button></div>
+            <div class="eqx-note" id="eqNote">Equalizer bekerja pada berkas audio dari perangkat Anda. Audio YouTube diputar di dalam pemutar YouTube dan tidak bisa diproses oleh browser, jadi pengaturan di sini tidak mengubah suaranya. Untuk YouTube, pakai bagian “Equalizer untuk YouTube” di bawah (Chrome/Edge di komputer).<br /><button type="button" class="music-chip" onclick="eqPickFile()"><i data-lucide="folder-open" size="12"></i> Pilih berkas audio</button></div>
+            <details class="eqx-sec eqx-capsec">
+              <summary>Equalizer untuk YouTube</summary>
+              <div class="eqx-sec-body">
+                <p class="eqx-sub">Menangkap audio tab ini lalu memprosesnya di jendela kecil terpisah. Di jendela itu pilih tab andu OS dan centang “Bagikan audio tab”. Suara tertunda sekitar 0,1–0,3 detik dari gambar, dan jendela EQ harus tetap terbuka.</p>
+                <div class="eqx-actions" style="margin-top:0;"><button type="button" class="music-chip" id="eqCapBtn" onclick="eqCapToggle()">Buka jendela EQ</button></div>
+                <div class="eqx-msg" id="eqCapText"></div>
+              </div>
+            </details>
             <div class="eqx-chips eqx-presets" id="eqPresets">${eqChips(EQ_PRESETS, s.preset, 'eqPreset')}</div>
             <div class="eqx-viz">
               <div class="eqx-chips" id="eqViz">${vizTab('curve', 'Kurva')}${vizTab('spectrum', 'Spektrum')}${vizTab('scope', 'Gelombang')}</div>
@@ -3045,6 +3128,8 @@ const jsonLd = {
       }
       EQ.exporting = false; if (btn) btn.disabled = false;
     }
+
+    eqCapInit();
 
     function initMusic() {
       setInterval(tickMusicProgress, 500);
@@ -3621,7 +3706,7 @@ const jsonLd = {
       clearDial,
       startCall,
       openMusicApp, stopMusic, musicSeek, musicAdd, musicRemove, musicMove, musicShuffle, musicClear, musicSync, musicToggleAuto,
-      musicAddFiles, eqPickFile, eqTogglePower, eqPreset, eqReset, eqBand, eqSl, eqRvbMode, eqEchoMode, eqSetViz, eqExport,
+      musicAddFiles, eqPickFile, eqCapToggle, eqTogglePower, eqPreset, eqReset, eqBand, eqSl, eqRvbMode, eqEchoMode, eqSetViz, eqExport,
       openPesanerProfile, closePesanerProfile, confirmLogout, installApp, enableNotifications, pwaCardGo, dismissPwaCard
     });
 

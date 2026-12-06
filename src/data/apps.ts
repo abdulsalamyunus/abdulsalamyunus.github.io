@@ -8,6 +8,8 @@ export interface AppItem {
   page: 0 | 1 | 'dock';
   /** Jika diisi, aplikasi dirender sebagai iframe ke path ini (relatif terhadap base), bukan mini-app bawaan. */
   embedPath?: string;
+  /** Alamat penuh (lintas-origin) untuk iframe, mis. situs lain di domain yang sama. Dipakai App Market. */
+  embedUrl?: string;
   seoTitle: string;
   seoDescription: string;
   guideTitle: string;
@@ -63,11 +65,12 @@ export const ALL_APPS: AppItem[] = [
     icon: 'file-text',
     bg: 'linear-gradient(135deg, #f59e0b, #eab308)',
     page: 0,
+    embedPath: 'apps/catatan/',
     seoTitle: 'Aplikasi Catatan Cepat (LocalStorage) — andu OS',
-    seoDescription: 'Tulis, simpan, dan kelola catatan pribadi langsung di browser dengan penyimpanan otomatis localStorage di andu OS.',
+    seoDescription: 'Catatan andu OS: jurnal harian bermood yang tersinkron dengan akun Pesaner, plus catatan lokal di perangkat.',
     guideTitle: 'Catatan Cepat andu OS',
-    guideSummary: 'Aplikasi catatan ringan berbasis browser yang menyimpan judul dan isi catatan secara otomatis ke localStorage perangkat Anda.',
-    features: ['Penyimpanan otomatis via localStorage', 'Tambah & hapus catatan instan', 'Tata letak split-pane di layar desktop']
+    guideSummary: 'Tulis jurnal dengan mood, cari dan filter, ubah atau hapus. Jurnal memakai akun Pesaner yang sama; catatan lokal tetap tersedia untuk perangkat ini.',
+    features: ['Jurnal tersinkron dengan akun Pesaner', 'Mood, pencarian, dan filter', 'Catatan lokal tetap tersedia']
   },
   {
     id: 'calculator',
@@ -183,13 +186,28 @@ export const ALL_APPS: AppItem[] = [
     name: 'App Market',
     icon: 'shopping-bag',
     bg: 'linear-gradient(135deg, #06b6d4, #0284c7)',
-    badge: '2',
     page: 1,
-    seoTitle: 'App Market & Pembaruan — andu OS',
-    seoDescription: 'Temukan aplikasi dan pembaruan modul di App Market andu OS.',
+    embedUrl: 'https://andu.my.id/market/',
+    seoTitle: 'App Market — Marketplace Produk Digital andu.my.id',
+    seoDescription: 'Jelajahi dan beli source code, SaaS, kursus, UI kit, dan API siap pakai dari kreator Indonesia langsung di dalam andu OS. Keranjang, pesanan, chat dukungan, dan pembayaran dalam satu jendela.',
     guideTitle: 'App Market andu OS',
-    guideSummary: 'Pusat informasi aplikasi dan pembaruan modul untuk ekosistem andu OS.',
-    features: ['Informasi pembaruan modul', 'Katalog aplikasi terintegrasi', 'Notifikasi pembaruan di Pusat Notifikasi']
+    guideSummary: 'Marketplace produk digital andu.my.id yang tampil langsung di andu OS: cari produk, masukkan ke keranjang, bayar, pantau pesanan, dan chat dengan penjual tanpa meninggalkan OS.',
+    features: ['Katalog, promo, dan pencarian produk digital', 'Keranjang, pembayaran, dan riwayat pesanan', 'Chat dukungan dengan penjual', 'Badge pesan belum dibaca di ikon App Market']
+  },
+
+  {
+    id: 'progita',
+    slug: 'progita',
+    name: 'Progita',
+    icon: 'archive',
+    bg: 'linear-gradient(135deg, #0d1f3c, #00b4d8)',
+    page: 1,
+    embedPath: 'apps/progita/',
+    seoTitle: 'PROGITA — Digitalisasi Arsip Kecamatan Jatisampurna di andu OS',
+    seoDescription: 'PROGITA: sistem digitalisasi arsip dan layanan Kecamatan Jatisampurna (dashboard, arsip, layanan, persetujuan, audit) yang berjalan langsung di dalam andu OS.',
+    guideTitle: 'PROGITA di andu OS',
+    guideSummary: 'Program Digitalisasi Arsip Kecamatan Jatisampurna. Kelola arsip, layanan, alur persetujuan, dan jejak audit. Login memakai akun PROGITA sendiri (terpisah dari akun Pesaner).',
+    features: ['Dashboard, arsip, dan layanan', 'Alur persetujuan dan halaman camat', 'Manajemen pengguna dan log audit', 'Cache offline ringan di perangkat (IndexedDB)']
   },
   {
     id: 'wallet',
@@ -198,11 +216,12 @@ export const ALL_APPS: AppItem[] = [
     icon: 'wallet',
     bg: 'linear-gradient(135deg, #14b8a6, #0f766e)',
     page: 1,
+    embedPath: 'apps/dompet/',
     seoTitle: 'Dompet Digital — andu OS',
-    seoDescription: 'Akses cepat ke modul dompet dan catatan transaksi di andu OS.',
+    seoDescription: 'Dompet andu OS: saldo, transaksi, akun, kategori, dan target tabungan yang tersinkron dengan akun Pesaner.',
     guideTitle: 'Dompet andu OS',
-    guideSummary: 'Modul dompet antarmuka untuk simulasi dan pengelolaan ringkas di andu OS.',
-    features: ['Antarmuka kartu modern', 'Akses cepat dari halaman 2', 'Aman & responsif']
+    guideSummary: 'Catat pemasukan dan pengeluaran, kelola akun, kategori, dan target tabungan. Data memakai akun Pesaner yang sama dengan halaman Keuangan.',
+    features: ['Saldo, pemasukan, pengeluaran, dan target tabungan', 'Transaksi, akun, kategori yang tersinkron dengan Pesaner', 'Data awal siap pasang']
   },
   {
     id: 'ai',
@@ -336,6 +355,6 @@ export const ALL_APPS: AppItem[] = [
     seoDescription: 'Putar lagu dari postingan #musik di Feed Pesaner lewat YouTube, lengkap dengan antrean, Dynamic Island, widget homescreen, dan equalizer 10 pita untuk berkas audio lokal di andu OS.',
     guideTitle: 'Musik andu OS',
     guideSummary: 'Pemutar musik yang memuat lagu dari postingan #musik di Feed Pesaner (YouTube), tersinkron dengan widget homescreen dan Dynamic Island.',
-    features: ['Playlist otomatis dari Feed Pesaner (#musik)', 'Tambah link YouTube & bagikan ke Feed', 'Antrean: acak, urutkan, hapus', 'Sinkron dengan Dynamic Island & widget homescreen', 'Equalizer 10 pita, reverb & echo untuk berkas audio dari perangkat', 'Ekspor hasil equalizer ke WAV']
+    features: ['Playlist otomatis dari Feed Pesaner (#musik)', 'Tambah link YouTube & bagikan ke Feed', 'Antrean: acak, urutkan, hapus', 'Sinkron dengan Dynamic Island & widget homescreen', 'Equalizer 10 pita, reverb & echo untuk berkas audio dari perangkat', 'Ekspor hasil equalizer ke WAV', 'Equalizer untuk YouTube lewat tangkap audio tab (Chrome/Edge desktop)']
   }
 ];

@@ -1,12 +1,12 @@
 {
-  "id": "/apps/pesaner/",
+  "id": "/pesaner",
   "name": "Pesaner",
   "short_name": "Pesaner",
   "description": "Pesaner — jejaring sosial, chat, jurnal, keuangan, dan pengingat dalam satu aplikasi.",
   "lang": "id",
   "dir": "ltr",
-  "start_url": "/apps/pesaner/",
-  "scope": "/apps/pesaner/",
+  "start_url": "/pesaner",
+  "scope": "/",
   "display": "standalone",
   "display_override": [
     "standalone",
@@ -22,19 +22,19 @@
   ],
   "icons": [
     {
-      "src": "/apps/pesaner/icons/icon-192.png",
+      "src": "/pesaner-icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/apps/pesaner/icons/icon-512.png",
+      "src": "/pesaner-icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/apps/pesaner/icons/icon-maskable-512.png",
+      "src": "/pesaner-icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -44,10 +44,10 @@
     {
       "name": "Chat",
       "short_name": "Chat",
-      "url": "/apps/pesaner/?pwa=chat",
+      "url": "/pesaner?pwa=chat",
       "icons": [
         {
-          "src": "/apps/pesaner/icons/icon-192.png",
+          "src": "/pesaner-icons/icon-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -56,10 +56,10 @@
     {
       "name": "Jurnal Harian",
       "short_name": "Jurnal",
-      "url": "/apps/pesaner/?pwa=journal",
+      "url": "/pesaner?pwa=journal",
       "icons": [
         {
-          "src": "/apps/pesaner/icons/icon-192.png",
+          "src": "/pesaner-icons/icon-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
