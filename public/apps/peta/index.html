@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>Peta — andu OS</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+:root{--bg:#fff;--tx:#0f172a;--sub:#64748b;--ac:#2563eb;--bd:rgba(15,23,42,.12);--sh:0 6px 20px rgba(0,0,0,.18)}
+@media (prefers-color-scheme:dark){:root{--bg:#111827;--tx:#f1f5f9;--sub:#94a3b8;--ac:#60a5fa;--bd:rgba(255,255,255,.14)}}
+*{box-sizing:border-box}html,body{height:100%;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--bg)}
+#map{position:absolute;inset:0}
+.leaflet-container{font-family:inherit}
+.bar{position:absolute;z-index:1000;left:10px;right:10px;top:10px;display:flex;gap:8px;max-width:520px}
+.bar input{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:14px;box-shadow:var(--sh);outline:none}
+.btn{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:14px;padding:0 14px;min-height:44px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:var(--sh)}
+.btn.pri{background:var(--ac);color:#fff;border-color:transparent}
+#res{position:absolute;z-index:1000;left:10px;right:10px;top:62px;max-width:520px;background:var(--bg);border:1px solid var(--bd);border-radius:14px;box-shadow:var(--sh);overflow:hidden;display:none}
+#res button{display:block;width:100%;text-align:left;padding:10px 14px;border:0;border-bottom:1px solid var(--bd);background:none;color:var(--tx);font-size:13px;cursor:pointer}
+#res button:last-child{border-bottom:0}
+#fab{position:absolute;z-index:1000;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
+#card{position:absolute;z-index:1000;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);max-width:520px;background:var(--bg);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh);padding:12px 14px}
+#st{font-size:13px;color:var(--sub);margin-bottom:8px;word-break:break-word}
+#co{font-weight:800;font-size:15px}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.row .btn{flex:1;min-height:40px;padding:0 10px}
+.pin{font-size:34px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));text-align:center}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<form class="bar" id="f"><input id="q" type="search" placeholder="Cari tempat atau alamat…" autocomplete="off" aria-label="Cari lokasi"/><button class="btn pri" type="submit">Cari</button></form>
+<div id="res"></div>
+<button class="btn" id="fab" type="button" aria-label="Lokasi saya">📍 Saya</button>
+<div id="card">
+  <div id="st">Ketuk peta atau geser pin untuk memilih titik.</div>
+  <div id="co">—</div>
+  <div class="row">
+    <button class="btn" id="cp" type="button" disabled>Salin koordinat</button>
+    <button class="btn" id="gm" type="button" disabled>Buka di Maps</button>
+    <button class="btn" id="sh" type="button" disabled>Bagikan</button>
+  </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var map=L.map('map',{zoomControl:true,attributionControl:true}).setView([-6.2088,106.8456],12);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+  var marker=null,circle=null,cur=null;
+  function enable(on){['cp','gm','sh'].forEach(function(i){$(i).disabled=!on})}
+  function setPoint(lat,lng,acc,pan,label){
+    cur={lat:lat,lng:lng};
+    if(!marker){
+      marker=L.marker([lat,lng],{draggable:true,icon:L.divIcon({className:'',html:'<div class="pin">📍</div>',iconSize:[34,34],iconAnchor:[17,32]})}).addTo(map);
+      marker.on('dragend',function(){var p=marker.getLatLng();setPoint(p.lat,p.lng,null,false)});
+    }else marker.setLatLng([lat,lng]);
+    if(circle){map.removeLayer(circle);circle=null}
+    if(acc>0)circle=L.circle([lat,lng],{radius:acc,color:'#2563eb',weight:1,fillOpacity:.12}).addTo(map);
+    if(pan)map.setView([lat,lng],Math.max(map.getZoom(),16));
+    $('co').textContent=lat.toFixed(5)+', '+lng.toFixed(5);
+    $('st').textContent=(label?label+' · ':'')+(acc?'akurasi ±'+Math.round(acc)+' m':'Titik dipilih');
+    enable(true);
+  }
+  map.on('click',function(e){$('res').style.display='none';setPoint(e.latlng.lat,e.latlng.lng,null,false)});
+  function locate(){
+    if(!navigator.geolocation){$('st').textContent='Perangkat tidak mendukung GPS. Pilih titik manual di peta.';return}
+    $('st').textContent='Mencari lokasi GPS…';
+    navigator.geolocation.getCurrentPosition(function(p){setPoint(p.coords.latitude,p.coords.longitude,p.coords.accuracy,true,'Lokasi saya')},
+      function(err){$('st').textContent=err&&err.code===1?'Izin lokasi ditolak. Aktifkan izin lokasi, atau pilih titik manual.':'Lokasi GPS tidak ditemukan. Pilih titik manual.'},
+      {enableHighAccuracy:true,timeout:12000,maximumAge:15000});
+  }
+  $('fab').onclick=locate;
+  $('f').onsubmit=function(e){
+    e.preventDefault();var q=$('q').value.trim();if(!q)return;
+    $('st').textContent='Mencari “'+q+'”…';
+    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=id&accept-language=id&q='+encodeURIComponent(q))
+      .then(function(r){return r.json()}).then(function(a){
+        var box=$('res');box.innerHTML='';
+        if(!a.length){box.style.display='none';$('st').textContent='Tempat tidak ditemukan.';return}
+        a.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x.display_name;
+          b.onclick=function(){box.style.display='none';setPoint(+x.lat,+x.lon,null,true,x.display_name.split(',')[0])};box.appendChild(b)});
+        box.style.display='block';$('st').textContent='Pilih salah satu hasil.';
+      }).catch(function(){$('st').textContent='Pencarian gagal. Periksa koneksi internet.'});
+  };
+  var url=function(){return 'https://www.google.com/maps?q='+cur.lat+','+cur.lng};
+  $('gm').onclick=function(){if(cur)window.open(url(),'_blank','noopener')};
+  $('cp').onclick=function(){if(!cur)return;var t=cur.lat.toFixed(5)+', '+cur.lng.toFixed(5);
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$('st').textContent='Koordinat disalin.'}).catch(function(){$('st').textContent='Salin manual: '+t})};
+  $('sh').onclick=function(){if(!cur)return;
+    if(navigator.share)navigator.share({title:'Lokasi',text:cur.lat.toFixed(5)+', '+cur.lng.toFixed(5),url:url()}).catch(function(){});
+    else $('cp').click()};
+  locate();
+})();
+</script>
+</body>
+</html>

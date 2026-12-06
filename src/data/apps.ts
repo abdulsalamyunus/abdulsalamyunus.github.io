@@ -54,7 +54,7 @@ export const ALL_APPS: AppItem[] = [
     seoDescription: 'Atur mode gelap/terang, kecerahan layar, wallpaper mesh, dan mode tampilan Desktop atau Frame HP di andu OS.',
     guideTitle: 'Pusat Pengaturan andu OS',
     guideSummary: 'Kustomisasi pengalaman andu OS mulai dari tema gelap/terang, kecerahan layar, pilihan wallpaper mesh, hingga switch Desktop dan Frame HP.',
-    features: ['Mode Gelap & Terang', 'Slider kecerahan layar real-time', '6 pilihan wallpaper mesh dinamis', 'Switch tampilan Desktop & Frame HP']
+    features: ['Mode Gelap & Terang', 'Slider kecerahan layar real-time', '6 pilihan wallpaper mesh dinamis', 'Switch tampilan Desktop & Frame HP', 'Akun Pesaner: Profil & Keluar', 'Pasang andu OS (PWA) & notifikasi pesan']
   },
   {
     id: 'notes',
@@ -79,8 +79,8 @@ export const ALL_APPS: AppItem[] = [
     seoTitle: 'Kalkulator Online Cepat & Riwayat — andu OS',
     seoDescription: 'Hitung operasi matematika dasar (+, −, ×, ÷, %) dengan dukungan keyboard fisik dan panel riwayat di andu OS.',
     guideTitle: 'Kalkulator andu OS',
-    guideSummary: 'Kalkulator serbaguna untuk penjumlahan, pengurangan, perkalian, pembagian, dan persentase, lengkap dengan riwayat hitung dan shortcut keyboard.',
-    features: ['Operasi +, −, ×, ÷, % & desimal', 'Dukungan input keyboard fisik', 'Panel riwayat perhitungan di mode desktop']
+    guideSummary: 'Kalkulator dengan mode Dasar dan Ilmiah (trigonometri DEG/RAD, logaritma, akar, pangkat, faktorial, π, e), urutan operasi yang benar, riwayat hitung, dan shortcut keyboard.',
+    features: ['Mode Dasar & Ilmiah (sin, cos, tan, ln, log, √, xʸ, n!, π, e)', 'Urutan operasi & tanda kurung', 'Dukungan input keyboard fisik', 'Panel riwayat perhitungan di mode desktop']
   },
   {
     id: 'calendar',
@@ -90,10 +90,10 @@ export const ALL_APPS: AppItem[] = [
     bg: 'linear-gradient(135deg, #ef4444, #dc2626)',
     page: 0,
     seoTitle: 'Kalender & Agenda Harian — andu OS',
-    seoDescription: 'Pantau tanggal aktif, jadwal kegiatan, dan pengingat harian di dalam workspace andu OS.',
+    seoDescription: 'Kalender Masehi dan Hijriyah (atau keduanya sekaligus) dengan hari besar Islam dan nasional di dalam workspace andu OS.',
     guideTitle: 'Kalender andu OS',
-    guideSummary: 'Membantu memantau tanggal sistem aktif dan agenda harian dengan antarmuka bersih yang mudah diakses.',
-    features: ['Sinkronisasi tanggal sistem perangkat', 'Ringkasan jadwal & pengingat', 'Responsif di Desktop & Mobile']
+    guideSummary: 'Tampilan kalender bulanan yang bisa dipilih: Masehi, Hijriyah, atau keduanya, lengkap dengan hari besar Islam dan hari nasional serta koreksi hari Hijriyah.',
+    features: ['Pilihan kalender Masehi, Hijriyah, atau keduanya', 'Metode Umm al-Qura / sipil & koreksi hari Hijriyah', 'Hari besar Islam & hari nasional', 'Responsif di Desktop & Mobile']
   },
   {
     id: 'weather',
@@ -102,11 +102,12 @@ export const ALL_APPS: AppItem[] = [
     icon: 'cloud-sun',
     bg: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
     page: 0,
+    embedPath: 'apps/capata/',
     seoTitle: 'Prakiraan Cuaca Kota — andu OS',
-    seoDescription: 'Cek suhu dan kondisi cuaca harian berbagai kota seperti Bekasi, Jakarta, Bandung, dan Bali di andu OS.',
+    seoDescription: 'Prakiraan cuaca dan info gempabumi tiap kelurahan/desa di Indonesia dari data resmi BMKG (Capata) di dalam andu OS.',
     guideTitle: 'Informasi Cuaca andu OS',
-    guideSummary: 'Menampilkan suhu, kondisi langit, serta rentang suhu harian untuk beberapa kota pilihan.',
-    features: ['Informasi suhu & kondisi cuaca', 'Pilihan beberapa kota populer', 'Terhubung dengan widget cuaca di homescreen']
+    guideSummary: 'Capata menampilkan prakiraan cuaca per kelurahan/desa dan info gempabumi dari data resmi BMKG.',
+    features: ['Prakiraan cuaca tiap kelurahan/desa (data resmi BMKG)', 'Info gempabumi terkini', 'Terhubung dengan widget cuaca di homescreen']
   },
   {
     id: 'wallpaper',
@@ -141,11 +142,12 @@ export const ALL_APPS: AppItem[] = [
     icon: 'map',
     bg: 'linear-gradient(135deg, #22c55e, #15803d)',
     page: 0,
+    embedPath: 'apps/peta/',
     seoTitle: 'Peta & Lokasi — andu OS',
     seoDescription: 'Eksplorasi lokasi dan navigasi cepat di dalam ekosistem andu OS.',
     guideTitle: 'Peta andu OS',
-    guideSummary: 'Modul peta di dalam andu OS untuk akses cepat ke informasi lokasi dan rute.',
-    features: ['Akses cepat dari grid aplikasi', 'Antarmuka ringan & responsif', 'Siap dikembangkan dengan data peta']
+    guideSummary: 'Peta interaktif dengan pencarian tempat, lokasi GPS, pin yang bisa digeser, dan koordinat yang bisa dibagikan.',
+    features: ['Peta OpenStreetMap interaktif', 'Lokasi saya (GPS) dan pin yang bisa digeser', 'Cari tempat, salin koordinat, buka di Maps, bagikan']
   },
   {
     id: 'files',
@@ -305,10 +307,10 @@ export const ALL_APPS: AppItem[] = [
     page: 'dock',
     embedPath: 'apps/pesaner/',
     seoTitle: 'Pesan & Obrolan Pesaner — andu OS',
-    seoDescription: 'Menu Pesan andu OS terhubung penuh dengan Pesaner: chat pribadi dan grup, stiker, kirim lokasi, berkas, dan profil dalam satu jendela.',
+    seoDescription: 'Menu Pesan andu OS terhubung penuh dengan Pesaner: chat pribadi dan grup, stiker, kirim lokasi, dan berkas dalam satu jendela.',
     guideTitle: 'Pesan andu OS (Pesaner)',
-    guideSummary: 'Menu Pesan menjalankan Pesaner secara penuh di dalam andu OS: chat pribadi dan grup, pencarian pengguna, stiker, berbagi lokasi, kirim berkas dan pesan suara, serta halaman profil.',
-    features: ['Chat pribadi & grup real-time', 'Stiker, lokasi, berkas, dan pesan suara', 'Halaman profil pengguna', 'Badge & notifikasi pesan baru langsung di andu OS', 'Tersedia di Dock utama']
+    guideSummary: 'Menu Pesan menjalankan Pesaner secara penuh di dalam andu OS: chat pribadi dan grup, pencarian pengguna, stiker, berbagi lokasi, kirim berkas dan pesan suara, serta pencarian pengguna. Halaman Profil dan tombol Keluar ada di menu Pengaturan.',
+    features: ['Chat pribadi & grup real-time', 'Stiker, lokasi, berkas, dan pesan suara', 'Badge & notifikasi pesan baru langsung di andu OS', 'Profil & Keluar ada di menu Pengaturan', 'Tersedia di Dock utama']
   },
   {
     id: 'browser',
@@ -331,9 +333,9 @@ export const ALL_APPS: AppItem[] = [
     bg: 'linear-gradient(135deg, #ec4899, #f43f5e)',
     page: 'dock',
     seoTitle: 'Pemutar Musik — andu OS',
-    seoDescription: 'Putar, jeda, dan ganti lagu dengan visualizer dan antrean putar di andu OS.',
+    seoDescription: 'Putar lagu dari postingan #musik di Feed Pesaner lewat YouTube, lengkap dengan antrean, Dynamic Island, widget homescreen, dan equalizer 10 pita untuk berkas audio lokal di andu OS.',
     guideTitle: 'Musik andu OS',
-    guideSummary: 'Pemutar musik interaktif yang tersinkronisasi dengan widget homescreen dan Dynamic Island.',
-    features: ['Putar / jeda & ganti lagu', 'Antrean daftar lagu', 'Sinkron dengan Dynamic Island']
+    guideSummary: 'Pemutar musik yang memuat lagu dari postingan #musik di Feed Pesaner (YouTube), tersinkron dengan widget homescreen dan Dynamic Island.',
+    features: ['Playlist otomatis dari Feed Pesaner (#musik)', 'Tambah link YouTube & bagikan ke Feed', 'Antrean: acak, urutkan, hapus', 'Sinkron dengan Dynamic Island & widget homescreen', 'Equalizer 10 pita, reverb & echo untuk berkas audio dari perangkat', 'Ekspor hasil equalizer ke WAV']
   }
 ];
