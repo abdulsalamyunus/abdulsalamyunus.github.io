@@ -84,3 +84,30 @@ Menu **App Market** memuat marketplace `https://andu.my.id/market/` di iframe ke
 
 ### Login PROGITA dengan akun Pesaner
 Form login Progita memakai **username + sandi Pesaner** (username terakhir otomatis terisi dari `pesaner_user`, sandi tetap diketik). Server Progita memverifikasi sandi ke Pesaner dan hanya mengizinkan akun yang dipetakan Super Admin (kolom "Pesaner Username"). Tautan "Masuk dengan email PROGITA" tersedia sebagai cadangan. Perubahan server: lihat `progita-sso/` (`progita-sso.gs`, `CATATAN-DEPLOY.md`).
+
+## Progita: akun Masyarakat & pengajuan petugas
+
+Akun Pesaner otomatis menjadi **Masyarakat** di Progita (hanya arsip privat milik sendiri + pelacakan layanan). Mengajukan diri lewat menu "Ajukan Petugas"; Super Admin menyetujui di "Pengajuan Petugas" → role Admin. Semua batasan dijaga di server: lihat `progita-masyarakat/progita-masyarakat.gs` dan `CATATAN-DEPLOY-MASYARAKAT.md`.
+
+## Kamera & Galeri (AnduMedia)
+
+Satu modul `public/assets/andu-media/media.js` untuk dua aplikasi (IndexedDB `anduMediaDB`, pengaturan di `andu_cam_prefs_v1`), dimuat malas saat Kamera/Galeri dibuka. Galeri juga dipakai untuk memilih foto wallpaper (Pengaturan → Wallpaper → Pilih dari Galeri; disimpan di IndexedDB `anduWallpaperDB`).
+
+## Kompas
+
+`public/apps/kompas/index.html` (iframe `#appEmbedExt`): kompas dari sensor orientasi (Android `deviceorientationabsolute`, iOS `webkitCompassHeading` dengan izin), 8 mata angin + derajat, dan arah **kiblat** dari lokasi GPS (getar saat tepat). Iframe diberi izin `accelerometer; gyroscope; magnetometer`. Perangkat tanpa magnetometer (kebanyakan komputer) hanya menampilkan pesan.
+
+## Terjemahan
+
+`public/apps/terjemahan/index.html` di-embed lewat iframe `#appEmbedExt`; tema mengikuti OS (`_shared`). 20 bahasa (termasuk Jawa dan Sunda), deteksi bahasa otomatis, dengar hasil (`speechSynthesis`), salin, bagikan, dikte (`SpeechRecognition`, bila ada), dan riwayat 20 terjemahan terakhir (`localStorage` kunci `andu_trans_hist`).
+- **Mesin utama**: API Translator bawaan Chrome (di perangkat; teks tidak dikirim ke server mana pun). Terjemahan otomatis saat mengetik hanya berjalan bila model bahasa sudah terunduh; jika belum, unduhan dimulai saat tombol *Terjemahkan* ditekan.
+- **Cadangan**: MyMemory (`api.mymemory.translated.net`, teks dikirim ke layanan itu; kuota gratis harian terbatas). Teks dipecah per kalimat ≤450 byte karena batas per permintaan.
+- Deteksi bahasa bawaan memakai alfabet dan kata umum (Indonesia, Inggris, Jawa, Sunda, Prancis, Jerman, Spanyol, Portugis, Italia, Belanda, Arab, Mandarin, Jepang, Korea, Rusia, Thai, Hindi); teks sangat pendek mungkin tidak terdeteksi.
+
+## Berkas
+
+`public/apps/berkas/index.html` (iframe `#appEmbedExt`, `embedPath` di `src/data/apps.ts`) adalah manajer berkas mandiri; tidak ada perubahan di `BaseLayout.astro`. Semua data **hanya di perangkat** (IndexedDB `anduFilesDB`: store `nodes` untuk metadata dan `blobs` untuk isi berkas, jadi daftar tetap cepat walau berkasnya besar); tidak ada yang dikirim ke server.
+- **Fitur**: folder bertingkat, unggah berkas/folder (tombol dan seret-lepas, folder ikut terbaca), pratinjau gambar/video/audio/PDF, editor teks (≤2 MB, Ctrl+S, tanya sebelum menutup bila belum disimpan), ganti nama, pindahkan (pemilih folder), pilih banyak (tekan lama di layar sentuh, spasi di keyboard), unduh, bagikan (Web Share), cari, urutkan, tampilan daftar/kisi, dan **Sampah** (pulihkan, urungkan lewat toast, otomatis dikosongkan setelah 30 hari). Empat folder awal (Dokumen, Gambar, Musik, Unduhan) dibuat sekali saat pertama dibuka.
+- **Keamanan**: nama berkas tidak pernah dimasukkan lewat `innerHTML`; HTML/JS hanya ditampilkan sebagai teks dan tidak pernah dirender; PDF dibuka dengan tipe dipaksa `application/pdf`; SVG hanya lewat `<img>`.
+- **Tema**: halaman membaca `data-theme` dan variabel `--app-*` / `--accent` dari OS (iframe sama-origin, dipantau lewat `MutationObserver`), jadi ikut mode gelap/terang dan warna aksen OS. Dibuka sendiri di luar OS, ia memakai `prefers-color-scheme`. Berkas ini tidak bergantung pada `apps/_shared/`.
+- **Batas**: kapasitas mengikuti kuota peramban (bar di bawah menampilkan pemakaian; tombol *Jaga data* memanggil `navigator.storage.persist()`). Mengunduh folder utuh belum ada (unduh berkas di dalamnya). Data terikat ke peramban dan perangkat itu; menghapus data situs menghapus Berkas juga.

@@ -1040,7 +1040,7 @@ tr:hover td{background:rgba(0,180,216,.03)}
   .lp-doc-grid{grid-template-columns:1fr}
 }
 /* ══════ v3.1 — RUANG CAMAT & PANDUAN IKD ══════ */
-.role-camat{background:rgba(16,185,129,.2);color:var(--success)}
+.role-masyarakat{background:rgba(148,163,184,.25);color:#64748b}.role-camat{background:rgba(16,185,129,.2);color:var(--success)}
 .camat-only{display:none}
 .cm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px;margin-bottom:24px}
 .cm-panel{padding:20px;margin-bottom:0}
@@ -1401,16 +1401,22 @@ body.ro [data-aa="edit"],body.ro [data-aa="del"],body.ro [data-le],body.ro [data
         <span class="nav-icon"><i class="fas fa-users-cog"></i></span> Kelola Admin
       </div>
       <div class="nav-section">Layanan Publik</div>
-      <div class="nav-item" data-page="layanan" id="nav-layanan">
+      <div class="nav-item staff-only" data-page="layanan" id="nav-layanan">
         <span class="nav-icon"><i class="fas fa-clipboard-list"></i></span> Kelola Layanan
         <span class="nav-badge" id="layananBadge" style="display:none">0</span>
       </div>
       <div class="nav-section camat-only">Pimpinan</div>
+      <div class="nav-item masyarakat-only" data-page="petugas" id="nav-petugas" style="display:none">
+        <i class="fas fa-user-shield"></i> Ajukan Petugas
+      </div>
+      <div class="nav-item superadmin-only" data-page="pengajuan" id="nav-pengajuan">
+        <i class="fas fa-user-check"></i> Pengajuan Petugas
+      </div>
       <div class="nav-item camat-only" data-page="camat" id="nav-camat">
         <span class="nav-icon"><i class="fas fa-landmark"></i></span> Ruang Camat
       </div>
       <div class="nav-section">Laporan</div>
-      <div class="nav-item" data-page="auditlog" id="nav-auditlog">
+      <div class="nav-item staff-only" data-page="auditlog" id="nav-auditlog">
         <span class="nav-icon"><i class="fas fa-history"></i></span> Log Audit
       </div>
       <div class="nav-item" data-page="publik" id="nav-publik">
@@ -1565,6 +1571,26 @@ body.ro [data-aa="edit"],body.ro [data-aa="del"],body.ro [data-le],body.ro [data
       <div id="approvalList">
         <div style="text-align:center;padding:48px;color:var(--gray-400)"><i class="fas fa-spinner fa-spin" style="font-size:32px"></i><br><br>Memuat antrian...</div>
       </div>
+    </section>
+
+    <!-- AJUKAN PETUGAS (masyarakat) -->
+    <section class="page" id="page-petugas">
+      <div class="page-header">
+        <div class="breadcrumb"><i class="fas fa-home"></i> Beranda <i class="fas fa-chevron-right"></i> Ajukan Petugas</div>
+        <h1>Ajukan Diri sebagai Petugas</h1>
+        <p>Akun Masyarakat hanya dapat menyimpan arsip privat dan melacak layanan. Untuk mengelola arsip publik dan layanan, ajukan diri sebagai petugas. Pengajuan disetujui oleh Super Admin.</p>
+      </div>
+      <div id="petugasBox"></div>
+    </section>
+
+    <!-- PENGAJUAN PETUGAS (superadmin) -->
+    <section class="page" id="page-pengajuan">
+      <div class="page-header">
+        <div class="breadcrumb"><i class="fas fa-home"></i> Beranda <i class="fas fa-chevron-right"></i> Pengajuan Petugas</div>
+        <h1>Pengajuan Petugas</h1>
+        <p>Setujui atau tolak masyarakat yang ingin menjadi petugas (Admin).</p>
+      </div>
+      <div id="pengajuanList"></div>
     </section>
 
     <!-- KELOLA USERS -->
@@ -2088,7 +2114,7 @@ const LONG_ACTIONS = ['saveArsip','updateArsip','extractWithAI'];
 // Aksi yang mengubah data / memakai kuota AI. Hanya diulang otomatis bila server mendukung
 // idempotensi (reqId) — lihat probeServer(). Tanpa itu, ulangan bisa membuat data ganda.
 const WRITE_ACTIONS_FE = ['saveArsip','updateArsip','deleteArsip','approveArsip','rejectArsip',
-  'saveLayanan','updateLayanan','deleteLayanan','saveUser','updateUser','deleteUser','extractWithAI'];
+  'saveLayanan','updateLayanan','deleteLayanan','saveUser','updateUser','deleteUser','extractWithAI','ajukanPetugas','putuskanPengajuan'];
 // Aksi baca yang hasilnya disimpan di IndexedDB sebagai cadangan saat koneksi bermasalah
 const CACHEABLE_ACTIONS = ['getArsipList','getArsipById','getDashboardStats','getLayananList',
   'getLayananStats','getUserList','getAuditLog'];
@@ -2556,7 +2582,7 @@ function initApp() {
   document.getElementById('sidebarAvatarInitial').textContent = initials;
   document.getElementById('sidebarUserName').textContent      = currentUser.nama;
   const roleEl = document.getElementById('sidebarUserRole');
-  roleEl.textContent  = ({superadmin:'Super Admin',camat:'Camat'})[currentUser.role] || 'Admin';
+  roleEl.textContent  = ({superadmin:'Super Admin',camat:'Camat',masyarakat:'Masyarakat'})[currentUser.role] || 'Admin';
   roleEl.className    = `user-role role-${currentUser.role}`;
   document.getElementById('dashWelcomeName').textContent = currentUser.nama;
   document.querySelectorAll('.camat-only').forEach(el => {
@@ -2569,8 +2595,13 @@ function initApp() {
   });
 
   document.body.classList.toggle('ro', currentUser.role === 'camat');   // camat: hanya lihat
+  const isM = currentUser.role === 'masyarakat';
+  document.querySelectorAll('.staff-only').forEach(el => { el.style.display = isM ? 'none' : ''; });
+  document.querySelectorAll('.masyarakat-only').forEach(el => { el.style.display = isM ? 'flex' : 'none'; });
+  const fs = document.getElementById('fStatus');                          // masyarakat: tidak ada opsi Publik
+  if (fs) { Array.prototype.slice.call(fs.options).forEach(o => { if (o.value === 'Publik') { o.disabled = isM; o.hidden = isM; } }); if (isM && fs.value === 'Publik') fs.value = 'Privat'; }
   navTo('dashboard');
-  loadLayananBadge();
+  if (currentUser.role !== 'masyarakat') loadLayananBadge();
 }
 
 // ════════════════════════════════════════
@@ -2580,7 +2611,11 @@ function navTo(page) {
   if (page === 'camat' && !['superadmin','camat'].includes(currentUser && currentUser.role)) {
     toast('warning','Akses dibatasi','Ruang Camat hanya untuk Camat dan Super Admin.'); return;
   }
-  if ((page === 'approval' || page === 'users') && !(currentUser && currentUser.role === 'superadmin')) {
+  if ((page === 'layanan' || page === 'auditlog') && currentUser && currentUser.role === 'masyarakat') {
+    toast('warning','Akses dibatasi','Menu ini khusus petugas. Ajukan diri sebagai petugas bila diperlukan.'); return;
+  }
+  if (page === 'petugas' && !(currentUser && currentUser.role === 'masyarakat')) { return; }
+  if ((page === 'approval' || page === 'users' || page === 'pengajuan') && !(currentUser && currentUser.role === 'superadmin')) {
     toast('warning','Akses dibatasi','Halaman ini hanya untuk Super Admin.'); return;
   }
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -2593,7 +2628,7 @@ function navTo(page) {
     dashboard:'Dashboard <span>Progita</span>',arsip:'Kelola <span>Arsip</span>',
     approval:'Persetujuan <span>Publikasi</span>',users:'Kelola <span>Admin</span>',
     auditlog:'Log <span>Audit</span>',publik:'Arsip <span>Publik</span>',
-    layanan:'Kelola <span>Layanan</span>',camat:'Ruang <span>Camat</span>'
+    layanan:'Kelola <span>Layanan</span>',camat:'Ruang <span>Camat</span>',petugas:'Ajukan <span>Petugas</span>',pengajuan:'Pengajuan <span>Petugas</span>'
   };
   document.getElementById('topbarTitle').innerHTML = titles[page] || page;
   if (window.innerWidth <= 768) closeSidebar();
@@ -2602,6 +2637,8 @@ function navTo(page) {
   if (page === 'users')     loadUsers();
   if (page === 'auditlog')  loadAuditLog();
   if (page === 'publik')    loadPublik();
+  if (page === 'petugas')   loadPetugas();
+  if (page === 'pengajuan') loadPengajuan();
   if (page === 'dashboard') loadDashboard();
   if (page === 'layanan')   loadLayanan();
   if (page === 'camat')     loadCamat();
@@ -2641,7 +2678,7 @@ function loadDashboard() {
     })
     .catch(() => {});
 
-  api('getLayananStats', { userEmail:currentUser.email, userRole:currentUser.role })
+  (currentUser.role === 'masyarakat' ? Promise.resolve({success:true,data:{total:0,diterima:0,diproses:0,menungguBerkas:0,selesai:0,ditolak:0}}) : api('getLayananStats', { userEmail:currentUser.email, userRole:currentUser.role }))
     .then(res => {
       if (!res.success) return;
       const s = res.data;
@@ -3487,7 +3524,7 @@ function renderTrackResult(d, container) {
 }
 
 function loadLayananBadge() {
-  api('getLayananStats', { userEmail:currentUser.email, userRole:currentUser.role })
+  (currentUser.role === 'masyarakat' ? Promise.resolve({success:true,data:{total:0,diterima:0,diproses:0,menungguBerkas:0,selesai:0,ditolak:0}}) : api('getLayananStats', { userEmail:currentUser.email, userRole:currentUser.role }))
     .then(res => {
       if (!res.success) return;
       const s       = res.data;
@@ -3508,7 +3545,7 @@ function loadLayanan() {
     })
     .catch(err => toast('error','Error',err.message));
 
-  api('getLayananStats', { userEmail:currentUser.email, userRole:currentUser.role })
+  (currentUser.role === 'masyarakat' ? Promise.resolve({success:true,data:{total:0,diterima:0,diproses:0,menungguBerkas:0,selesai:0,ditolak:0}}) : api('getLayananStats', { userEmail:currentUser.email, userRole:currentUser.role }))
     .then(res => {
       if (!res.success) return;
       const s = res.data;
@@ -3935,6 +3972,61 @@ function showLoading(msg) {
   el.classList.add('show');
 }
 function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
+
+
+// ════════════════════════════════════════
+//  AKUN MASYARAKAT → PENGAJUAN PETUGAS
+// ════════════════════════════════════════
+function loadPetugas() {
+  const box = document.getElementById('petugasBox');
+  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--gray-400)"><i class="fas fa-spinner fa-spin" style="font-size:28px"></i></div>';
+  api('getPengajuanSaya', {}).then(res => {
+    const p = res && res.success ? res.data : null;
+    const st = p && p['Status'];
+    let status = '';
+    if (st === 'Menunggu') status = '<div class="card" style="padding:18px;margin-bottom:16px;border-left:4px solid #F4A623"><b><i class="fas fa-hourglass-half"></i> Menunggu persetujuan Super Admin</b><p style="margin:6px 0 0;color:var(--gray-400)">Diajukan ' + escH(String(p['Diajukan At']||'').substring(0,10)) + ' sebagai ' + escH(p['Jabatan/Instansi']) + '.</p></div>';
+    else if (st === 'Disetujui') status = '<div class="card" style="padding:18px;margin-bottom:16px;border-left:4px solid #10B981"><b><i class="fas fa-check-circle"></i> Pengajuan disetujui</b><p style="margin:6px 0 0;color:var(--gray-400)">Keluar lalu masuk kembali agar akses petugas aktif.</p></div>';
+    else if (st === 'Ditolak') status = '<div class="card" style="padding:18px;margin-bottom:16px;border-left:4px solid #EF4444"><b><i class="fas fa-times-circle"></i> Pengajuan terakhir ditolak</b><p style="margin:6px 0 0;color:var(--gray-400)">' + escH(p['Catatan'] || '') + '</p></div>';
+    const form = st === 'Menunggu' ? '' : `<div class="card" style="padding:20px">
+      <div class="form-group2"><label>Jabatan / Instansi *</label><input id="pjJabatan" maxlength="120" placeholder="mis. Staf Kelurahan Jatikarya"></div>
+      <div class="form-group2"><label>No HP (opsional)</label><input id="pjHp" maxlength="20" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
+      <div class="form-group2"><label>Alasan pengajuan *</label><textarea id="pjAlasan" rows="4" maxlength="800" placeholder="Jelaskan tugas Anda dan mengapa perlu akses petugas"></textarea></div>
+      <button class="btn btn-primary" id="pjKirim" onclick="kirimPengajuan()"><i class="fas fa-paper-plane"></i> Kirim Pengajuan</button></div>`;
+    box.innerHTML = status + form;
+  }).catch(() => { box.innerHTML = '<p style="color:var(--danger)">Gagal memuat status pengajuan.</p>'; });
+}
+function kirimPengajuan() {
+  const b = document.getElementById('pjKirim'); b.disabled = true;
+  api('ajukanPetugas', { jabatan: document.getElementById('pjJabatan').value, noHp: document.getElementById('pjHp').value, alasan: document.getElementById('pjAlasan').value })
+    .then(res => { toast(res.success ? 'success' : 'error', res.success ? 'Terkirim' : 'Gagal', res.message); if (res.success) loadPetugas(); else b.disabled = false; })
+    .catch(() => { b.disabled = false; toast('error','Gagal','Tidak dapat terhubung ke server.'); });
+}
+function loadPengajuan() {
+  const c = document.getElementById('pengajuanList');
+  c.innerHTML = '<div style="text-align:center;padding:40px;color:var(--gray-400)"><i class="fas fa-spinner fa-spin" style="font-size:28px"></i></div>';
+  api('getPengajuanList', {}).then(res => {
+    if (!res.success) { c.innerHTML = '<p style="color:var(--danger)">' + escH(res.message) + '</p>'; return; }
+    const rows = res.data || [];
+    if (!rows.length) { c.innerHTML = '<div style="text-align:center;padding:48px;color:var(--gray-400)">Belum ada pengajuan.</div>'; return; }
+    c.innerHTML = rows.map(r => {
+      const wait = r['Status'] === 'Menunggu';
+      const col = wait ? '#F4A623' : r['Status'] === 'Disetujui' ? '#10B981' : '#EF4444';
+      return `<div class="card" style="padding:16px;margin-bottom:12px;border-left:4px solid ${col}">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${escH(r['Nama'])} <span style="color:var(--gray-400);font-weight:400">@${escH(r['Pesaner Username'])}</span></b><span style="color:${col};font-weight:700">${escH(r['Status'])}</span></div>
+        <div style="margin-top:6px"><b>${escH(r['Jabatan/Instansi'])}</b>${r['No HP'] ? ' · ' + escH(r['No HP']) : ''}</div>
+        <p style="margin:6px 0;color:var(--gray-500)">${escH(r['Alasan'])}</p>
+        <div style="font-size:12px;color:var(--gray-400)">Diajukan ${escH(String(r['Diajukan At']||'').substring(0,10))}${r['Catatan'] ? ' · Catatan: ' + escH(r['Catatan']) : ''}</div>
+        ${wait ? `<div style="margin-top:10px;display:flex;gap:8px"><button class="btn btn-primary btn-sm" onclick="putuskanPengajuan('${escH(r['ID'])}','setuju')"><i class="fas fa-check"></i> Setujui jadi Admin</button><button class="btn btn-outline btn-sm" onclick="putuskanPengajuan('${escH(r['ID'])}','tolak')"><i class="fas fa-times"></i> Tolak</button></div>` : ''}</div>`;
+    }).join('');
+  }).catch(() => { c.innerHTML = '<p style="color:var(--danger)">Gagal memuat pengajuan.</p>'; });
+}
+function putuskanPengajuan(id, keputusan) {
+  let catatan = '';
+  if (keputusan === 'tolak') { catatan = prompt('Alasan penolakan:') || ''; if (!catatan.trim()) return; }
+  else if (!confirm('Setujui pengajuan ini? Pemohon akan menjadi Admin dengan akses petugas penuh.')) return;
+  api('putuskanPengajuan', { id: id, keputusan: keputusan, catatan: catatan })
+    .then(res => { toast(res.success ? 'success' : 'error', res.success ? 'Berhasil' : 'Gagal', res.message); if (res.success) loadPengajuan(); });
+}
 
 function toast(type, title, msg, duration) {
   const icons = { success:'fa-check-circle', error:'fa-times-circle', warning:'fa-exclamation-triangle', info:'fa-info-circle' };

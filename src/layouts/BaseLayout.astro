@@ -900,18 +900,61 @@ const jsonLd = {
     .wp-swatch.selected { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
     .range-slider { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
-    .cam-viewfinder { border-radius: 20px; position: relative; overflow: hidden; background: #05070c; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; min-height: 260px; }
-    .cam-live-feed { position: absolute; inset: 0; background: radial-gradient(circle at 35% 35%, rgba(56, 189, 248, 0.35), transparent 50%), radial-gradient(circle at 70% 65%, rgba(244, 114, 182, 0.35), transparent 55%), linear-gradient(160deg, #0f172a, #1e1b4b); transition: filter 0.3s; }
-    .cam-grid-lines { position: absolute; inset: 0; background-image: linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px); background-size: 33.33% 33.33%; pointer-events: none; }
-    .cam-reticle { position: absolute; top: 50%; left: 50%; width: 64px; height: 64px; transform: translate(-50%, -50%); border: 1.5px solid rgba(250, 204, 21, 0.85); border-radius: 14px; pointer-events: none; }
-    .cam-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
-    .cam-controls { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-around; padding-top: 10px; }
-    .shutter-btn { width: 58px; height: 58px; border-radius: 50%; background: #fff; border: 4px solid rgba(255, 255, 255, 0.4); cursor: pointer; transition: transform 0.15s; }
-    .shutter-btn:active { transform: scale(0.88); }
+    /* Kamera & Galeri (modul AnduMedia, assets/andu-media/media.js) */
+    .app-body.media-body { padding: 0; gap: 0; overflow: hidden; }
+    .app-body.media-body > [data-hydrated] { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .am-host { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .wallpaper-layer.wp-custom { transition: none; }
 
-    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
-    .gal-item { aspect-ratio: 1; border-radius: 15px; overflow: hidden; position: relative; }
-    .gal-item span { position: absolute; bottom: 7px; left: 7px; font-size: 10px; font-weight: 600; background: rgba(0,0,0,0.55); color: #fff; padding: 3px 8px; border-radius: 99px; }
+    /* Jam Dunia */
+    .clk-wrap { display: flex; flex-direction: column; gap: 14px; }
+    .clk-hero { display: flex; align-items: center; gap: 18px; padding: 16px 18px; border-radius: 20px; background: var(--app-card); border: 1px solid var(--app-border); flex-wrap: wrap; }
+    .clk-analog { width: 148px; height: 148px; flex-shrink: 0; }
+    .clk-analog .face { fill: var(--app-card-hover, rgba(255,255,255,.04)); stroke: var(--app-border); stroke-width: 2; }
+    .clk-analog .tick { stroke: var(--app-subtext); stroke-width: 1.2; }
+    .clk-analog .tick.maj { stroke: var(--app-text); stroke-width: 2.4; }
+    .clk-analog .num { fill: var(--app-text); font-size: 12px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    .clk-analog .hh, .clk-analog .mm { stroke: var(--app-text); stroke-linecap: round; }
+    .clk-analog .ss { stroke: var(--accent); stroke-linecap: round; stroke-width: 1.6; }
+    .clk-hero-info { flex: 1; min-width: 170px; }
+    .clk-hero-time { font-size: 46px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+    .clk-hero-time small { font-size: 20px; color: var(--app-subtext); font-weight: 700; margin-left: 4px; }
+    .clk-hero-date { margin-top: 8px; font-size: 14px; font-weight: 600; }
+    .clk-hero-tz { margin-top: 3px; font-size: 12px; color: var(--app-subtext); }
+    .clk-sim { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; }
+    .clk-sim[hidden] { display: none; }
+    .clk-shift { padding: 12px 16px; border-radius: 18px; background: var(--app-card); border: 1px solid var(--app-border); }
+    .clk-shift-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .clk-shift-top span { font-weight: 600; font-size: 12px; color: var(--app-subtext); font-variant-numeric: tabular-nums; }
+    .clk-shift input[type=range] { width: 100%; accent-color: var(--accent); }
+    .clk-shift-hint { font-size: 11.5px; color: var(--app-subtext); margin-top: 2px; }
+    .clk-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .clk-head h3 { margin: 0; font-size: 14px; font-weight: 800; }
+    .clk-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+    .clk-btn { padding: 8px 13px; border-radius: 12px; background: var(--app-card); color: var(--app-text); border: 1px solid var(--app-border); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .clk-btn.pri { background: var(--accent); color: #fff; border-color: transparent; }
+    .clk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(206px, 1fr)); gap: 10px; }
+    .clk-card { position: relative; padding: 14px 14px 12px; border-radius: 18px; border: 1px solid var(--app-border); background: linear-gradient(135deg, rgba(251,191,36,.18), rgba(251,146,60,.06)); }
+    .clk-card.night { background: linear-gradient(135deg, rgba(79,70,229,.26), rgba(15,23,42,.08)); }
+    .clk-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .clk-city { font-size: 14px; font-weight: 800; }
+    .clk-country { font-size: 11.5px; color: var(--app-subtext); }
+    .clk-x { width: 26px; height: 26px; border-radius: 50%; border: none; background: rgba(127,127,127,.18); color: var(--app-text); font-size: 15px; line-height: 1; cursor: pointer; flex-shrink: 0; }
+    .clk-time { margin-top: 10px; font-size: 32px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; display: flex; align-items: baseline; gap: 3px; }
+    .clk-time .s { font-size: 15px; color: var(--app-subtext); font-weight: 700; }
+    .clk-time .ap { font-size: 13px; color: var(--app-subtext); font-weight: 700; margin-left: 2px; }
+    .clk-time .ic { margin-left: auto; font-size: 18px; }
+    .clk-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 11.5px; color: var(--app-subtext); font-weight: 600; }
+    .clk-empty { padding: 28px 12px; text-align: center; color: var(--app-subtext); font-size: 13px; border: 1px dashed var(--app-border); border-radius: 18px; }
+    .clk-picker { padding: 12px; border-radius: 18px; background: var(--app-card); border: 1px solid var(--app-border); display: flex; flex-direction: column; gap: 8px; }
+    .clk-picker-head { display: flex; gap: 8px; }
+    .clk-picker-head input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--app-border); background: var(--app-card-hover, transparent); color: var(--app-text); font-size: 13px; font-family: inherit; }
+    .clk-pick-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; max-height: 270px; overflow-y: auto; }
+    .clk-pick { text-align: left; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--app-border); background: transparent; color: var(--app-text); cursor: pointer; font-family: inherit; display: flex; flex-direction: column; gap: 2px; }
+    .clk-pick b { font-size: 13px; }
+    .clk-pick span { font-size: 11.5px; color: var(--app-subtext); font-variant-numeric: tabular-nums; }
+    .clk-pick:disabled { opacity: .5; cursor: default; }
+    .clk-pick:not(:disabled):hover { background: var(--app-card-hover, rgba(127,127,127,.12)); }
 
     @media (max-width: 860px) {
       .home-workspace { grid-template-columns: 1fr; padding: 8px 14px 4px; gap: 10px; }
@@ -1205,7 +1248,7 @@ const jsonLd = {
             <slot />
           </div>
           <iframe id="appEmbed" class="app-embed is-bg" title="Aplikasi" allow="camera; microphone; geolocation; clipboard-write; autoplay; fullscreen; web-share" referrerpolicy="same-origin"></iframe>
-          <iframe id="appEmbedExt" class="app-embed is-bg" title="Aplikasi" allow="geolocation; clipboard-write; fullscreen; web-share" referrerpolicy="same-origin"></iframe>
+          <iframe id="appEmbedExt" class="app-embed is-bg" title="Aplikasi" allow="geolocation; microphone; accelerometer; gyroscope; magnetometer; clipboard-write; fullscreen; web-share" referrerpolicy="same-origin"></iframe>
           <div class="app-bottom-bar" onclick="goHome()" title="Tutup Aplikasi"><div class="bar"></div></div>
         </div>
       </div>
@@ -1275,15 +1318,6 @@ const jsonLd = {
         { id: 1, title: 'Selamat Datang di andu OS', body: 'Setiap aplikasi memiliki URL statis tersendiri agar ter-crawl mesin pencari, sambil tetap halus seperti aplikasi native.', date: 'Hari ini, 09:41' },
         { id: 2, title: 'Ide Desain UI/UX', body: 'Kombinasi mesh gradient, glassmorphism blur(26px), dan layout desktop bento auto-fit.', date: 'Kemarin' }
       ],
-      photos: [
-        { title: 'Aurora Borealis', grad: 'linear-gradient(135deg, #06b6d4, #4f46e5, #ec4899)' },
-        { title: 'Senja di Puncak', grad: 'linear-gradient(135deg, #f97316, #db2777, #312e81)' },
-        { title: 'Hutan Pinus', grad: 'linear-gradient(135deg, #10b981, #065f46, #0f172a)' },
-        { title: 'Langit Biru', grad: 'linear-gradient(135deg, #38bdf8, #2563eb)' },
-        { title: 'Cyberpunk Neon', grad: 'linear-gradient(135deg, #a855f7, #ec4899, #f59e0b)' },
-        { title: 'Minimalist Sand', grad: 'linear-gradient(135deg, #d6d3d1, #78716c)' }
-      ],
-      camFilter: 'none'
     };
 
     function refreshIcons() {
@@ -1323,14 +1357,16 @@ const jsonLd = {
       if (state.activeApp) {
         const bodyEl = document.getElementById('appBody');
         const activeObj = ALL_APPS.find(a => a.id === state.activeApp);
-        if (activeObj && (activeObj.embedPath || activeObj.embedUrl)) applyAppView(state.activeApp);
+        if (activeObj && (activeObj.embedPath || activeObj.embedUrl || state.activeApp === 'camera' || state.activeApp === 'gallery')) applyAppView(state.activeApp);
         else if (bodyEl && !bodyEl.querySelector('[data-hydrated]')) {
           bodyEl.innerHTML = renderInteractiveAppHTML(state.activeApp);
           if (state.activeApp === 'music') { updateMusicAppDynamic(); startYtLayoutLoop(); }
+          if (state.activeApp === 'clock') clkTick();
         }
       }
       restorePesanerBadge();
       restoreMarketBadge();
+      restoreWallpaper();
       preloadPesaner();
       initMusic();
       initCapataWeather();
@@ -1402,6 +1438,9 @@ const jsonLd = {
     function applyAppView(appId) {
       const appObj = ALL_APPS.find(a => a.id === appId) || ALL_APPS[0];
       const body = document.getElementById('appBody');
+      const isMedia = appId === 'camera' || appId === 'gallery';
+      if (!isMedia) unmountMedia();
+      body.classList.toggle('media-body', isMedia);
       const frame = document.getElementById('appEmbed');
       const profileView = appId === 'settings' && state.settingsView === 'profile';
       const back = document.getElementById('appBackBtn');
@@ -1432,7 +1471,10 @@ const jsonLd = {
         body.style.display = '';
         frame.classList.remove('is-fg');
         frame.classList.add('is-bg');
+        if (isMedia) unmountMedia();
         body.innerHTML = renderInteractiveAppHTML(appId);
+        if (isMedia) mountMedia(appId);
+        if (appId === 'clock') clkTick();
         if (appId === 'music') { updateMusicAppDynamic(); layoutYtHost(); startYtLayoutLoop(); }
       }
       layoutYtHost();
@@ -1753,6 +1795,7 @@ const jsonLd = {
       document.title = 'andu OS — Interactive Desktop & Mobile Workspace';
       document.getElementById('appWindow').classList.remove('open');
       document.getElementById('appBackdrop').classList.remove('open');
+      unmountMedia();
       layoutYtHost();
     }
 
@@ -1764,6 +1807,7 @@ const jsonLd = {
         state.activeApp = null;
         document.getElementById('appWindow').classList.remove('open');
         document.getElementById('appBackdrop').classList.remove('open');
+        unmountMedia();
       }
     });
 
@@ -1827,6 +1871,8 @@ const jsonLd = {
             </div>
           </div>
         `;
+      } else if (appId === 'clock') {
+        toolHTML = `<div id="clkApp">${clkHTML()}</div>`;
       } else if (appId === 'calendar') {
         toolHTML = `<div id="calApp">${calHTML()}</div>`;
       } else if (appId === 'notes') {
@@ -1882,10 +1928,17 @@ const jsonLd = {
                 <div class="settings-group-title">Pilih Wallpaper Mesh</div>
                 <div class="wp-grid">
                   ${WALLPAPERS.map(w => `
-                    <div class="wp-swatch ${w.cls} ${state.wallpaperIndex===w.id?'selected':''}" onclick="applyWallpaper(${w.id});navigateToApp('settings',false)">
+                    <div class="wp-swatch ${w.cls} ${state.wallpaperIndex===w.id && !state.wallpaperCustom?'selected':''}" onclick="applyWallpaper(${w.id});navigateToApp('settings',false)">
                       <span style="position:absolute;bottom:5px;left:7px;font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.6);">${w.name}</span>
                     </div>
                   `).join('')}
+                </div>
+                <div class="setting-row" style="margin-top:10px;gap:8px;flex-wrap:wrap;">
+                  <span style="font-size:13px;">Foto Anda${state.wallpaperCustom ? ' <b style="color:var(--accent);">• aktif</b>' : ''}</span>
+                  <span style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button class="btn-primary" style="padding:7px 12px;font-size:12px;" onclick="pickWallpaperFromGallery()">Pilih dari Galeri</button>
+                    ${state.wallpaperCustom ? `<button style="background:var(--app-card-hover);color:var(--app-text);border:1px solid var(--app-border);border-radius:12px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;" onclick="clearCustomWallpaper();navigateToApp('settings',false)">Kembali ke bawaan</button>` : ''}
+                  </span>
                 </div>
               </div>
               <div class="settings-group" style="margin-bottom:0;">
@@ -1899,40 +1952,8 @@ const jsonLd = {
             </div>
           </div>
         `;
-      } else if (appId === 'camera') {
-        toolHTML = `
-          <div class="cam-viewfinder">
-            <div class="cam-live-feed" id="camFeed" style="filter:${state.camFilter}"></div>
-            <div class="cam-grid-lines"></div>
-            <div class="cam-reticle"></div>
-            <div class="cam-flash" id="camFlash"></div>
-            <div style="position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-              <span style="background:rgba(0,0,0,0.55);color:#facc15;font-size:11px;font-weight:700;padding:5px 11px;border-radius:99px;">andu PRO CAM</span>
-              <div style="display:flex;gap:6px;">
-                <button class="di-pill" onclick="setCamFilter('none')">Normal</button>
-                <button class="di-pill" onclick="setCamFilter('hue-rotate(90deg) saturate(1.4)')">Vivid</button>
-                <button class="di-pill" onclick="setCamFilter('grayscale(1) contrast(1.2)')">Mono</button>
-              </div>
-            </div>
-            <div class="cam-controls">
-              <button class="di-pill" style="padding:8px 13px;" onclick="navigateToApp('gallery', true)">Galeri (${state.photos.length})</button>
-              <button class="shutter-btn" onclick="capturePhoto()" title="Ambil Foto"></button>
-              <span style="color:#fff;font-size:11.5px;font-weight:700;background:rgba(0,0,0,0.45);padding:5px 10px;border-radius:99px;">1.0×</span>
-            </div>
-          </div>
-        `;
-      } else if (appId === 'gallery') {
-        toolHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <span style="font-size:13px;color:var(--app-subtext);">Semua Foto (${state.photos.length} item)</span>
-            <button class="btn-primary" style="padding:7px 13px;font-size:12px;" onclick="navigateToApp('camera', true)">
-              <i data-lucide="camera" size="14"></i> Buka Kamera
-            </button>
-          </div>
-          <div class="gallery-grid" id="galGrid">
-            ${state.photos.map(p => `<div class="gal-item" style="background:${p.grad};filter:${p.filter||'none'}"><span>${escapeHTML(p.title)}</span></div>`).join('')}
-          </div>
-        `;
+      } else if (appId === 'camera' || appId === 'gallery') {
+        toolHTML = `<div class="am-host" id="amHost" data-media="${appId}"></div>`;
       } else if (appId === 'music') {
         toolHTML = renderMusicAppHTML();
       } else if (appId === 'phone') {
@@ -1966,7 +1987,7 @@ const jsonLd = {
         `;
       }
 
-      return `<div data-hydrated="true">${toolHTML}${seoPanel}</div>`;
+      return `<div data-hydrated="true">${toolHTML}${(appId === 'camera' || appId === 'gallery') ? '' : seoPanel}</div>`;
     }
 
     /* Core Clock & System Telemetry */
@@ -1987,6 +2008,7 @@ const jsonLd = {
       document.getElementById('cwDate').textContent = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
       document.getElementById('lockTime').textContent = t;
       document.getElementById('lockDate').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+      if (state.activeApp === 'clock') clkTick();
     }
 
     function tickRealisticIndicators() {
@@ -3246,7 +3268,71 @@ const jsonLd = {
     }
 
     function cycleWallpaper() { state.wallpaperIndex = (state.wallpaperIndex + 1) % WALLPAPERS.length; applyWallpaper(state.wallpaperIndex); }
-    function applyWallpaper(i) { state.wallpaperIndex = i; document.getElementById('wallpaperLayer').className = `wallpaper-layer ${WALLPAPERS[i].cls}`; }
+    function applyWallpaper(i) {
+      state.wallpaperIndex = i; state.wallpaperCustom = false;
+      const l = document.getElementById('wallpaperLayer');
+      l.style.background = ''; l.className = `wallpaper-layer ${WALLPAPERS[i].cls}`;
+      if (wpUrl) { URL.revokeObjectURL(wpUrl); wpUrl = null; }
+      lsRawSet('andu_wallpaper', String(i));
+    }
+
+    /* ===== Wallpaper foto (dipilih dari Galeri) — disimpan di IndexedDB agar tetap ada setelah reload ===== */
+    let wpUrl = null;
+    function wpDb() {
+      return new Promise((res) => {
+        if (!window.indexedDB) { res(null); return; }
+        let r; try { r = indexedDB.open('anduWallpaperDB', 1); } catch (e) { res(null); return; }
+        r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('wp')) r.result.createObjectStore('wp'); };
+        r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+      });
+    }
+    async function wpGet() {
+      const db = await wpDb(); if (!db) return null;
+      return new Promise((res) => { const q = db.transaction('wp').objectStore('wp').get('current'); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); });
+    }
+    async function wpPut(blob) {
+      const db = await wpDb(); if (!db) throw new Error('IndexedDB tidak tersedia');
+      return new Promise((res, rej) => { const t = db.transaction('wp', 'readwrite'); if (blob) t.objectStore('wp').put(blob, 'current'); else t.objectStore('wp').delete('current'); t.oncomplete = () => res(); t.onerror = () => rej(t.error); });
+    }
+    function showCustomWallpaper(blob) {
+      const l = document.getElementById('wallpaperLayer');
+      if (wpUrl) URL.revokeObjectURL(wpUrl);
+      wpUrl = URL.createObjectURL(blob);
+      l.className = 'wallpaper-layer wp-custom'; l.style.background = `url(${wpUrl}) center / cover no-repeat`;
+      state.wallpaperCustom = true; lsRawSet('andu_wallpaper', 'custom');
+    }
+    async function setWallpaperBlob(blob) { await wpPut(blob); showCustomWallpaper(blob); }
+    function clearCustomWallpaper() { wpPut(null).catch(() => {}); applyWallpaper(state.wallpaperIndex); }
+    async function restoreWallpaper() {
+      const m = lsRaw('andu_wallpaper');
+      if (m === 'custom') { const b = await wpGet(); if (b) { showCustomWallpaper(b); return; } }
+      else if (m !== null && /^\d+$/.test(m) && WALLPAPERS[+m]) applyWallpaper(+m);
+    }
+    function pickWallpaperFromGallery() { window.__amPick = true; navigateToApp('gallery', true); }
+
+    /* ===== Kamera & Galeri (modul AnduMedia, dimuat saat pertama kali dibuka) ===== */
+    let mediaLoad = null;
+    function loadMediaModule() {
+      if (window.AnduMedia && window.AnduMedia.version) return Promise.resolve();
+      if (!mediaLoad) {
+        mediaLoad = new Promise((res, rej) => {
+          const s = document.createElement('script'), root = base.endsWith('/') ? base : base + '/';
+          s.src = `${root}assets/andu-media/media.js?v=1`; s.onload = () => res(); s.onerror = () => { mediaLoad = null; rej(new Error('media.js')); };
+          document.head.appendChild(s);
+        });
+      }
+      return mediaLoad;
+    }
+    function unmountMedia() { if (window.AnduMedia && window.AnduMedia.unmount) window.AnduMedia.unmount(); }
+    async function mountMedia(appId) {
+      const root = document.getElementById('amHost'); if (!root) return;
+      const pick = !!window.__amPick; window.__amPick = false;
+      try { await loadMediaModule(); }
+      catch (e) { root.innerHTML = '<div style="padding:28px;text-align:center;font-size:13px;color:var(--app-subtext)">Modul kamera gagal dimuat. Periksa koneksi lalu buka ulang aplikasi.</div>'; return; }
+      if (state.activeApp !== appId || document.getElementById('amHost') !== root) return;
+      window.AnduMedia.mount(appId === 'gallery' ? 'gallery' : 'camera', root, { pick });
+    }
+    window.AnduHost = { navigate: (id) => navigateToApp(id, true), toast: (m) => toastOS(m), setWallpaper: (b) => setWallpaperBlob(b) };
     function toggleMaximizeApp() { state.appMaximized = !state.appMaximized; document.getElementById('appWindow').classList.toggle('maximized', state.appMaximized); }
     function toggleLockScreen() { state.locked = !state.locked; document.getElementById('lockScreen').classList.toggle('locked', state.locked); }
     function toggleSilentMode() { state.silent = !state.silent; pushNotification({ app: 'andu OS', title: state.silent ? 'Mode Hening' : 'Mode Dering', msg: state.silent ? 'Suara dibisukan sementara.' : 'Notifikasi suara aktif kembali.', icon: state.silent ? 'bell-off' : 'bell-ring' }); }
@@ -3326,6 +3412,151 @@ const jsonLd = {
       const l1 = `${CAL_G_SHORT[g1.getUTCMonth()]} ${g1.getUTCFullYear()}`, l2 = `${CAL_G_SHORT[g2.getUTCMonth()]} ${g2.getUTCFullYear()}`;
       return l1 === l2 ? l1 : `${l1} – ${l2}`;
     }
+    /* ===== Jam Dunia ===== */
+    const CLK_CITIES = [
+      ['jakarta','Jakarta','Indonesia','Asia/Jakarta'],['makassar','Makassar','Indonesia','Asia/Makassar'],['jayapura','Jayapura','Indonesia','Asia/Jayapura'],['denpasar','Denpasar','Indonesia','Asia/Makassar'],
+      ['singapura','Singapura','Singapura','Asia/Singapore'],['kualalumpur','Kuala Lumpur','Malaysia','Asia/Kuala_Lumpur'],['bangkok','Bangkok','Thailand','Asia/Bangkok'],['hochiminh','Ho Chi Minh','Vietnam','Asia/Ho_Chi_Minh'],
+      ['manila','Manila','Filipina','Asia/Manila'],['hongkong','Hong Kong','Tiongkok','Asia/Hong_Kong'],['shanghai','Shanghai','Tiongkok','Asia/Shanghai'],['taipei','Taipei','Taiwan','Asia/Taipei'],
+      ['seoul','Seoul','Korea Selatan','Asia/Seoul'],['tokyo','Tokyo','Jepang','Asia/Tokyo'],['delhi','New Delhi','India','Asia/Kolkata'],['dhaka','Dhaka','Bangladesh','Asia/Dhaka'],
+      ['karachi','Karachi','Pakistan','Asia/Karachi'],['dubai','Dubai','Uni Emirat Arab','Asia/Dubai'],['doha','Doha','Qatar','Asia/Qatar'],['mekkah','Makkah','Arab Saudi','Asia/Riyadh'],
+      ['riyadh','Riyadh','Arab Saudi','Asia/Riyadh'],['tehran','Teheran','Iran','Asia/Tehran'],['istanbul','Istanbul','Turki','Europe/Istanbul'],['moskow','Moskow','Rusia','Europe/Moscow'],
+      ['kairo','Kairo','Mesir','Africa/Cairo'],['nairobi','Nairobi','Kenya','Africa/Nairobi'],['lagos','Lagos','Nigeria','Africa/Lagos'],['johannesburg','Johannesburg','Afrika Selatan','Africa/Johannesburg'],
+      ['casablanca','Casablanca','Maroko','Africa/Casablanca'],['london','London','Inggris','Europe/London'],['dublin','Dublin','Irlandia','Europe/Dublin'],['lisbon','Lisbon','Portugal','Europe/Lisbon'],
+      ['paris','Paris','Prancis','Europe/Paris'],['berlin','Berlin','Jerman','Europe/Berlin'],['amsterdam','Amsterdam','Belanda','Europe/Amsterdam'],['madrid','Madrid','Spanyol','Europe/Madrid'],
+      ['roma','Roma','Italia','Europe/Rome'],['athena','Athena','Yunani','Europe/Athens'],['stockholm','Stockholm','Swedia','Europe/Stockholm'],['reykjavik','Reykjavik','Islandia','Atlantic/Reykjavik'],
+      ['newyork','New York','Amerika Serikat','America/New_York'],['chicago','Chicago','Amerika Serikat','America/Chicago'],['denver','Denver','Amerika Serikat','America/Denver'],['losangeles','Los Angeles','Amerika Serikat','America/Los_Angeles'],
+      ['anchorage','Anchorage','Amerika Serikat','America/Anchorage'],['honolulu','Honolulu','Amerika Serikat','Pacific/Honolulu'],['vancouver','Vancouver','Kanada','America/Vancouver'],['toronto','Toronto','Kanada','America/Toronto'],
+      ['meksiko','Kota Meksiko','Meksiko','America/Mexico_City'],['bogota','Bogota','Kolombia','America/Bogota'],['lima','Lima','Peru','America/Lima'],['saopaulo','São Paulo','Brasil','America/Sao_Paulo'],
+      ['buenosaires','Buenos Aires','Argentina','America/Argentina/Buenos_Aires'],['santiago','Santiago','Cile','America/Santiago'],['sydney','Sydney','Australia','Australia/Sydney'],['melbourne','Melbourne','Australia','Australia/Melbourne'],
+      ['perth','Perth','Australia','Australia/Perth'],['auckland','Auckland','Selandia Baru','Pacific/Auckland'],['suva','Suva','Fiji','Pacific/Fiji'],['utc','UTC','Waktu Universal','UTC']
+    ];
+    const CLK_BY_ID = Object.fromEntries(CLK_CITIES.map(c => [c[0], c]));
+    const CLK_KEY = 'andu_worldclock_v1';
+    const CLK_DAYS = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+    const CLK_MONTHS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const CLK_ZONE_LABEL = { 'Asia/Jakarta': 'WIB', 'Asia/Makassar': 'WITA', 'Asia/Jayapura': 'WIT', 'UTC': 'UTC' };
+    const clk = { cities: ['mekkah','london','newyork','tokyo','sydney'], h12: false, shift: 0, adding: false, q: '', loaded: false };
+    const clkFmt = {};
+    function clkLoad() {
+      if (clk.loaded) return; clk.loaded = true;
+      try {
+        const o = JSON.parse(lsRaw(CLK_KEY) || 'null');
+        if (o && Array.isArray(o.cities)) clk.cities = o.cities.filter(id => CLK_BY_ID[id]).slice(0, 24);
+        if (o) clk.h12 = !!o.h12;
+      } catch (e) {}
+    }
+    function clkSave() { lsRawSet(CLK_KEY, JSON.stringify({ cities: clk.cities, h12: clk.h12 })); }
+    function clkLocalTz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } }
+    function clkParts(date, tz) {
+      let f = clkFmt[tz];
+      if (!f) f = clkFmt[tz] = new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', weekday: 'short', hourCycle: 'h23' });
+      const o = {};
+      for (const p of f.formatToParts(date)) o[p.type] = p.value;
+      return { y: +o.year, mo: +o.month, d: +o.day, h: +o.hour % 24, mi: +o.minute, s: +o.second, wd: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday) };
+    }
+    function clkOffsetMin(date, tz) {
+      const p = clkParts(date, tz);
+      return Math.round((Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s) - Math.floor(date.getTime() / 1000) * 1000) / 60000);
+    }
+    function clkUtcLabel(off) { const a = Math.abs(off); return 'UTC' + (off >= 0 ? '+' : '-') + Math.floor(a / 60) + (a % 60 ? ':' + String(a % 60).padStart(2, '0') : ''); }
+    function clkZoneLabel(tz, off) { return CLK_ZONE_LABEL[tz] ? `${CLK_ZONE_LABEL[tz]} • ${clkUtcLabel(off)}` : clkUtcLabel(off); }
+    function clkDiffLabel(mins) {
+      if (mins === 0) return 'Sama dengan lokal';
+      const a = Math.abs(mins), h = Math.floor(a / 60), m = a % 60;
+      return (mins > 0 ? '+' : '-') + (h ? h + ' jam' : '') + (h && m ? ' ' : '') + (m ? m + ' mnt' : '') + ' dari lokal';
+    }
+    function clkTimeText(p, withSec) {
+      const mm = String(p.mi).padStart(2, '0'), ss = String(p.s).padStart(2, '0');
+      if (clk.h12) return { t: `${p.h % 12 || 12}:${mm}`, s: withSec ? ':' + ss : '', ap: p.h < 12 ? 'AM' : 'PM' };
+      return { t: `${String(p.h).padStart(2, '0')}:${mm}`, s: withSec ? ':' + ss : '', ap: '' };
+    }
+    function clkShiftLabel(m) {
+      if (!m) return 'Sekarang';
+      const a = Math.abs(m), h = Math.floor(a / 60), mn = a % 60;
+      return (m > 0 ? '+' : '-') + (h ? h + ' jam' : '') + (h && mn ? ' ' : '') + (mn ? mn + ' mnt' : '');
+    }
+    function clkCardHTML(c) {
+      return `<div class="clk-card" data-clk-city="${c[0]}"><div class="clk-card-top"><div><div class="clk-city">${c[1]}</div><div class="clk-country">${c[2]}</div></div><button class="clk-x" onclick="clkRemove('${c[0]}')" aria-label="Hapus ${c[1]}">×</button></div><div class="clk-time"><span class="t"></span><span class="s"></span><span class="ap"></span><span class="ic"></span></div><div class="clk-meta"><span class="d"></span><span class="o"></span></div></div>`;
+    }
+    function clkHTML() {
+      clkLoad(); clk.adding = false; clk.q = '';
+      let ticks = '', nums = '';
+      for (let i = 0; i < 60; i++) {
+        const a = i * 6 * Math.PI / 180, maj = i % 5 === 0, r1 = maj ? 82 : 87, r2 = 92;
+        ticks += `<line class="tick${maj ? ' maj' : ''}" x1="${(Math.sin(a) * r1).toFixed(2)}" y1="${(-Math.cos(a) * r1).toFixed(2)}" x2="${(Math.sin(a) * r2).toFixed(2)}" y2="${(-Math.cos(a) * r2).toFixed(2)}"/>`;
+      }
+      for (const n of [12, 3, 6, 9]) { const a = (n % 12) * 30 * Math.PI / 180; nums += `<text class="num" x="${(Math.sin(a) * 68).toFixed(1)}" y="${(-Math.cos(a) * 68).toFixed(1)}">${n}</text>`; }
+      return `<div class="clk-wrap">
+        <div class="clk-hero">
+          <svg class="clk-analog" viewBox="-100 -100 200 200" role="img" aria-label="Jam analog"><circle class="face" cx="0" cy="0" r="96"/>${ticks}${nums}
+            <g id="clkHH"><line class="hh" x1="0" y1="8" x2="0" y2="-46" stroke-width="5"/></g>
+            <g id="clkMM"><line class="mm" x1="0" y1="10" x2="0" y2="-68" stroke-width="3.4"/></g>
+            <g id="clkSS"><line class="ss" x1="0" y1="14" x2="0" y2="-76"/></g><circle cx="0" cy="0" r="4.5" fill="var(--accent)"/></svg>
+          <div class="clk-hero-info"><div class="clk-hero-time" id="clkLocalTime"></div><div class="clk-hero-date" id="clkLocalDate"></div><div class="clk-hero-tz" id="clkLocalTz"></div><span class="clk-sim" id="clkSim" hidden>Simulasi waktu</span></div>
+        </div>
+        <div class="clk-shift"><div class="clk-shift-top">Bandingkan waktu <span id="clkShiftLbl">Sekarang</span></div>
+          <input type="range" id="clkShift" min="-1440" max="1440" step="15" value="${clk.shift}" oninput="clkShiftSet(this.value)" aria-label="Geser waktu simulasi">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="clk-shift-hint">Geser untuk melihat jam semua kota pada waktu lain (mis. jadwal rapat lintas zona).</div><button class="clk-btn" onclick="clkShiftSet(0)">Sekarang</button></div></div>
+        <div class="clk-head"><h3>Jam Dunia</h3><div class="clk-tools"><button class="clk-btn" id="clkH12" onclick="clkToggle12()">${clk.h12 ? '12 jam' : '24 jam'}</button><button class="clk-btn pri" onclick="clkOpenAdd()">+ Tambah kota</button></div></div>
+        <div id="clkPicker" hidden></div>
+        <div id="clkGridWrap">${clkGridHTML()}</div>
+      </div>`;
+    }
+    function clkGridHTML() {
+      if (!clk.cities.length) return '<div class="clk-empty">Belum ada kota. Tekan “Tambah kota” untuk memantau jam di zona waktu lain.</div>';
+      return `<div class="clk-grid">${clk.cities.map(id => clkCardHTML(CLK_BY_ID[id])).join('')}</div>`;
+    }
+    function clkTick() {
+      const root = document.getElementById('clkApp'); if (!root) return;
+      const now = new Date(Date.now() + clk.shift * 60000), ltz = clkLocalTz(), lp = clkParts(now, ltz), loff = clkOffsetMin(now, ltz);
+      const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      const lt = clkTimeText(lp, true), hh = ((lp.h % 12) + lp.mi / 60) * 30, mm = (lp.mi + lp.s / 60) * 6, ss = lp.s * 6;
+      const rot = (id, a) => { const g = document.getElementById(id); if (g) g.setAttribute('transform', `rotate(${a.toFixed(1)})`); };
+      rot('clkHH', hh); rot('clkMM', mm); rot('clkSS', ss);
+      const lte = document.getElementById('clkLocalTime');
+      if (lte) lte.innerHTML = `${lt.t}<small>${lt.s}${lt.ap ? ' ' + lt.ap : ''}</small>`;
+      set('clkLocalDate', `${['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][lp.wd]}, ${lp.d} ${CLK_MONTHS[lp.mo - 1]} ${lp.y}`);
+      set('clkLocalTz', `Waktu lokal • ${ltz.replace(/_/g, ' ')} • ${clkZoneLabel(ltz, loff)}`);
+      const sim = document.getElementById('clkSim'); if (sim) sim.hidden = clk.shift === 0;
+      set('clkShiftLbl', clkShiftLabel(clk.shift));
+      const localDay = Date.UTC(lp.y, lp.mo - 1, lp.d);
+      root.querySelectorAll('[data-clk-city]').forEach(el => {
+        const c = CLK_BY_ID[el.dataset.clkCity]; if (!c) return;
+        const p = clkParts(now, c[3]), off = clkOffsetMin(now, c[3]), tt = clkTimeText(p, true), dd = Math.round((Date.UTC(p.y, p.mo - 1, p.d) - localDay) / 86400000);
+        const night = p.h < 6 || p.h >= 18;
+        el.classList.toggle('night', night);
+        el.querySelector('.t').textContent = tt.t; el.querySelector('.s').textContent = tt.s; el.querySelector('.ap').textContent = tt.ap;
+        el.querySelector('.ic').textContent = night ? '🌙' : '☀️';
+        el.querySelector('.d').textContent = `${dd === 0 ? 'Hari ini' : dd === 1 ? 'Besok' : dd === -1 ? 'Kemarin' : (dd > 0 ? '+' : '') + dd + ' hari'} • ${CLK_DAYS[p.wd]}, ${p.d} ${CLK_MONTHS[p.mo - 1]}`;
+        el.querySelector('.o').textContent = off === loff ? 'Sama dengan lokal' : clkDiffLabel(off - loff).replace(' dari lokal', '');
+        el.title = `${c[1]}, ${c[2]} — ${clkZoneLabel(c[3], off)}`;
+      });
+    }
+    function clkRerenderGrid() { const w = document.getElementById('clkGridWrap'); if (w) w.innerHTML = clkGridHTML(); clkTick(); }
+    function clkRemove(id) { clk.cities = clk.cities.filter(x => x !== id); clkSave(); clkRerenderGrid(); if (clk.adding) clkPickRender(); }
+    function clkAdd(id) {
+      if (!CLK_BY_ID[id] || clk.cities.includes(id) || clk.cities.length >= 24) return;
+      clk.cities.push(id); clkSave(); clkRerenderGrid(); clkPickRender();
+    }
+    function clkToggle12() { clk.h12 = !clk.h12; clkSave(); const b = document.getElementById('clkH12'); if (b) b.textContent = clk.h12 ? '12 jam' : '24 jam'; clkTick(); }
+    function clkShiftSet(v) { clk.shift = parseInt(v, 10) || 0; const r = document.getElementById('clkShift'); if (r) r.value = clk.shift; clkTick(); }
+    function clkNorm(t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    function clkPickRender() {
+      const box = document.getElementById('clkPicker'); if (!box) return;
+      const q = clkNorm(clk.q.trim()), now = new Date(Date.now() + clk.shift * 60000);
+      const list = CLK_CITIES.filter(c => !q || clkNorm(`${c[1]} ${c[2]} ${c[3]}`).includes(q));
+      const l = document.getElementById('clkPickList');
+      const html = list.length ? list.map(c => {
+        const have = clk.cities.includes(c[0]), p = clkParts(now, c[3]), off = clkOffsetMin(now, c[3]), tt = clkTimeText(p, false);
+        return `<button class="clk-pick" ${have ? 'disabled' : ''} onclick="clkAdd('${c[0]}')"><b>${c[1]}${have ? ' ✓' : ''}</b><span>${c[2]} • ${clkUtcLabel(off)} • ${tt.t}${tt.ap ? ' ' + tt.ap : ''}</span></button>`;
+      }).join('') : '<div class="clk-empty" style="grid-column:1/-1">Kota tidak ditemukan.</div>';
+      if (l) { l.innerHTML = html; return; }
+      box.innerHTML = `<div class="clk-picker"><div class="clk-picker-head"><input id="clkQ" type="search" placeholder="Cari kota atau negara…" value="${clk.q.replace(/"/g, '&quot;')}" oninput="clkSearch(this.value)" aria-label="Cari kota"><button class="clk-btn" onclick="clkCloseAdd()">Selesai</button></div><div class="clk-pick-list" id="clkPickList">${html}</div></div>`;
+    }
+    function clkOpenAdd() { clk.adding = true; const box = document.getElementById('clkPicker'); if (!box) return; box.hidden = false; box.innerHTML = ''; clkPickRender(); const q = document.getElementById('clkQ'); if (q) q.focus(); }
+    function clkCloseAdd() { clk.adding = false; clk.q = ''; const box = document.getElementById('clkPicker'); if (box) { box.hidden = true; box.innerHTML = ''; } }
+    function clkSearch(v) { clk.q = v; clkPickRender(); }
+
     function calHTML() {
       if (!state.cal) calInit();
       const c = state.cal;
@@ -3632,21 +3863,6 @@ const jsonLd = {
       if (b) b.textContent = `${v}%`;
     }
 
-    function setCamFilter(f) {
-      state.camFilter = f;
-      const feed = document.getElementById('camFeed');
-      if (feed) feed.style.filter = f;
-    }
-
-    function capturePhoto() {
-      const flash = document.getElementById('camFlash');
-      if (flash) { flash.style.opacity = '0.9'; setTimeout(() => { flash.style.opacity = '0'; }, 180); }
-      const now = new Date();
-      const stamp = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-      state.photos.unshift({ title: `Foto ${stamp}`, grad: 'radial-gradient(circle at 35% 35%, #38bdf8, #4f46e5 55%, #ec4899)', filter: state.camFilter });
-      pushNotification({ app: 'Kamera', appId: 'gallery', title: 'Foto Tersimpan ke Galeri', msg: `Jepretan andu Pro Cam pukul ${stamp} berhasil disimpan.`, icon: 'image', bg: 'linear-gradient(135deg,#f43f5e,#fb923c)' });
-    }
-
     function appendDial(d) { const el = document.getElementById('dialNumber'); if (!el) return; if (el.textContent.startsWith('Memanggil')) el.textContent = ''; el.textContent += d; }
     function clearDial() { const el = document.getElementById('dialNumber'); if (el) el.textContent = el.textContent.slice(0, -1); }
     function startCall() { const el = document.getElementById('dialNumber'); if (el && el.textContent) el.textContent = `Memanggil ${el.textContent}...`; }
@@ -3661,6 +3877,15 @@ const jsonLd = {
       handleAppAnchorClick,
       navigateToApp,
       goHome,
+      pickWallpaperFromGallery,
+      clkRemove,
+      clkAdd,
+      clkOpenAdd,
+      clkCloseAdd,
+      clkSearch,
+      clkToggle12,
+      clkShiftSet,
+      clearCustomWallpaper,
       toggleNotifDrawer,
       toggleSystemState,
       triggerSampleNotification,
@@ -3700,8 +3925,6 @@ const jsonLd = {
       deleteNote,
       toggleTheme,
       setBrightness,
-      setCamFilter,
-      capturePhoto,
       appendDial,
       clearDial,
       startCall,

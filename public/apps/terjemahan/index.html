@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="robots" content="noindex, nofollow"/><title>Terjemahan — andu OS</title>
+<link rel="stylesheet" href="/apps/_shared/app.css"/>
+<style>
+.langbar{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.langbar select{padding:9px 10px;font-weight:700}
+#swap{padding:9px 12px;font-size:16px;line-height:1}
+#inp{min-height:130px;font-size:16px;line-height:1.45;margin-top:10px}
+.meta{margin-top:6px;min-height:18px}
+.out{min-height:70px;white-space:pre-wrap;word-break:break-word;font-size:16px;line-height:1.5;margin-top:8px}
+.out.ph{color:var(--sub);font-size:14px}
+.out.err{color:var(--bad);font-size:14px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--bd);font-size:11.5px;font-weight:700;color:var(--sub)}
+.pill.dev{background:rgba(16,185,129,.16);border-color:var(--ok);color:var(--ok)}
+.hrow{padding:9px 4px;border-bottom:1px solid var(--bd);cursor:pointer}
+.hrow:last-child{border-bottom:0}
+.hrow small{display:block;color:var(--sub);font-size:11px;font-weight:700;letter-spacing:.02em}
+.hrow span{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow span.o{color:var(--sub)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#mic.rec{background:var(--bad);border-color:transparent;color:#fff}
+</style></head>
+<body><div class="wrap">
+
+ <div class="card">
+  <div class="langbar">
+   <select id="src" aria-label="Bahasa asal"></select>
+   <button class="btn" id="swap" type="button" title="Tukar bahasa" aria-label="Tukar bahasa">⇄</button>
+   <select id="tgt" aria-label="Bahasa tujuan"></select>
+  </div>
+  <textarea id="inp" maxlength="5000" placeholder="Ketik atau tempel teks di sini…" aria-label="Teks yang diterjemahkan" autocapitalize="sentences"></textarea>
+  <div class="row sp meta"><span class="sub" id="cnt">0 / 5000</span><span class="sub" id="det"></span></div>
+  <div class="actions">
+   <button class="btn pri grow" id="go" type="button">Terjemahkan</button>
+   <button class="btn" id="mic" type="button" title="Dikte" aria-label="Dikte suara" hidden>🎤</button>
+   <button class="btn" id="spkIn" type="button" title="Dengarkan teks asal" aria-label="Dengarkan teks asal">🔊</button>
+   <button class="btn bad" id="clr" type="button">Hapus</button>
+  </div>
+ </div>
+
+ <div class="card mt">
+  <div class="row sp"><b>Hasil</b><span class="pill" id="eng">—</span></div>
+  <div id="out" class="out ph" aria-live="polite">Terjemahan akan tampil di sini.</div>
+  <div class="bar mt2" id="prog" hidden><i id="progBar" style="width:0"></i></div>
+  <div class="actions">
+   <button class="btn sm" id="cp" type="button">Salin</button>
+   <button class="btn sm" id="spkOut" type="button">🔊 Dengar</button>
+   <button class="btn sm" id="sh" type="button" hidden>Bagikan</button>
+  </div>
+ </div>
+
+ <div class="card mt">
+  <div class="row sp"><h2 style="margin:0">Riwayat</h2><button class="btn sm bad" id="hclr" type="button">Hapus semua</button></div>
+  <div id="hist"></div>
+ </div>
+
+ <p class="hint mt">Jika peramban Anda mendukung <b>penerjemah di perangkat</b> (Chrome terbaru), teks diterjemahkan lokal tanpa dikirim ke mana pun dan bisa offline setelah model terunduh. Selain itu dipakai layanan online <b>MyMemory</b> (teks dikirim ke layanan tersebut; kuota gratis harian terbatas).</p>
+</div>
+
+<script src="/apps/_shared/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); };
+  var LANGS = [['id', 'Indonesia'], ['en', 'Inggris'], ['jv', 'Jawa'], ['su', 'Sunda'], ['ms', 'Melayu'], ['ar', 'Arab'], ['zh-CN', 'Mandarin'], ['ja', 'Jepang'], ['ko', 'Korea'],
+    ['fr', 'Prancis'], ['de', 'Jerman'], ['es', 'Spanyol'], ['pt', 'Portugis'], ['it', 'Italia'], ['nl', 'Belanda'], ['ru', 'Rusia'], ['tr', 'Turki'], ['hi', 'Hindi'], ['th', 'Thai'], ['vi', 'Vietnam']];
+  var LNAME = { auto: 'Otomatis' }; LANGS.forEach(function (l) { LNAME[l[0]] = l[1]; });
+  var PREF_KEY = 'andu_trans_prefs', HIST_KEY = 'andu_trans_hist';
+  var MAX_CHARS = 5000, MM_BYTES = 450, HIST_MAX = 20;
+  var TTS = { id: 'id-ID', en: 'en-US', jv: 'jv-ID', su: 'su-ID', ms: 'ms-MY', ar: 'ar-SA', 'zh-CN': 'zh-CN', ja: 'ja-JP', ko: 'ko-KR', fr: 'fr-FR', de: 'de-DE', es: 'es-ES', pt: 'pt-BR', it: 'it-IT', nl: 'nl-NL', ru: 'ru-RU', tr: 'tr-TR', hi: 'hi-IN', th: 'th-TH', vi: 'vi-VN' };
+
+  var st = { reqId: 0, lastOut: '', lastOutLang: '', lastDetected: '', busy: false, ctrl: null, engine: '' };
+  var T = window.AndaTR = {};   // dibuka agar mudah diuji
+
+  /* ---------- utilitas teks ---------- */
+  function utf8len(s) { return new TextEncoder().encode(s).length; }
+  function decodeEntities(s) { var t = document.createElement('textarea'); t.innerHTML = String(s); return t.value; }
+  function hardSplit(p, limit) {
+    var out = [], cur = '';
+    Array.from(p).forEach(function (ch) { if (utf8len(cur + ch) > limit) { out.push(cur); cur = ch; } else cur += ch; });
+    if (cur) out.push(cur);
+    return out;
+  }
+  // Pecah teks per baris, lalu per kalimat, supaya tiap potongan <= limit byte (batas MyMemory 500 byte).
+  function splitLines(text, limit) {
+    return String(text).replace(/\r\n?/g, '\n').split('\n').map(function (line) {
+      if (!line.trim()) return [];
+      var parts = line.match(/[^.!?。！？]+[.!?。！？]*\s*/g) || [line], out = [], cur = '';
+      parts.forEach(function (p) {
+        if (utf8len(p) > limit) { if (cur) { out.push(cur); cur = ''; } hardSplit(p, limit).forEach(function (h) { out.push(h); }); return; }
+        if (utf8len(cur + p) > limit) { out.push(cur); cur = p; } else cur += p;
+      });
+      if (cur) out.push(cur);
+      return out.map(function (x) { return x.trim(); }).filter(Boolean);
+    });
+  }
+
+  /* ---------- deteksi bahasa (lokal, tanpa jaringan) ---------- */
+  var STOP = {
+    id: 'yang dan di ke dari ini itu untuk dengan tidak adalah saya kamu anda akan pada juga sudah ada atau karena bisa lebih mereka kami apa bagaimana terima kasih selamat'.split(' '),
+    en: 'the and of to in is that for it with as was on are this be you have not or from at by they we your what how hello thank'.split(' '),
+    jv: 'aku sampeyan kowe ora wis lagi iki kuwi karo nanging mung ing saka kanggo opo piye matur nuwun'.split(' '),
+    su: 'abdi anjeun teu henteu nu jeung ka dina ieu eta kumaha hatur nuhun sareng urang'.split(' '),
+    fr: 'le la les des et est un une que pour dans pas vous nous avec sur bonjour merci'.split(' '),
+    de: 'der die das und ist nicht ein eine zu den mit für auf ich sie wir hallo danke'.split(' '),
+    es: 'el la los las y es que de un una para con por no se hola gracias muy'.split(' '),
+    pt: 'o a os as e é que de um uma para com não por se olá obrigado muito você'.split(' '),
+    it: 'il lo la gli e è che di un una per con non si ciao grazie molto sono'.split(' '),
+    nl: 'de het een en is dat van niet te in voor met op zijn hallo dank je'.split(' ')
+  };
+  function detectLang(text) {
+    var s = String(text || '').slice(0, 400), c = { ar: 0, 'zh-CN': 0, ja: 0, ko: 0, ru: 0, th: 0, hi: 0 }, lat = 0;
+    Array.from(s).forEach(function (ch) {
+      var cp = ch.codePointAt(0);
+      if (cp >= 0x600 && cp <= 0x6FF) c.ar++;
+      else if (cp >= 0x3040 && cp <= 0x30FF) c.ja++;
+      else if (cp >= 0x4E00 && cp <= 0x9FFF) c['zh-CN']++;
+      else if (cp >= 0xAC00 && cp <= 0xD7AF) c.ko++;
+      else if (cp >= 0x400 && cp <= 0x4FF) c.ru++;
+      else if (cp >= 0xE00 && cp <= 0xE7F) c.th++;
+      else if (cp >= 0x900 && cp <= 0x97F) c.hi++;
+      else if (/[A-Za-z\u00C0-\u024F]/.test(ch)) lat++;
+    });
+    if (c.ja > 0) return 'ja';                       // kana menandakan Jepang walau ada kanji
+    var best = '', bn = 0; Object.keys(c).forEach(function (k) { if (c[k] > bn) { bn = c[k]; best = k; } });
+    if (best && bn >= 2 && bn >= lat) return best;
+    var words = s.toLowerCase().match(/[a-zà-ÿ']+/g) || [];
+    if (words.length < 2) return '';
+    var top = '', ts = 0, second = 0;
+    Object.keys(STOP).forEach(function (k) {
+      var set = STOP[k], n = 0; words.forEach(function (w) { if (set.indexOf(w) !== -1) n++; });
+      if (n > ts) { second = ts; ts = n; top = k; } else if (n > second) second = n;
+    });
+    return (ts >= 2 && ts > second) ? top : '';
+  }
+
+  /* ---------- mesin 1: penerjemah di perangkat (Chrome) ---------- */
+  var cLang = function (c) { return c === 'zh-CN' ? 'zh' : c; };
+  var devCache = {};
+  function devAvail(src, tgt) {
+    if (!('Translator' in self) || !self.Translator.availability) return Promise.resolve('unavailable');
+    return self.Translator.availability({ sourceLanguage: cLang(src), targetLanguage: cLang(tgt) }).catch(function () { return 'unavailable'; });
+  }
+  function devTranslate(text, src, tgt, onProg) {
+    var key = src + '>' + tgt;
+    var p = devCache[key] || (devCache[key] = self.Translator.create({
+      sourceLanguage: cLang(src), targetLanguage: cLang(tgt),
+      monitor: function (m) { m.addEventListener('downloadprogress', function (e) { if (onProg) onProg(e.loaded); }); }
+    }));
+    return p.then(function (t) { return t.translate(text); }).catch(function (e) { delete devCache[key]; throw e; });
+  }
+  function devDetect(text) {
+    if (!('LanguageDetector' in self)) return Promise.resolve('');
+    return self.LanguageDetector.create().then(function (d) { return d.detect(text); }).then(function (r) {
+      var top = r && r[0]; if (!top || top.confidence < 0.6) return '';
+      var code = String(top.detectedLanguage || '').toLowerCase();
+      if (code === 'zh') return 'zh-CN';
+      return LNAME[code] ? code : '';
+    }).catch(function () { return ''; });
+  }
+
+  /* ---------- mesin 2: MyMemory (online) ---------- */
+  function mmOne(q, src, tgt, signal) {
+    var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=' + encodeURIComponent(src + '|' + tgt);
+    return fetch(url, { signal: signal }).then(function (r) {
+      if (!r.ok) { var e = new Error('Layanan terjemahan menjawab ' + r.status + '.'); e.code = r.status; throw e; }
+      return r.json();
+    }).then(function (j) {
+      var txt = j && j.responseData && j.responseData.translatedText;
+      if (Number(j && j.responseStatus) === 429 || /MYMEMORY WARNING/i.test(txt || '')) { var qe = new Error('Kuota terjemahan online hari ini habis. Coba lagi besok, atau pakai Chrome terbaru agar terjemahan berjalan di perangkat.'); qe.code = 'quota'; throw qe; }
+      if (Number(j && j.responseStatus) !== 200 || !txt) throw new Error((j && j.responseDetails) || 'Terjemahan gagal.');
+      return decodeEntities(txt);
+    });
+  }
+  // Menerjemahkan banyak potongan dengan urutan terjaga (2 permintaan paralel)
+  function mmMany(chunks, src, tgt, signal, onStep) {
+    var res = new Array(chunks.length), next = 0, done = 0;
+    function worker() {
+      if (next >= chunks.length) return Promise.resolve();
+      var i = next++;
+      return mmOne(chunks[i], src, tgt, signal).then(function (t) { res[i] = t; done++; if (onStep) onStep(done / chunks.length); }).then(worker);
+    }
+    return Promise.all([worker(), worker()]).then(function () { return res; });
+  }
+
+  /* ---------- alur terjemahan ---------- */
+  function run(text, src, tgt, opt) {
+    opt = opt || {};
+    var lines = splitLines(text, MM_BYTES), flat = [];
+    lines.forEach(function (l) { l.forEach(function (c) { flat.push(c); }); });
+    var rebuild = function (parts) { var k = 0; return lines.map(function (l) { return l.map(function () { return parts[k++]; }).join(' '); }).join('\n'); };
+    return devAvail(src, tgt).then(function (av) {
+      var canDev = av === 'available' || (opt.manual && (av === 'downloadable' || av === 'downloading'));
+      if (!canDev) throw { fallback: true };
+      st.engine = 'dev';
+      if (av !== 'available') showProg(0);
+      return devTranslate(String(text).replace(/\r\n?/g, '\n'), src, tgt, function (p) { showProg(p); }).then(function (t) { hideProg(); return t; });
+    }).catch(function (e) {
+      hideProg();
+      st.engine = 'mm';
+      if (!flat.length) return '';
+      st.ctrl = new AbortController();
+      return mmMany(flat, src, tgt, st.ctrl.signal, function (p) { showProg(p); }).then(function (parts) { hideProg(); return rebuild(parts); });
+    });
+  }
+  T.run = run; T.splitLines = splitLines; T.detectLang = detectLang; T.decodeEntities = decodeEntities;
+
+  function showProg(p) { $('prog').hidden = false; $('progBar').style.width = Math.round(Math.max(0, Math.min(1, p)) * 100) + '%'; }
+  function hideProg() { $('prog').hidden = true; }
+  function setOut(text, kind) {
+    var o = $('out'); o.textContent = text; o.className = 'out' + (kind ? ' ' + kind : '');
+  }
+  function setEngine() { var e = $('eng'); if (st.engine === 'dev') { e.textContent = 'Di perangkat'; e.className = 'pill dev'; } else if (st.engine === 'mm') { e.textContent = 'Online · MyMemory'; e.className = 'pill'; } else { e.textContent = '—'; e.className = 'pill'; } }
+
+  function translateNow(manual) {
+    var text = $('inp').value.trim();
+    if (!text) { setOut('Terjemahan akan tampil di sini.', 'ph'); st.lastOut = ''; st.engine = ''; setEngine(); $('det').textContent = ''; return Promise.resolve(); }
+    var id = ++st.reqId; if (st.ctrl) { try { st.ctrl.abort(); } catch (e) {} }
+    var src = $('src').value, tgt = $('tgt').value;
+    $('go').disabled = true; $('go').textContent = 'Menerjemahkan…';
+    var pre = src === 'auto'
+      ? devDetect(text).then(function (d) { return d || detectLang(text); })
+      : Promise.resolve(src);
+    return pre.then(function (realSrc) {
+      if (id !== st.reqId) return;
+      if (!realSrc) { setOut('Bahasa asal tidak terdeteksi. Pilih bahasa asal secara manual.', 'err'); $('det').textContent = ''; return; }
+      if (src === 'auto') { st.lastDetected = realSrc; $('det').textContent = 'Terdeteksi: ' + LNAME[realSrc]; } else $('det').textContent = '';
+      if (realSrc === tgt) { setOut(text, ''); st.lastOut = text; st.lastOutLang = tgt; st.engine = ''; setEngine(); return; }
+      setOut('Menerjemahkan…', 'ph');
+      return run(text, realSrc, tgt, { manual: !!manual }).then(function (out) {
+        if (id !== st.reqId) return;
+        st.lastOut = out; st.lastOutLang = tgt; setOut(out || '—', ''); setEngine(); addHistory(realSrc, tgt, text, out);
+      });
+    }).catch(function (e) {
+      if (id !== st.reqId || (e && e.name === 'AbortError')) return;
+      hideProg(); setOut((e && e.message) || 'Terjemahan gagal. Periksa koneksi internet.', 'err'); st.lastOut = '';
+    }).then(function () { if (id === st.reqId) { $('go').disabled = false; $('go').textContent = 'Terjemahkan'; } });
+  }
+  T.translateNow = translateNow;
+
+  /* ---------- riwayat & preferensi ---------- */
+  function hist() { return AO.cacheGet(HIST_KEY) || []; }
+  function addHistory(s, t, i, o) {
+    if (!o) return; var h = hist().filter(function (x) { return !(x.i === i && x.s === s && x.t === t); });
+    h.unshift({ s: s, t: t, i: i.slice(0, 500), o: o.slice(0, 500), at: Date.now() });
+    AO.cacheSet(HIST_KEY, h.slice(0, HIST_MAX)); renderHist();
+  }
+  function renderHist() {
+    var h = hist(), box = $('hist');
+    $('hclr').hidden = !h.length;
+    if (!h.length) { box.innerHTML = '<div class="empty">Belum ada riwayat.</div>'; return; }
+    box.innerHTML = h.map(function (x, k) { return '<div class="hrow" data-k="' + k + '"><small>' + AO.esc((LNAME[x.s] || x.s) + ' → ' + (LNAME[x.t] || x.t)) + '</small><span>' + AO.esc(x.i) + '</span><span class="o">' + AO.esc(x.o) + '</span></div>'; }).join('');
+  }
+  function savePrefs() { AO.cacheSet(PREF_KEY, { s: $('src').value, t: $('tgt').value }); }
+
+  /* ---------- suara ---------- */
+  function speak(text, lang) {
+    if (!('speechSynthesis' in window) || !text) { AO.toast('Pembaca suara tidak tersedia di perangkat ini.', true); return; }
+    if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
+    var u = new SpeechSynthesisUtterance(text); u.lang = TTS[lang] || lang; speechSynthesis.speak(u);
+  }
+  var rec = null;
+  function toggleMic() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); var s = $('src').value;
+    rec.lang = TTS[s === 'auto' ? (st.lastDetected || 'id') : s] || 'id-ID'; rec.interimResults = false;
+    rec.onresult = function (e) { var t = e.results[0][0].transcript; $('inp').value = ($('inp').value ? $('inp').value + ' ' : '') + t; onInput(); translateNow(true); };
+    rec.onerror = function (e) { AO.toast(e.error === 'not-allowed' ? 'Izin mikrofon ditolak.' : 'Dikte gagal.', true); };
+    rec.onend = function () { rec = null; $('mic').classList.remove('rec'); };
+    $('mic').classList.add('rec'); try { rec.start(); } catch (e) { rec = null; $('mic').classList.remove('rec'); }
+  }
+
+  /* ---------- UI ---------- */
+  function onInput() { $('cnt').textContent = $('inp').value.length + ' / ' + MAX_CHARS; }
+  var debounce = null;
+  function autoMaybe() {
+    clearTimeout(debounce);
+    debounce = setTimeout(function () {
+      var src = $('src').value, tgt = $('tgt').value;
+      if (src === 'auto' || src === tgt || !$('inp').value.trim()) return;
+      devAvail(src, tgt).then(function (av) { if (av === 'available') translateNow(false); });   // otomatis HANYA bila model sudah terunduh
+    }, 700);
+  }
+  function copy(text) {
+    if (!text) return;
+    var done = function () { AO.toast('Disalin'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { AO.toast('Gagal menyalin', true); });
+    else { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { AO.toast('Gagal menyalin', true); } t.remove(); }
+  }
+
+  function init() {
+    var opts = function (auto) { return (auto ? '<option value="auto">Deteksi otomatis</option>' : '') + LANGS.map(function (l) { return '<option value="' + l[0] + '">' + l[1] + '</option>'; }).join(''); };
+    $('src').innerHTML = opts(true); $('tgt').innerHTML = opts(false);
+    var p = AO.cacheGet(PREF_KEY) || {};
+    $('src').value = LNAME[p.s] ? p.s : 'auto'; $('tgt').value = (LNAME[p.t] && p.t !== 'auto') ? p.t : 'en';
+    if ($('src').value === $('tgt').value) $('tgt').value = $('src').value === 'id' ? 'en' : 'id';
+    $('src').onchange = $('tgt').onchange = function () { savePrefs(); if ($('inp').value.trim()) autoMaybe(); };
+    $('inp').addEventListener('input', function () { onInput(); autoMaybe(); });
+    $('inp').addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); translateNow(true); } });
+    $('go').onclick = function () { translateNow(true); };
+    $('clr').onclick = function () { $('inp').value = ''; onInput(); st.reqId++; setOut('Terjemahan akan tampil di sini.', 'ph'); st.lastOut = ''; st.engine = ''; setEngine(); $('det').textContent = ''; $('inp').focus(); };
+    $('swap').onclick = function () {
+      var s = $('src').value, t = $('tgt').value, newT = s === 'auto' ? (st.lastDetected || 'id') : s;
+      $('src').value = t; $('tgt').value = newT;
+      if (st.lastOut) { $('inp').value = st.lastOut; onInput(); }
+      savePrefs(); if ($('inp').value.trim()) translateNow(true);
+    };
+    $('cp').onclick = function () { copy(st.lastOut); };
+    $('spkOut').onclick = function () { speak(st.lastOut, st.lastOutLang); };
+    $('spkIn').onclick = function () { var s = $('src').value; speak($('inp').value, s === 'auto' ? (st.lastDetected || detectLang($('inp').value) || 'id') : s); };
+    if (navigator.share) { $('sh').hidden = false; $('sh').onclick = function () { if (st.lastOut) navigator.share({ text: st.lastOut }).catch(function () {}); }; }
+    if (window.SpeechRecognition || window.webkitSpeechRecognition) { $('mic').hidden = false; $('mic').onclick = toggleMic; }
+    $('hist').onclick = function (e) {
+      var r = e.target.closest('.hrow'); if (!r) return; var x = hist()[Number(r.getAttribute('data-k'))]; if (!x) return;
+      $('src').value = x.s; $('tgt').value = x.t; $('inp').value = x.i; onInput(); st.lastOut = x.o; st.lastOutLang = x.t; setOut(x.o, ''); st.engine = ''; setEngine(); savePrefs();
+    };
+    $('hclr').onclick = function () { AO.cacheSet(HIST_KEY, []); renderHist(); };
+    onInput(); renderHist(); setEngine();
+  }
+  init();
+})();
+</script></body></html>

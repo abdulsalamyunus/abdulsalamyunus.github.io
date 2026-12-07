@@ -26,11 +26,11 @@ export const ALL_APPS: AppItem[] = [
     icon: 'camera',
     bg: 'linear-gradient(135deg, #334155, #0f172a)',
     page: 0,
-    seoTitle: 'Kamera Pro Web — andu OS',
-    seoDescription: 'Simulasi viewfinder kamera web interaktif dengan filter warna, grid komposisi, dan penyimpanan foto ke Galeri di andu OS.',
-    guideTitle: 'Panduan Kamera Pro andu OS',
-    guideSummary: 'Gunakan viewfinder kamera interaktif dengan pilihan filter Normal, Vivid, dan Mono, lalu tekan tombol rana untuk menyimpan hasil tangkapan ke Galeri.',
-    features: ['Grid 3x3 & reticle fokus', 'Filter warna real-time (Normal, Vivid, Mono)', 'Terintegrasi langsung dengan aplikasi Galeri']
+    seoTitle: 'Kamera Web: Filter, Percantik & Stempel Waktu — andu OS',
+    seoDescription: 'Kamera web sungguhan di andu OS: foto dan video, filter warna, percantik wajah, serta stempel tanggal, jam, zona waktu, dan lokasi GPS. Hasil tersimpan di Galeri.',
+    guideTitle: 'Panduan Kamera andu OS',
+    guideSummary: 'Ambil foto atau rekam video langsung dari kamera perangkat. Pilih filter, atur percantik wajah, dan tambahkan stempel waktu lengkap (tanggal, jam, detik, zona waktu, GPS, alamat, teks kustom). Semua hasil tersimpan otomatis di Galeri.',
+    features: ['16 filter warna dengan pengatur intensitas', 'Percantik: haluskan kulit, cerahkan, rona pipi, ketajaman', 'Stempel waktu: format, zona waktu, posisi, font, warna, GPS', 'Timer, rasio 4:3 / 16:9 / 1:1, kilat, garis bantu, ganti kamera', 'Rekam video dan tersimpan langsung ke Galeri']
   },
   {
     id: 'gallery',
@@ -39,11 +39,11 @@ export const ALL_APPS: AppItem[] = [
     icon: 'image',
     bg: 'linear-gradient(135deg, #f43f5e, #fb923c)',
     page: 0,
-    seoTitle: 'Galeri Foto Estetis — andu OS',
-    seoDescription: 'Lihat koleksi foto dan hasil tangkapan kamera langsung di dalam Galeri andu OS yang responsif.',
-    guideTitle: 'Galeri Foto andu OS',
-    guideSummary: 'Menampilkan koleksi foto dan hasil jepretan dari aplikasi Kamera dalam tata letak grid yang menyesuaikan ukuran layar.',
-    features: ['Pratinjau koleksi foto bergradasi', 'Sinkronisasi hasil jepretan Kamera', 'Akses cepat kembali ke Kamera']
+    seoTitle: 'Galeri Foto & Video — andu OS',
+    seoDescription: 'Galeri andu OS menyimpan foto dan video dari Kamera di perangkat Anda: penampil dengan zoom, favorit, edit filter dan percantik, bagikan, unduh, serta jadikan wallpaper.',
+    guideTitle: 'Galeri andu OS',
+    guideSummary: 'Lihat, kelola, dan edit foto serta video hasil Kamera atau impor dari perangkat. Foto dapat difavoritkan, diedit ulang dengan filter dan percantik, dibagikan, diunduh, atau dijadikan wallpaper andu OS.',
+    features: ['Grid per hari dengan tab Favorit, Foto, dan Video', 'Penampil layar penuh: zoom, geser, info detail', 'Editor: filter, percantik, penyesuaian, stempel waktu', 'Impor dan seret-lepas berkas dari perangkat', 'Jadikan wallpaper, bagikan, unduh, hapus massal']
   },
   {
     id: 'settings',
@@ -132,11 +132,11 @@ export const ALL_APPS: AppItem[] = [
     icon: 'clock',
     bg: 'linear-gradient(135deg, #1e293b, #090d16)',
     page: 0,
-    seoTitle: 'Jam Digital Real-Time — andu OS',
-    seoDescription: 'Jam digital tersinkronisasi waktu perangkat dengan tampilan modern di andu OS.',
-    guideTitle: 'Jam Digital andu OS',
-    guideSummary: 'Menampilkan waktu lokal perangkat secara real-time pada status bar, lock screen, dan widget utama.',
-    features: ['Sinkronisasi jam & tanggal lokal', 'Format tabular-nums presisi', 'Tersedia di seluruh tampilan OS']
+    seoTitle: 'Jam Dunia & Jam Digital Real-Time — andu OS',
+    seoDescription: 'Jam dunia di andu OS: pantau waktu lokal dan puluhan kota di zona waktu lain secara real-time, bandingkan jam lintas zona, dan pilih format 12 atau 24 jam.',
+    guideTitle: 'Jam Dunia andu OS',
+    guideSummary: 'Lihat jam analog dan digital lokal, tambahkan kota dari seluruh dunia, dan geser waktu simulasi untuk membandingkan jam antar zona waktu. Daftar kota Anda tersimpan di perangkat.',
+    features: ['Jam analog & digital dengan detik', 'Lebih dari 60 kota, cari berdasarkan nama atau negara', 'Penggeser waktu untuk membandingkan zona (jadwal rapat)', 'Format 12/24 jam, penanda siang dan malam, selisih jam dari lokal', 'Daftar kota tersimpan otomatis']
   },
   {
     id: 'maps',
@@ -159,11 +159,12 @@ export const ALL_APPS: AppItem[] = [
     icon: 'folder',
     bg: 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
     page: 0,
-    seoTitle: 'Manajer Berkas — andu OS',
-    seoDescription: 'Kelola folder dan berkas proyek secara ringkas di dalam andu OS.',
+    embedPath: 'apps/berkas/',
+    seoTitle: 'Manajer Berkas: Folder, Unggah & Pratinjau — andu OS',
+    seoDescription: 'Manajer berkas di andu OS: buat folder, unggah berkas atau seret-lepas, pratinjau gambar, video, audio, PDF dan teks, ganti nama, pindahkan, unduh, dan Sampah dengan pemulihan. Tersimpan di perangkat Anda.',
     guideTitle: 'Berkas andu OS',
-    guideSummary: 'Menyediakan ruang terstruktur untuk meninjau status berkas dan sinkronisasi cloud andu.',
-    features: ['Tampilan terorganisir', 'Status sinkronisasi aktif', 'Kompatibel dengan mode jendela desktop']
+    guideSummary: 'Kelola berkas pribadi langsung di peramban: susun dalam folder, unggah dari perangkat, pratinjau dan edit teks, lalu unduh atau bagikan kembali. Semua tersimpan di perangkat ini (tidak diunggah ke server).',
+    features: ['Folder, ganti nama, pindahkan, dan pilih banyak berkas sekaligus', 'Unggah berkas atau folder, termasuk seret-lepas', 'Pratinjau gambar, video, audio, PDF, dan editor teks', 'Cari, urutkan, tampilan daftar atau kisi', 'Sampah dengan pemulihan dan urungkan', 'Tersimpan di perangkat, berjalan offline']
   },
   {
     id: 'health',
@@ -256,11 +257,12 @@ export const ALL_APPS: AppItem[] = [
     icon: 'compass',
     bg: 'linear-gradient(135deg, #f97316, #c2410c)',
     page: 1,
+    embedPath: 'apps/kompas/',
     seoTitle: 'Kompas Arah — andu OS',
-    seoDescription: 'Utilitas kompas digital di dalam andu OS.',
+    seoDescription: 'Kompas digital di andu OS: arah mata angin, derajat, dan arah kiblat dari lokasi Anda memakai sensor perangkat.',
     guideTitle: 'Kompas andu OS',
-    guideSummary: 'Utilitas arah dan orientasi di dalam ekosistem andu OS.',
-    features: ['Tampilan minimalis', 'Mudah diakses dari launcher', 'Responsif di semua layar']
+    guideSummary: 'Aktifkan sensor, arahkan perangkat mendatar, lalu baca arah dan derajatnya. Nyalakan Kiblat untuk melihat arah Ka\'bah dari lokasi Anda.',
+    features: ['Kompas dengan arah 8 mata angin dan derajat', 'Arah kiblat dari lokasi GPS', 'Getar saat menghadap kiblat', 'Butuh HP/tablet dengan sensor kompas']
   },
   {
     id: 'stocks',
@@ -282,12 +284,14 @@ export const ALL_APPS: AppItem[] = [
     icon: 'languages',
     bg: 'linear-gradient(135deg, #6366f1, #4338ca)',
     page: 1,
-    seoTitle: 'Terjemahan Cepat — andu OS',
-    seoDescription: 'Akses cepat modul terjemahan bahasa di andu OS.',
+    embedPath: 'apps/terjemahan/',
+    seoTitle: 'Terjemahan Teks 20 Bahasa — andu OS',
+    seoDescription: 'Terjemahkan teks antara Indonesia, Inggris, Jawa, Sunda, Arab, Mandarin, Jepang, Korea, dan bahasa lain langsung di andu OS: deteksi bahasa otomatis, dengar hasil, salin, dan riwayat.',
     guideTitle: 'Terjemahan andu OS',
-    guideSummary: 'Membantu kebutuhan terjemahan teks secara ringkas di dalam workspace.',
-    features: ['Akses cepat dari launcher', 'Antarmuka sederhana', 'Siap dipakai di desktop maupun HP']
+    guideSummary: 'Pilih bahasa asal dan tujuan, ketik atau dikte teks, lalu terjemahkan. Di Chrome terbaru terjemahan berjalan di perangkat (privat, bisa offline); selain itu memakai layanan online MyMemory.',
+    features: ['20 bahasa termasuk Jawa dan Sunda', 'Deteksi bahasa otomatis', 'Dengar hasil, salin, bagikan, dan dikte suara', 'Riwayat 20 terjemahan terakhir', 'Terjemahan di perangkat (privat) bila didukung peramban']
   },
+
   {
     id: 'security',
     slug: 'keamanan',

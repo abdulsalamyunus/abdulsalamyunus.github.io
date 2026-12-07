@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="robots" content="noindex, nofollow"/><title>Kompas — andu OS</title>
+<link rel="stylesheet" href="/apps/_shared/app.css"/>
+<style>.wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding-bottom:30px}
+.dialbox{position:relative;width:min(86vw,360px);aspect-ratio:1}
+#dial{width:100%;height:100%;transition:none}
+.lub{position:absolute;left:50%;top:-4px;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:16px solid #ef4444;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.center b{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}.center span{color:var(--sub);font-size:14px;margin-top:4px;font-weight:600}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--bd);font-size:12.5px;font-weight:700}
+.pill.ok{background:rgba(16,185,129,.18);border-color:var(--ok);color:var(--ok)}
+#msg{text-align:center;max-width:420px;font-size:13px;color:var(--sub);min-height:20px}#msg.err{color:var(--bad)}
+.row2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}</style></head>
+<body><div class="wrap">
+ <div class="dialbox"><div class="lub"></div>
+  <svg id="dial" viewBox="-200 -200 400 400" aria-label="Kompas"><g id="g">
+   <circle r="190" fill="var(--card)" stroke="var(--bd)" stroke-width="2"/>
+   <g id="ticks"></g>
+   <g id="lab" font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle"></g>
+   <g id="qib" style="display:none"><line x1="0" y1="-60" x2="0" y2="-150" stroke="#10b981" stroke-width="5" stroke-linecap="round"/><circle cy="-165" r="14" fill="#10b981"/><text y="-159" font-size="16" fill="#fff" text-anchor="middle" font-weight="800">🕋</text></g>
+  </g></svg>
+  <div class="center"><b id="deg">--°</b><span id="dir">Belum aktif</span></div>
+ </div>
+ <div class="row2"><span class="pill" id="pq">Kiblat: —</span><span class="pill" id="pl">Lokasi: —</span></div>
+ <div class="row2"><button class="btn pri" id="go">Aktifkan Kompas</button><button class="btn" id="kb">🕋 Arah Kiblat</button></div>
+ <div id="msg">Letakkan perangkat mendatar, jauhkan dari logam dan magnet. Jika arah meleset, gerakkan perangkat membentuk angka 8.</div>
+ <div class="hint" style="max-width:420px">Arah dihitung dari utara magnetik sensor perangkat. Untuk Indonesia selisihnya dengan utara sejati kecil (kurang dari ±2°).</div>
+</div>
+<script src="/apps/_shared/app.js"></script>
+<script>
+(function(){
+ var $=function(i){return document.getElementById(i)},D=Math.PI/180;
+ var NAMES=['Utara','Timur Laut','Timur','Tenggara','Selatan','Barat Daya','Barat','Barat Laut'];
+ // dial
+ var t='',l='';for(var a=0;a<360;a+=5){var big=a%90===0,mid=a%30===0,len=big?0:mid?14:7,w=mid?3:1.5;
+  t+='<line x1="0" y1="-190" x2="0" y2="'+(-176+len*0)+'" transform="rotate('+a+')" stroke="var(--sub)" stroke-width="'+(big?0:w)+'"/>';}
+ $('ticks').innerHTML=t.replace(/y2="-176"/g,'y2="-178"');
+ var lab=[['U',0,'#ef4444'],['T',90,'var(--tx)'],['S',180,'var(--tx)'],['B',270,'var(--tx)'],['TL',45,'var(--sub)'],['TG',135,'var(--sub)'],['BD',225,'var(--sub)'],['BL',315,'var(--sub)']];
+ lab.forEach(function(x){var big=x[0].length===1;l+='<text transform="rotate('+x[1]+') translate(0,-148) " font-size="'+(big?30:16)+'" fill="'+x[2]+'" dy="'+(big?10:6)+'"><tspan>'+x[0]+'</tspan></text>';});
+ // keep letters upright relative to ring: simple (rotate with ring)
+ $('lab').innerHTML=l;
+ var heading=null,shown=0,active=false,qibla=null,lastAt=0,vibAt=0,timer=null;
+ function msg(s,e){$('msg').textContent=s;$('msg').className=e?'err':''}
+ function norm(a){return ((a%360)+360)%360}
+ function diff(a,b){var d=norm(a-b);return d>180?d-360:d}
+ function render(){
+  if(heading===null)return;
+  shown=norm(shown+diff(heading,shown)*0.25);                    // penghalusan sudut melingkar
+  $('g').setAttribute('transform','rotate('+(-shown)+')');
+  var h=Math.round(shown)%360;$('deg').textContent=h+'°';
+  $('dir').textContent=NAMES[Math.round(shown/45)%8];
+  if(qibla!==null){var d=diff(qibla,shown);$('pq').textContent='Kiblat: '+Math.round(qibla)+'° ('+(Math.abs(d)<3?'tepat!':(d>0?'putar kanan ':'putar kiri ')+Math.round(Math.abs(d))+'°')+')';
+   var ok=Math.abs(d)<3;$('pq').classList.toggle('ok',ok);
+   if(ok&&Date.now()-vibAt>2500){vibAt=Date.now();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}}
+ }
+ // tinggi: heading ujung atas perangkat (datar) atau arah belakang perangkat (tegak)
+ function headingFrom(a,b,g){
+  var cb=Math.cos(b*D);
+  if(Math.abs(b)<50)return norm((cb>=0?-a:180-a));
+  var cA=Math.cos(a*D),sA=Math.sin(a*D),cB=Math.cos(b*D),sB=Math.sin(b*D),cG=Math.cos(g*D),sG=Math.sin(g*D);
+  var Vx=-cA*sG-sA*sB*cG,Vy=-sA*sG+cA*sB*cG,h=Math.atan(Vx/Vy);if(Vy<0)h+=Math.PI;else if(Vx<0)h+=2*Math.PI;return norm(h/D);
+ }
+ function adjScreen(h){var ang=(screen.orientation&&screen.orientation.angle)||window.orientation||0;return norm(h+ang)}
+ function onOri(e){
+  var h=null;
+  if(typeof e.webkitCompassHeading==='number'&&!isNaN(e.webkitCompassHeading))h=e.webkitCompassHeading;           // iOS
+  else if(e.alpha!==null&&(e.absolute||e.type==='deviceorientationabsolute'))h=adjScreen(headingFrom(e.alpha,e.beta||0,e.gamma||0)); // Android
+  if(h===null)return;
+  lastAt=Date.now();heading=h;if(!active){active=true;$('go').textContent='Kompas aktif';}
+  if(shown===0&&$('deg').textContent==='--°')shown=h;
+  render();
+ }
+ function start(){
+  if(timer)clearTimeout(timer);
+  function attach(){
+   window.addEventListener('deviceorientationabsolute',onOri,true);window.addEventListener('deviceorientation',onOri,true);
+   msg('Mencari sensor kompas…');
+   timer=setTimeout(function(){if(!lastAt)msg('Sensor kompas tidak ditemukan di perangkat ini. Kompas butuh HP atau tablet dengan magnetometer (komputer biasanya tidak punya).',true)},2500);
+  }
+  var DOE=window.DeviceOrientationEvent;
+  if(DOE&&typeof DOE.requestPermission==='function'){DOE.requestPermission().then(function(r){if(r==='granted')attach();else msg('Izin sensor ditolak. Izinkan "Gerak & Orientasi" di pengaturan browser.',true)}).catch(function(){msg('Gagal meminta izin sensor.',true)})}
+  else if(DOE)attach();else msg('Browser ini tidak mendukung sensor orientasi.',true);
+ }
+ $('go').onclick=start;
+ // kiblat
+ function bearing(lat,lng){var p1=lat*D,p2=21.4225*D,dl=(39.8262-lng)*D;return norm(Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl))/D)}
+ window.__bearing=bearing;
+ $('kb').onclick=function(){
+  if(!navigator.geolocation){msg('Perangkat tidak mendukung lokasi.',true);return}
+  $('pl').textContent='Lokasi: mencari…';
+  navigator.geolocation.getCurrentPosition(function(p){
+   var la=p.coords.latitude,lo=p.coords.longitude;qibla=bearing(la,lo);
+   $('pl').textContent='Lokasi: '+la.toFixed(3)+', '+lo.toFixed(3);$('qib').style.display='';$('qib').setAttribute('transform','rotate('+qibla+')');
+   if(heading===null)$('pq').textContent='Kiblat: '+Math.round(qibla)+'° dari utara';
+   msg(active?'Putar perangkat sampai tanda hijau 🕋 tepat di atas.':'Aktifkan kompas lalu putar perangkat mengikuti tanda hijau 🕋.');render();
+  },function(err){$('pl').textContent='Lokasi: —';msg(err&&err.code===1?'Izin lokasi ditolak. Aktifkan izin lokasi untuk arah kiblat.':'Lokasi tidak ditemukan.',true)},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+ };
+ window.__ori=onOri;
+})();
+</script></body></html>

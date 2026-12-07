@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="/apps/_shared/app.css"/>
 <style>.mood{font-size:22px;background:var(--card2);border:2px solid transparent;border-radius:12px;padding:4px 9px;cursor:pointer}.mood.on{border-color:var(--ac)}
 .entry{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin-top:10px}.entry p{margin:6px 0 0;white-space:pre-wrap;word-break:break-word}
-.local h4{margin:0 0 4px}</style></head>
+.local h4{margin:0 0 4px}.quote{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:0}.quote p{margin:4px 0 0;font-size:15px;font-style:italic}.mic.rec{background:var(--bad);color:#fff;border-color:transparent}</style></head>
 <body><div class="wrap">
  <div class="row sp wrapx"><div class="seg" id="tabs"><button data-t="jurnal" class="on">Jurnal Pesaner</button><button data-t="lokal">Catatan lokal</button></div></div>
  <div id="view" class="mt"></div>
@@ -14,6 +14,8 @@
 <script>
 (function(){
  var $=function(i){return document.getElementById(i)}, E=AO.esc, MOODS=['😊','😐','😢','😡','😴'], PAGE=10;
+ var QUOTES=['Langkah kecil tiap hari membawa tenang di kepalamu.','Tulis dulu, rapikan nanti. Perasaan tidak perlu sempurna.','Hari ini tidak harus hebat, cukup jujur.','Satu kalimat pun sudah cukup jadi kenangan.','Tarik napas dalam, hembuskan syukur.','Ceritamu penting, bahkan yang cuma soal kopi pagi ☕','Pelan-pelan juga maju, kok.','Kamu sudah sejauh ini. Bangga sedikit boleh!'], qi=Math.floor(Date.now()/86400000)%QUOTES.length;
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition||null, stt=null, sttLang='id-ID', scriptP={};
  var tab='jurnal', entries=[], hasMore=false, offset=0, loading=false, q='', fm='', mood='', editing=null, editMood='';
  function key(){var u=AO.user();return 'andu_jr_'+(u?u.username:'')}
  $('tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;tab=b.dataset.t;[].forEach.call($('tabs').children,function(x){x.classList.toggle('on',x===b)});render()};
@@ -21,22 +23,24 @@
  /* ---------- Jurnal (akun Pesaner) ---------- */
  function renderJurnal(){
   var u=AO.user(); if(!u){ $('view').innerHTML=AO.loginCard('Jurnal'); return; }
-  $('view').innerHTML='<div class="card"><h2>Tulis jurnal</h2><textarea id="jt" maxlength="5000" placeholder="Apa yang kamu rasakan atau alami hari ini?"></textarea>'+
-   '<div class="row sp wrapx mt2"><div class="row" id="jm">'+MOODS.map(function(m){return '<button class="mood'+(m===mood?' on':'')+'" data-m="'+m+'">'+m+'</button>'}).join('')+'</div><button class="btn pri" id="jsave">Simpan</button></div></div>'+
+  $('view').innerHTML='<div class="card quote"><div class="row sp"><span class="sub" style="color:rgba(255,255,255,.8)">Kutipan hari ini</span><button class="btn sm" id="qn" style="background:rgba(255,255,255,.2);color:#fff;border-color:transparent">Ganti</button></div><p id="qt"></p></div><div class="card mt"><h2>Tulis jurnal</h2><textarea id="jt" maxlength="5000" placeholder="Apa yang kamu rasakan atau alami hari ini?"></textarea>'+
+   '<div class="row sp wrapx mt2"><div class="row" id="jm">'+MOODS.map(function(m){return '<button class="mood'+(m===mood?' on':'')+'" data-m="'+m+'">'+m+'</button>'}).join('')+'</div><div class="row"><select id="sl" style="width:auto;padding:8px"><option value="id-ID">ID</option><option value="en-US">EN</option></select><button class="btn mic" id="jmic" type="button">🎤</button><button class="btn pri" id="jsave">Simpan</button></div></div></div>'+
    '<div class="row mt wrapx"><input class="input grow" id="jq" placeholder="Cari di jurnal…" value="'+E(q)+'"/><div class="row" id="jf"><button class="chip'+(fm===''?' on':'')+'" data-m="">Semua</button>'+MOODS.map(function(m){return '<button class="chip'+(fm===m?' on':'')+'" data-m="'+m+'">'+m+'</button>'}).join('')+'</div></div>'+
-   '<div id="jl"></div><div class="row mt" style="justify-content:center"><button class="btn" id="jmore" hidden>Muat lebih banyak</button></div>';
+   '<div class="row sp mt"><span class="sub" id="jc"></span><button class="btn sm" id="jpdf">📄 Ekspor PDF</button></div><div id="jl"></div><div class="row mt" style="justify-content:center"><button class="btn" id="jmore" hidden>Muat lebih banyak</button></div>';
   $('jm').onclick=function(e){var b=e.target.closest('button');if(!b)return;mood=mood===b.dataset.m?'':b.dataset.m;[].forEach.call($('jm').children,function(x){x.classList.toggle('on',x.dataset.m===mood)})};
   $('jf').onclick=function(e){var b=e.target.closest('button');if(!b)return;fm=b.dataset.m;[].forEach.call($('jf').children,function(x){x.classList.toggle('on',x.dataset.m===fm)});list()};
   $('jq').oninput=function(){q=this.value;list()};
+  $('qt').textContent='“'+QUOTES[qi%QUOTES.length]+'”';$('qn').onclick=function(){qi=(qi+1)%QUOTES.length;$('qt').textContent='“'+QUOTES[qi]+'”'};
+  $('sl').value=sttLang;$('sl').onchange=function(){sttLang=this.value};$('jmic').onclick=function(){toggleStt($('jt'),this)};$('jpdf').onclick=function(){exportAll()};
   $('jsave').onclick=save; $('jmore').onclick=function(){load(true)};
   var c=AO.cacheGet(key()); if(c){entries=c.entries||[];hasMore=!!c.hasMore;offset=entries.length;} list(); load(false);
  }
  function list(){
   var el=$('jl'); if(!el) return; var s=q.trim().toLowerCase();
   var f=entries.filter(function(e){return (!fm||e.mood===fm)&&(!s||String(e.content).toLowerCase().indexOf(s)>-1)});
-  el.innerHTML=f.length?f.map(function(e){return '<div class="entry"><div class="row sp"><span class="sub">'+(e.mood?e.mood+' ':'')+AO.date(e.createdAt,true)+'</span><span class="row"><button class="btn sm" data-ed="'+E(e.id)+'">Ubah</button><button class="btn sm bad" data-del="'+E(e.id)+'">Hapus</button></span></div><p>'+E(e.content)+'</p></div>'}).join(''):'<div class="empty">'+(loading?'Memuat…':(entries.length?'Tidak ada jurnal yang cocok.':'Belum ada jurnal.'))+'</div>';
-  el.onclick=function(ev){var b=ev.target.closest('button');if(!b)return; if(b.dataset.ed)openEdit(b.dataset.ed); else if(b.dataset.del)del(b.dataset.del)};
-  var m=$('jmore'); if(m) m.hidden=!hasMore||!!(q||fm);
+  el.innerHTML=f.length?f.map(function(e){return '<div class="entry"><div class="row sp"><span class="sub">'+(e.mood?e.mood+' ':'')+AO.date(e.createdAt,true)+'</span><span class="row"><button class="btn sm" data-pdf="'+E(e.id)+'">PDF</button><button class="btn sm" data-ed="'+E(e.id)+'">Ubah</button><button class="btn sm bad" data-del="'+E(e.id)+'">Hapus</button></span></div><p>'+E(e.content)+'</p></div>'}).join(''):'<div class="empty">'+(loading?'Memuat…':(entries.length?'Tidak ada jurnal yang cocok.':'Belum ada jurnal.'))+'</div>';
+  el.onclick=function(ev){var b=ev.target.closest('button');if(!b)return; if(b.dataset.pdf)exportPdf(entries.filter(function(e){return String(e.id)===b.dataset.pdf}),'Jurnal');else if(b.dataset.ed)openEdit(b.dataset.ed); else if(b.dataset.del)del(b.dataset.del)};
+  var m=$('jmore'); if(m) m.hidden=!hasMore||!!(q||fm); var jc=$('jc'); if(jc) jc.textContent=f.length+' jurnal'+(hasMore?' (dimuat sebagian)':'');
  }
  function load(more){
   var u=AO.user(); if(!u||loading) return; loading=true; var off=more?offset:0;
@@ -54,22 +58,73 @@
  }
  function openEdit(id){
   editing=entries.filter(function(e){return String(e.id)===String(id)})[0]; if(!editing) return; editMood=editing.mood||'';
-  $('sheet').innerHTML='<h2>Ubah jurnal</h2><textarea id="et" maxlength="5000">'+E(editing.content)+'</textarea><div class="row mt2" id="em">'+MOODS.map(function(m){return '<button class="mood'+(m===editMood?' on':'')+'" data-m="'+m+'">'+m+'</button>'}).join('')+'</div><div class="row mt"><button class="btn grow" id="ec">Batal</button><button class="btn pri grow" id="es">Simpan</button></div>';
+  $('sheet').innerHTML='<h2>Ubah jurnal</h2><textarea id="et" maxlength="5000">'+E(editing.content)+'</textarea><div class="row mt2" id="em">'+MOODS.map(function(m){return '<button class="mood'+(m===editMood?' on':'')+'" data-m="'+m+'">'+m+'</button>'}).join('')+'</div><div class="row mt"><button class="btn grow" id="ec">Batal</button><button class="btn pri grow" id="es">Simpan</button></div><button class="btn mic mt2" id="emic" type="button" style="width:100%">🎤 Dikte</button>';
   $('sheetBg').classList.add('open');
   $('em').onclick=function(e){var b=e.target.closest('button');if(!b)return;editMood=editMood===b.dataset.m?'':b.dataset.m;[].forEach.call($('em').children,function(x){x.classList.toggle('on',x.dataset.m===editMood)})};
-  $('ec').onclick=closeSheet;
+  $('ec').onclick=closeSheet;$('emic').onclick=function(){toggleStt($('et'),this)};
   $('es').onclick=function(){var u=AO.user(),c=$('et').value.trim(); if(!c){AO.toast('Isi jurnal dulu.',true);return}
    AO.api('updateJournalEntry',{username:u.username,entryId:editing.id,content:c,mood:editMood}).then(function(r){
     if(r.success){editing.content=c;editing.mood=editMood;AO.cacheSet(key(),{entries:entries,hasMore:hasMore});closeSheet();list();AO.toast('Jurnal diperbarui.')} else AO.toast(r.message||'Gagal memperbarui.',true);
    }).catch(function(){AO.toast('Gagal memperbarui.',true)});};
  }
- function closeSheet(){$('sheetBg').classList.remove('open')}
+ function closeSheet(){stopStt();$('sheetBg').classList.remove('open')}
  $('sheetBg').onclick=function(e){if(e.target===this)closeSheet()};
  function del(id){
   if(!confirm('Hapus jurnal ini?')) return; var u=AO.user();
   AO.api('deleteJournalEntry',{username:u.username,entryId:id}).then(function(r){
    if(r.success){entries=entries.filter(function(e){return String(e.id)!==String(id)});AO.cacheSet(key(),{entries:entries,hasMore:hasMore});list();AO.toast('Jurnal dihapus.')} else AO.toast(r.message||'Gagal menghapus.',true);
   }).catch(function(){AO.toast('Gagal menghapus.',true)});
+ }
+ /* ---------- Input suara ---------- */
+ function stopStt(){ if(!stt)return; var s=stt; stt=null; s.stopped=true; try{s.rec.stop()}catch(e){} s.btn.classList.remove('rec'); s.btn.textContent=s.label; clearInterval(s.tm); }
+ function toggleStt(ta,btn){
+  if(!SR){AO.toast('Browser ini belum mendukung input suara. Gunakan Chrome atau Edge.',true);return}
+  if(stt){var same=stt.btn===btn;stopStt();if(same)return}
+  var rec;try{rec=new SR()}catch(e){AO.toast('Input suara tidak tersedia.',true);return}
+  rec.lang=sttLang;rec.continuous=true;rec.interimResults=true;
+  var base=ta.value,s={rec:rec,btn:btn,t0:Date.now(),label:btn.textContent,stopped:false};stt=s;
+  btn.classList.add('rec');btn.textContent='⏹ Berhenti';
+  s.tm=setInterval(function(){if(Date.now()-s.t0>180000){AO.toast('Batas dikte 3 menit tercapai.');stopStt()}},1000);
+  rec.onresult=function(ev){var f='',it='';for(var i=0;i<ev.results.length;i++){var r=ev.results[i];if(r.isFinal)f+=r[0].transcript+' ';else it+=r[0].transcript}
+   ta.value=(base+(base&&!/\s$/.test(base)?' ':'')+f+it).slice(0,5000)};
+  rec.onerror=function(e){var m=e&&e.error; if(m==='no-speech'||m==='aborted')return;
+   AO.toast(m==='not-allowed'||m==='service-not-allowed'?'Izin mikrofon ditolak. Izinkan mikrofon untuk situs ini.':m==='network'?'Dikte butuh koneksi internet.':m==='audio-capture'?'Mikrofon tidak ditemukan.':'Dikte berhenti.',true);stopStt()};
+  rec.onend=function(){ if(stt===s&&!s.stopped){base=ta.value;try{rec.start()}catch(e){stopStt()}} };
+  try{rec.start()}catch(e){stopStt();AO.toast('Gagal memulai dikte.',true)}
+ }
+ /* ---------- Ekspor PDF (dibuat di perangkat: html2canvas + jsPDF, dimuat saat dibutuhkan) ---------- */
+ var H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', JSPDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+ function loadScript(u){return scriptP[u]||(scriptP[u]=new Promise(function(ok,no){var s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=function(){delete scriptP[u];no(new Error('load'))};document.head.appendChild(s)}))}
+ function filtered(){var s=q.trim().toLowerCase();return entries.filter(function(e){return (!fm||e.mood===fm)&&(!s||String(e.content).toLowerCase().indexOf(s)>-1)})}
+ async function exportAll(){
+  var u=AO.user();if(!u)return;
+  try{ while(hasMore){AO.toast('Memuat semua jurnal… ('+entries.length+')');var r=await AO.api('getJournalEntries',{username:u.username,offset:offset,limit:50});var got=r.entries||[];if(!got.length){hasMore=false;break}entries=entries.concat(got);offset=entries.length;hasMore=!!r.hasMore} list(); }
+  catch(e){AO.toast('Gagal memuat semua jurnal.',true);return}
+  exportPdf(filtered(),'Jurnal');
+ }
+ async function exportPdf(items,title){
+  if(!items.length){AO.toast('Tidak ada jurnal untuk diekspor.',true);return}
+  var u=AO.user();AO.toast('Menyiapkan PDF…');
+  try{await loadScript(H2C);await loadScript(JSPDF)}catch(e){AO.toast('Library PDF gagal dimuat. Periksa koneksi internet.',true);return}
+  try{
+   var W=794,H=1123,PAD=56,innerW=W-PAD*2,innerH=H-PAD*2-24,sorted=items.slice().sort(function(a,b){return String(a.createdAt).localeCompare(String(b.createdAt))});
+   var host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:'+W+'px;font-family:Georgia,"Times New Roman",serif;color:#1f2937';document.body.appendChild(host);
+   var meas=document.createElement('div');meas.style.cssText='width:'+innerW+'px';host.appendChild(meas);
+   var blocks=['<div style="border-bottom:2px solid #6366f1;padding-bottom:10px;margin-bottom:6px"><div style="font-size:26px;font-weight:700">'+AO.esc(title)+'</div><div style="font-size:12px;color:#6b7280;font-family:system-ui,sans-serif">@'+AO.esc(u.username)+' · '+sorted.length+' catatan · dibuat '+AO.date(new Date().toISOString())+'</div></div>'];
+   sorted.forEach(function(e){blocks.push('<div style="padding:12px 0;border-bottom:1px solid #e5e7eb"><div style="font-size:11px;color:#6b7280;font-family:system-ui,sans-serif;margin-bottom:5px">'+(e.mood?e.mood+'  ':'')+AO.esc(AO.date(e.createdAt,true))+'</div><div style="font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:break-word">'+AO.esc(e.content)+'</div></div>')});
+   var pages=[],cur=[],used=0;
+   blocks.forEach(function(b){meas.innerHTML=b;var bh=meas.offsetHeight;if(used+bh>innerH&&cur.length){pages.push(cur);cur=[];used=0}cur.push(b);used+=bh});
+   if(cur.length)pages.push(cur);
+   var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+   for(var i=0;i<pages.length;i++){
+    var pg=document.createElement('div');pg.style.cssText='width:'+W+'px;height:'+H+'px;padding:'+PAD+'px;background:#fffdf8;position:relative;overflow:hidden;box-sizing:border-box';
+    pg.innerHTML=pages[i].join('')+'<div style="position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:11px;color:#9ca3af;font-family:system-ui,sans-serif">Halaman '+(i+1)+' / '+pages.length+'</div>';
+    host.appendChild(pg);var cv=await window.html2canvas(pg,{scale:2,backgroundColor:'#fffdf8',useCORS:true});
+    if(i>0)doc.addPage();doc.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297);pg.remove();
+   }
+   host.remove();
+   doc.save('jurnal-pesaner-'+new Date().toISOString().slice(0,10)+'.pdf');AO.toast('PDF siap diunduh.');
+  }catch(e){AO.toast('Gagal membuat PDF.',true)}
  }
  /* ---------- Catatan lokal (perangkat ini saja, kunci andu_notes) ---------- */
  function notes(){return AO.cacheGet('andu_notes')||[]}
