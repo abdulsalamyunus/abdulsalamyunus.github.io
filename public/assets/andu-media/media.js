@@ -552,7 +552,7 @@
 .am-msg{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;background:#05070c;z-index:8;color:#e2e8f0;font-size:13.5px;line-height:1.55}
 .am-msg.show{display:flex}
 .am-msg b{font-size:15px;color:#fff}
-.am-busy{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9;font-weight:700;font-size:13px}
+.am-busy{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;z-index:9;font-weight:700;font-size:13px}
 .am-busy.show{display:flex}
 .am-bar{background:#000;padding:8px 12px 12px;display:flex;flex-direction:column;gap:8px;flex-shrink:0;position:relative;z-index:4}
 .am-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;justify-content:safe center}
@@ -721,7 +721,7 @@
     <div class="am-sb" id="amSheetBody"></div>
   </div>
   <div class="am-msg" id="amMsg"></div>
-  <div class="am-busy" id="amBusy">Memproses…</div>
+  <div class="am-busy" id="amBusy"><span class="piner-loader pl-md"></span><span>Memproses…</span></div>
   <div class="am-screenflash" id="amSF"></div>
 </div>
 <div class="am-bar">
@@ -1379,7 +1379,7 @@ ${G.info ? infoHTML(r) : ''}</div>`;
       let b = q('#amGBusy');
       if (!msg) { if (b) b.remove(); return; }
       if (!b) { b = document.createElement('div'); b.id = 'amGBusy'; b.className = 'am-busy show'; root.querySelector('.am-root').appendChild(b); }
-      b.textContent = msg;
+      b.innerHTML = '<span class="piner-loader pl-md"></span><span></span>'; b.lastChild.textContent = msg;
     }
     function editSliders(items) { return items.map((s) => { const v = getPath(G.edit.P, s[1]); return `<div class="am-r2"><span>${s[0]}</span><span class="am-val" data-elbl="${s[1]}">${v}${s[5] || ''}</span></div><input type="range" class="am-rng" min="${s[2]}" max="${s[3]}" step="${s[4]}" value="${v}" data-ep="${s[1]}" data-u="${s[5] || ''}" aria-label="${s[0]}">`; }).join(''); }
     function renderEdit() {

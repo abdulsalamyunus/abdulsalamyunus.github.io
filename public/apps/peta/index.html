@@ -26,7 +26,7 @@
 .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.row .btn{flex:1;min-height:40px;padding:0 10px}
 .pin{font-size:34px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));text-align:center}
 </style>
-</head>
+<link rel="stylesheet" href="../../assets/piner/piner-loader.css"></head>
 <body>
 <div id="map"></div>
 <form class="bar" id="f"><input id="q" type="search" placeholder="Cari tempat atau alamat…" autocomplete="off" aria-label="Cari lokasi"/><button class="btn pri" type="submit">Cari</button></form>
@@ -63,9 +63,10 @@
     enable(true);
   }
   map.on('click',function(e){$('res').style.display='none';setPoint(e.latlng.lat,e.latlng.lng,null,false)});
+  function stBusy(m){var s=$('st');s.innerHTML='<span class="piner-loader pl-xs"></span> ';s.appendChild(document.createTextNode(m))}
   function locate(){
     if(!navigator.geolocation){$('st').textContent='Perangkat tidak mendukung GPS. Pilih titik manual di peta.';return}
-    $('st').textContent='Mencari lokasi GPS…';
+    stBusy('Mencari lokasi GPS…');
     navigator.geolocation.getCurrentPosition(function(p){setPoint(p.coords.latitude,p.coords.longitude,p.coords.accuracy,true,'Lokasi saya')},
       function(err){$('st').textContent=err&&err.code===1?'Izin lokasi ditolak. Aktifkan izin lokasi, atau pilih titik manual.':'Lokasi GPS tidak ditemukan. Pilih titik manual.'},
       {enableHighAccuracy:true,timeout:12000,maximumAge:15000});
@@ -73,7 +74,7 @@
   $('fab').onclick=locate;
   $('f').onsubmit=function(e){
     e.preventDefault();var q=$('q').value.trim();if(!q)return;
-    $('st').textContent='Mencari “'+q+'”…';
+    stBusy('Mencari “'+q+'”…');
     fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=id&accept-language=id&q='+encodeURIComponent(q))
       .then(function(r){return r.json()}).then(function(a){
         var box=$('res');box.innerHTML='';

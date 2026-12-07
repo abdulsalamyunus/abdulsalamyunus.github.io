@@ -37,7 +37,7 @@
   .skeleton{background:linear-gradient(90deg,#eaedff 25%,#dae2fd 37%,#eaedff 63%);background-size:400% 100%;animation:sk 1.4s ease infinite;}
   @keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
 </style>
-</head>
+<link rel="stylesheet" href="../../assets/piner/piner-loader.css"></head>
 <body class="text-on-surface min-h-screen pb-24">
 <!-- andu:topbar:mulai -->
 <link rel="stylesheet" href="/assets/css/topbar.css?v=1">
@@ -200,11 +200,7 @@
         <h2 class="font-bold text-[15px]" data-i18n="hourlyTitle">Jadwal Cuaca Tiap 3 Jam</h2>
         <div id="dayTabs" class="flex gap-1 text-[11px] font-bold bg-surface-container-high rounded-full p-0.5"></div>
       </div>
-      <div id="hourlyList" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        <div class="skeleton rounded-2xl h-24 w-20 shrink-0"></div>
-        <div class="skeleton rounded-2xl h-24 w-20 shrink-0"></div>
-        <div class="skeleton rounded-2xl h-24 w-20 shrink-0"></div>
-      </div>
+      <div id="hourlyList" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"><div class="piner-loading" style="width:100%;font-size:11px;opacity:.7"><span class="piner-loader pl-md"></span><span data-i18n="loading">Memuat data…</span></div></div>
     </div>
 
     <!-- 3 day comparison -->
@@ -229,8 +225,7 @@
       <span class="text-[10px] font-bold bg-primary-fixed text-primary px-2 py-1 rounded-full" data-i18n="autoGempa">Autogempa</span>
     </div>
 
-    <div id="quakeMainCard" class="rounded-3xl p-4 bg-surface-container-lowest border border-outline-variant/30">
-      <div class="skeleton h-32 rounded-2xl"></div>
+    <div id="quakeMainCard" class="rounded-3xl p-4 bg-surface-container-lowest border border-outline-variant/30"><div class="piner-loading" style="width:100%;font-size:11px;opacity:.7"><span class="piner-loader pl-md"></span><span data-i18n="loading">Memuat data…</span></div>
     </div>
 
     <div class="rounded-2xl bg-error-container/60 border border-error/20 p-4">
@@ -259,10 +254,7 @@
         <h2 class="font-bold text-[15px]" data-i18n="listM5">Daftar Gempa M 5.0+</h2>
         <span id="m5Count" class="text-[10px] font-bold text-on-surface-variant"></span>
       </div>
-      <div id="m5List" class="space-y-2">
-        <div class="skeleton h-16 rounded-xl"></div>
-        <div class="skeleton h-16 rounded-xl"></div>
-      </div>
+      <div id="m5List" class="space-y-2"><div class="piner-loading" style="width:100%;font-size:11px;opacity:.7"><span class="piner-loader pl-md"></span><span data-i18n="loading">Memuat data…</span></div></div>
     </div>
 
     <div>
@@ -270,10 +262,7 @@
         <h2 class="font-bold text-[15px]" data-i18n="listDirasakan">Daftar Gempa Dirasakan</h2>
         <span id="dirasakanCount" class="text-[10px] font-bold text-on-surface-variant"></span>
       </div>
-      <div id="dirasakanList" class="space-y-2">
-        <div class="skeleton h-16 rounded-xl"></div>
-        <div class="skeleton h-16 rounded-xl"></div>
-      </div>
+      <div id="dirasakanList" class="space-y-2"><div class="piner-loading" style="width:100%;font-size:11px;opacity:.7"><span class="piner-loader pl-md"></span><span data-i18n="loading">Memuat data…</span></div></div>
     </div>
 
     <p class="text-[11px] text-on-surface-variant text-center pt-1 pb-2 flex items-center justify-center gap-1">
@@ -1033,7 +1022,7 @@ async function selectWilayah(code, label){
   closeLocSheet();
   toast(t('toastLocApplied'));
   document.getElementById('locLabel').textContent = state.locLabel;
-  document.getElementById('hourlyList').innerHTML = `<div class="skeleton rounded-2xl h-24 w-20 shrink-0"></div>`.repeat(3);
+  document.getElementById('hourlyList').innerHTML = `<div class="piner-loading" style="width:100%;font-size:11px;opacity:.7"><span class="piner-loader pl-md"></span><span data-i18n="loading">Memuat data…</span></div>`;
   loadWeather();
 }
 function toggleManualCode(){
@@ -1058,7 +1047,7 @@ async function applyLocation(){
   await idbSet('settings','locLabel', val);
   closeLocSheet();
   toast(t('toastLocApplied'));
-  document.getElementById('hourlyList').innerHTML = `<div class="skeleton rounded-2xl h-24 w-20 shrink-0"></div>`.repeat(3);
+  document.getElementById('hourlyList').innerHTML = `<div class="piner-loading" style="width:100%;font-size:11px;opacity:.7"><span class="piner-loader pl-md"></span><span data-i18n="loading">Memuat data…</span></div>`;
   loadWeather();
 }
 

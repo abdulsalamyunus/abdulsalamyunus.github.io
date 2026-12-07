@@ -6,7 +6,7 @@
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mini{background:rgba(255,255,255,.16);border-radius:12px;padding:8px 10px}
 .fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:20;box-shadow:0 8px 20px rgba(0,0,0,.35);border-radius:999px;padding:12px 18px}
 .cv{position:relative;height:210px}.qk{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.qk .chip.inc{border-color:var(--ok)}.qk .chip.exp{border-color:rgba(244,63,94,.5)}
-.catbar{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px}.catbar .bar{flex:1}.catbar .bar>i{background:var(--c,#6366f1)}</style></head>
+.catbar{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px}.catbar .bar{flex:1}.catbar .bar>i{background:var(--c,#6366f1)}</style><link rel="stylesheet" href="../../assets/piner/piner-loader.css"></head>
 <body><div class="wrap" id="app"></div>
 <button class="btn pri fab" id="fab" hidden>＋ Transaksi</button>
 <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
@@ -32,7 +32,7 @@
  function render(){
   var u=AO.user(),app=$('app');$('fab').hidden=true;
   if(!u){app.innerHTML=AO.loginCard('Dompet');return}
-  if(!D){app.innerHTML='<div class="empty">Memuat data keuangan…</div>';return}
+  if(!D){app.innerHTML='<div class="empty piner-loading"><span class="piner-loader pl-lg"></span><span>Memuat data keuangan…</span></div>';return}
   var s=summary(),h='';
   h+='<div class="card hero"><span class="sub">Total aset</span><b class="big">'+rp(s.total)+'</b><div class="grid2"><div class="mini"><span class="sub">Likuid</span><br><b>'+rp(s.liq)+'</b></div><div class="mini"><span class="sub">Non-likuid</span><br><b>'+rp(s.non)+'</b></div><div class="mini"><span class="sub">Pemasukan</span><br><b>'+rp(s.inc)+'</b></div><div class="mini"><span class="sub">Pengeluaran</span><br><b>'+rp(s.exp)+'</b></div></div>'+
    (s.tg?'<div class="mt"><div class="row sp"><span class="sub">Target: '+E(s.tg.nama)+'</span><span class="sub">'+s.pr.toFixed(0)+'%</span></div><div class="bar mt2" style="background:rgba(255,255,255,.25)"><i style="width:'+s.pr+'%;background:#fff"></i></div><div class="sub mt2">'+rp(s.total)+' / '+rp(s.tg.nominalTarget)+'</div></div>':'')+'</div>';

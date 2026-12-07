@@ -173,12 +173,14 @@ export const ALL_APPS: AppItem[] = [
     icon: 'heart-pulse',
     bg: 'linear-gradient(135deg, #ec4899, #be185d)',
     page: 0,
-    seoTitle: 'Ringkasan Kesehatan & Aktivitas — andu OS',
-    seoDescription: 'Pantau ringkasan aktivitas harian dan keseimbangan waktu layar di andu OS.',
-    guideTitle: 'Kesehatan & Keseimbangan andu OS',
-    guideSummary: 'Membantu pengguna memantau ritme aktivitas harian dan waktu fokus.',
-    features: ['Ringkasan status harian', 'Bekerja selaras dengan Mode Fokus', 'Desain kartu yang jelas']
+    embedPath: 'apps/kesehatan/',
+    seoTitle: 'Catatan Kesehatan Pribadi: Air, Tidur, BMI, Kalori — andu OS',
+    seoDescription: 'Catat minum air, tidur, berat badan, dan tekanan darah; hitung BMI dan kebutuhan kalori harian di andu OS. Data tersimpan di perangkat Anda.',
+    guideTitle: 'Kesehatan andu OS',
+    guideSummary: 'Pemantau kesehatan pribadi: target air harian, log tidur, berat dan BMI dengan grafik, kebutuhan kalori (BMR/TDEE), serta catatan tekanan darah. Semua data disimpan lokal di perangkat; ini bukan alat diagnosis.',
+    features: ['Pelacak air minum dengan target harian', 'Log tidur dan rata-rata 7 hari', 'Berat badan, BMI (ambang Kemenkes), dan grafik', 'Kebutuhan kalori harian (BMR/TDEE)', 'Catatan tekanan darah dengan kategori', 'Ekspor JSON dan hapus data kapan saja']
   },
+
 
   // Page 2
   {
@@ -244,12 +246,14 @@ export const ALL_APPS: AppItem[] = [
     icon: 'radio',
     bg: 'linear-gradient(135deg, #9333ea, #6b21a8)',
     page: 1,
-    seoTitle: 'Podcast & Audio — andu OS',
-    seoDescription: 'Dengarkan siaran audio dan episode pilihan di andu OS.',
+    embedPath: 'apps/podcast/',
+    seoTitle: 'Pemutar Podcast Indonesia — andu OS',
+    seoDescription: 'Cari dan dengarkan podcast dari seluruh dunia di andu OS: populer di Indonesia, berlangganan, lanjut dari posisi terakhir, atur kecepatan, dan timer tidur.',
     guideTitle: 'Podcast andu OS',
-    guideSummary: 'Modul audio untuk menemani sesi kerja atau santai di andu OS.',
-    features: ['Kontrol pemutaran praktis', 'Cocok untuk mode desktop & mobile', 'Transisi mulus']
+    guideSummary: 'Temukan podcast lewat direktori Apple Podcasts, berlangganan acara favorit, dan dengarkan episode dengan kontrol kecepatan, maju/mundur, serta timer tidur. Posisi terakhir diingat per episode.',
+    features: ['Pencarian dan daftar populer di Indonesia', 'Langganan tersimpan di perangkat', 'Lanjut dari posisi terakhir per episode', 'Kecepatan 0,75×–2× dan timer tidur', 'Kontrol media sistem (layar kunci/notifikasi)']
   },
+
   {
     id: 'compass',
     slug: 'kompas',
@@ -342,11 +346,12 @@ export const ALL_APPS: AppItem[] = [
     icon: 'globe',
     bg: 'linear-gradient(135deg, #0ea5e9, #6366f1)',
     page: 'dock',
-    seoTitle: 'Browser Web — andu OS',
-    seoDescription: 'Akses cepat peramban web di dalam lingkungan andu OS.',
+    embedPath: 'apps/browser/',
+    seoTitle: 'Browser Web: Penanda, Riwayat & Jelajah — andu OS',
+    seoDescription: 'Browser di andu OS: buka situs, simpan penanda, riwayat, dan pencarian cepat dengan halaman beranda ekosistem andu.',
     guideTitle: 'Browser andu OS',
-    guideSummary: 'Modul peramban di dalam ekosistem andu OS untuk akses web cepat.',
-    features: ['Tersedia di Dock utama', 'Transisi jendela mulus', 'Responsif di berbagai ukuran layar']
+    guideSummary: 'Ketik alamat untuk membuka situs di dalam jendela, atau kata kunci untuk mencari di tab baru. Situs yang menolak tampil di jendela lain dapat dibuka di tab baru.',
+    features: ['Bilah alamat, mundur/maju, muat ulang', 'Penanda dan riwayat tersimpan di perangkat', 'Pintasan ekosistem andu', 'Situs yang menolak tampil dibuka di tab baru']
   },
   {
     id: 'music',

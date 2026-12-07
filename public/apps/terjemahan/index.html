@@ -20,7 +20,7 @@
 .hrow span.o{color:var(--sub)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #mic.rec{background:var(--bad);border-color:transparent;color:#fff}
-</style></head>
+</style><link rel="stylesheet" href="../../assets/piner/piner-loader.css"></head>
 <body><div class="wrap">
 
  <div class="card">
@@ -209,7 +209,9 @@
   function showProg(p) { $('prog').hidden = false; $('progBar').style.width = Math.round(Math.max(0, Math.min(1, p)) * 100) + '%'; }
   function hideProg() { $('prog').hidden = true; }
   function setOut(text, kind) {
-    var o = $('out'); o.textContent = text; o.className = 'out' + (kind ? ' ' + kind : '');
+    var o = $('out');
+    if (kind === 'load') { o.innerHTML = '<span class="piner-loading row" style="padding:6px 0"><span class="piner-loader pl-sm"></span><span></span></span>'; o.firstChild.lastChild.textContent = text; o.className = 'out ph'; return; }
+    o.textContent = text; o.className = 'out' + (kind ? ' ' + kind : '');
   }
   function setEngine() { var e = $('eng'); if (st.engine === 'dev') { e.textContent = 'Di perangkat'; e.className = 'pill dev'; } else if (st.engine === 'mm') { e.textContent = 'Online · MyMemory'; e.className = 'pill'; } else { e.textContent = '—'; e.className = 'pill'; } }
 
@@ -227,7 +229,7 @@
       if (!realSrc) { setOut('Bahasa asal tidak terdeteksi. Pilih bahasa asal secara manual.', 'err'); $('det').textContent = ''; return; }
       if (src === 'auto') { st.lastDetected = realSrc; $('det').textContent = 'Terdeteksi: ' + LNAME[realSrc]; } else $('det').textContent = '';
       if (realSrc === tgt) { setOut(text, ''); st.lastOut = text; st.lastOutLang = tgt; st.engine = ''; setEngine(); return; }
-      setOut('Menerjemahkan…', 'ph');
+      setOut('Menerjemahkan…', 'load');
       return run(text, realSrc, tgt, { manual: !!manual }).then(function (out) {
         if (id !== st.reqId) return;
         st.lastOut = out; st.lastOutLang = tgt; setOut(out || '—', ''); setEngine(); addHistory(realSrc, tgt, text, out);

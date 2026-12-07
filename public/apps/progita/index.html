@@ -1090,7 +1090,7 @@ body.ro [data-aa="edit"],body.ro [data-aa="del"],body.ro [data-le],body.ro [data
   .lp-btn-login{padding:8px 12px;font-size:12px}
 }
 </style>
-</head>
+<link rel="stylesheet" href="../../assets/piner/piner-loader.css"></head>
 <body>
 <!-- andu:topbar:mulai -->
 <link rel="stylesheet" href="/assets/css/topbar.css?v=1">
@@ -1102,7 +1102,7 @@ body.ro [data-aa="edit"],body.ro [data-aa="del"],body.ro [data-le],body.ro [data
 
 <!-- ── LOADING ── -->
 <div class="loading-overlay" id="loadingOverlay">
-  <div class="spinner"></div>
+  <div class="piner-loader pl-lg"></div>
   <p id="loadingText">Memproses...</p>
 </div>
 
@@ -1298,7 +1298,7 @@ body.ro [data-aa="edit"],body.ro [data-aa="del"],body.ro [data-le],body.ro [data
 
     <div class="lp-doc-grid" id="lpDocGrid">
       <div class="lp-loading">
-        <div class="lp-spinner"></div>
+        <div class="piner-loader pl-md"></div>
         <span>Memuat dokumen publik...</span>
       </div>
     </div>
@@ -1485,7 +1485,7 @@ body.ro [data-aa="edit"],body.ro [data-aa="del"],body.ro [data-le],body.ro [data
         </div>
         <div class="card-body" style="padding:16px 24px">
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px" id="dashLayananStats">
-            <div style="text-align:center;color:var(--gray-400);grid-column:1/-1"><i class="fas fa-spinner fa-spin"></i> Memuat...</div>
+            <div style="text-align:center;color:var(--gray-400);grid-column:1/-1"><span class="piner-loader pl-xs"></span> Memuat...</div>
           </div>
         </div>
       </div>
@@ -1503,7 +1503,7 @@ body.ro [data-aa="edit"],body.ro [data-aa="del"],body.ro [data-le],body.ro [data
             <button class="btn btn-ghost btn-sm" id="btnSeeAllLog">Lihat Semua</button>
           </div>
           <div class="card-body" style="padding:0 24px" id="dashRecentLog">
-            <div style="text-align:center;padding:32px;color:var(--gray-400)"><i class="fas fa-spinner fa-spin"></i> Memuat...</div>
+            <div style="text-align:center;padding:32px;color:var(--gray-400)"><span class="piner-loader pl-xs"></span> Memuat...</div>
           </div>
         </div>
       </div>
@@ -1553,7 +1553,7 @@ body.ro [data-aa="edit"],body.ro [data-aa="del"],body.ro [data-le],body.ro [data
               </tr>
             </thead>
             <tbody id="arsipTableBody">
-              <tr><td colspan="7" class="table-empty"><i class="fas fa-spinner fa-spin"></i><br>Memuat data...</td></tr>
+              <tr><td colspan="7" class="table-empty"><span class="piner-loader pl-xs"></span><br>Memuat data...</td></tr>
             </tbody>
           </table>
         </div>
@@ -1569,7 +1569,7 @@ body.ro [data-aa="edit"],body.ro [data-aa="del"],body.ro [data-le],body.ro [data
         <p>Tinjau dan setujui dokumen yang diajukan untuk dipublikasikan.</p>
       </div>
       <div id="approvalList">
-        <div style="text-align:center;padding:48px;color:var(--gray-400)"><i class="fas fa-spinner fa-spin" style="font-size:32px"></i><br><br>Memuat antrian...</div>
+        <div style="text-align:center;padding:48px;color:var(--gray-400)"><span class="piner-loader pl-md"></span><br><br>Memuat antrian...</div>
       </div>
     </section>
 
@@ -1616,7 +1616,7 @@ body.ro [data-aa="edit"],body.ro [data-aa="del"],body.ro [data-le],body.ro [data
               <tr><th>#</th><th>Nama</th><th>Email</th><th>Pesaner</th><th>Role</th><th>Status</th><th>Bergabung</th><th style="text-align:center">Aksi</th></tr>
             </thead>
             <tbody id="userTableBody">
-              <tr><td colspan="7" class="table-empty"><i class="fas fa-spinner fa-spin"></i><br>Memuat...</td></tr>
+              <tr><td colspan="7" class="table-empty"><span class="piner-loader pl-xs"></span><br>Memuat...</td></tr>
             </tbody>
           </table>
         </div>
@@ -1647,7 +1647,7 @@ body.ro [data-aa="edit"],body.ro [data-aa="del"],body.ro [data-le],body.ro [data
           </div>
         </div>
         <div class="card-body" id="auditLogBody">
-          <div style="text-align:center;padding:32px;color:var(--gray-400)"><i class="fas fa-spinner fa-spin"></i> Memuat log...</div>
+          <div style="text-align:center;padding:32px;color:var(--gray-400)"><span class="piner-loader pl-xs"></span> Memuat log...</div>
         </div>
         <div class="pagination" id="auditPagination"></div>
         <div class="page-info" id="auditPageInfo" style="padding-bottom:16px"></div>
@@ -1680,7 +1680,7 @@ body.ro [data-aa="edit"],body.ro [data-aa="del"],body.ro [data-le],body.ro [data
       </div>
       <div id="pubGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px">
         <div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--gray-400)">
-          <i class="fas fa-spinner fa-spin" style="font-size:32px"></i><br><br>Memuat arsip publik...
+          <span class="piner-loader pl-md"></span><br><br>Memuat arsip publik...
         </div>
       </div>
       <div class="pagination" id="pubPagination"></div>
@@ -1763,7 +1763,7 @@ body.ro [data-aa="edit"],body.ro [data-aa="del"],body.ro [data-le],body.ro [data
       </div>
       <!-- List layanan -->
       <div id="layananList">
-        <div style="text-align:center;padding:48px;color:var(--gray-400)"><i class="fas fa-spinner fa-spin" style="font-size:32px"></i><br><br>Memuat data layanan...</div>
+        <div style="text-align:center;padding:48px;color:var(--gray-400)"><span class="piner-loader pl-md"></span><br><br>Memuat data layanan...</div>
       </div>
       <div class="pagination" id="layananPagination"></div>
       <div class="page-info" id="layananPageInfo"></div>
@@ -2293,7 +2293,7 @@ async function apiRun(action, params, token, cacheKey) {
         if (!(canRetry && err.transient && attempt < API_RETRY_DELAYS.length)) throw err;
         const lb = document.getElementById('loginBtnText');
         if (lb && document.getElementById('loginBtn').disabled)
-          lb.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menghubungkan ulang...';
+          lb.innerHTML = '<span class="piner-loader pl-xs"></span> Menghubungkan ulang...';
         await new Promise(r => setTimeout(r, API_RETRY_DELAYS[attempt]));
       }
     }
@@ -2537,7 +2537,7 @@ function doLogin() {
     return;
   }
 
-  document.getElementById('loginBtnText').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memverifikasi...';
+  document.getElementById('loginBtnText').innerHTML = '<span class="piner-loader pl-xs"></span> Memverifikasi...';
   btn.disabled        = true;
   errEl.style.display = 'none';
 
@@ -2712,7 +2712,7 @@ function loadDashboard() {
 // ════════════════════════════════════════
 function loadArsip() {
   const tbody = document.getElementById('arsipTableBody');
-  tbody.innerHTML = `<tr><td colspan="7" class="table-empty"><i class="fas fa-spinner fa-spin" style="font-size:22px;display:block;margin:0 auto 10px"></i>Memuat data arsip...</td></tr>`;
+  tbody.innerHTML = `<tr><td colspan="7" class="table-empty"><span class="piner-loader pl-md" style="display:block;margin:0 auto 8px"></span>Memuat data arsip...</td></tr>`;
   document.getElementById('arsipCount').textContent = '...';
 
   api('getArsipList', { userEmail:currentUser.email, userRole:currentUser.role, filter:{} })
@@ -2910,7 +2910,7 @@ function triggerAIExtraction() {
   if (!selectedFileBase64) return;
   const panel = document.getElementById('aiPanel'); panel.style.display='block';
   document.getElementById('aiStatusText').textContent = 'Mengirim ke AI...';
-  document.getElementById('aiSpinIcon').className     = 'fas fa-spinner fa-spin';
+  document.getElementById('aiSpinIcon').className     = 'piner-loader pl-xs';
   document.getElementById('aiResultGrid').innerHTML   = '<div style="grid-column:1/-1;color:var(--teal);font-size:13px"><i class="fas fa-robot"></i> AI sedang membaca dokumen Anda...</div>';
   document.getElementById('btnApplyAI').style.display = 'none';
 
@@ -3116,7 +3116,7 @@ function loadApproval() {
   const c = document.getElementById('approvalList');
   // Tampilkan loading dulu sebelum fetch
   c.innerHTML = `<div style="text-align:center;padding:60px;color:var(--gray-400)">
-    <i class="fas fa-spinner fa-spin" style="font-size:36px;display:block;margin-bottom:16px;color:var(--teal)"></i>
+    <span class="piner-loader pl-md" style="display:block;margin:0 auto 8px"></span>
     <p style="font-size:14px;font-weight:600">Memuat daftar persetujuan...</p>
   </div>`;
 
@@ -3184,7 +3184,7 @@ function doApprove(id) {
       if (card) {
         card.style.opacity = '0.6';
         card.style.pointerEvents = 'none';
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyetujui...';
+        btn.innerHTML = '<span class="piner-loader pl-xs"></span> Menyetujui...';
       }
     }
     // Tampilkan loading overlay
@@ -3332,7 +3332,7 @@ function confirmDeleteUser(id, nama) {
 // ── AUDIT LOG ──
 function loadAuditLog() {
   const c = document.getElementById('auditLogBody');
-  c.innerHTML = '<div style="text-align:center;padding:32px;color:var(--gray-400)"><i class="fas fa-spinner fa-spin"></i> Memuat log...</div>';
+  c.innerHTML = '<div style="text-align:center;padding:32px;color:var(--gray-400)"><span class="piner-loader pl-xs"></span> Memuat log...</div>';
   api('getAuditLog', { limit:100 })
     .then(res => {
       if (!res.success) { c.innerHTML='<p style="color:var(--danger)">Gagal memuat log</p>'; return; }
@@ -3484,7 +3484,7 @@ function cekTrackingLanding() {
   const kode    = document.getElementById('trackKodeInput').value.trim().toUpperCase();
   if (!kode) { toast('warning','Kosong','Masukkan kode tracking terlebih dahulu.'); return; }
   const resultEl = document.getElementById('trackResult');
-  resultEl.innerHTML = '<div class="lp-track-notfound"><i class="fas fa-spinner fa-spin"></i><p>Mencari data layanan...</p></div>';
+  resultEl.innerHTML = '<div class="lp-track-notfound"><span class="piner-loader pl-xs"></span><p>Mencari data layanan...</p></div>';
   resultEl.classList.add('show');
   api('trackLayanan', { kode })
     .then(res => {
@@ -3536,7 +3536,7 @@ function loadLayananBadge() {
 }
 
 function loadLayanan() {
-  document.getElementById('layananList').innerHTML = '<div style="text-align:center;padding:48px;color:var(--gray-400)"><i class="fas fa-spinner fa-spin" style="font-size:32px"></i><br><br>Memuat data layanan...</div>';
+  document.getElementById('layananList').innerHTML = '<div style="text-align:center;padding:48px;color:var(--gray-400)"><span class="piner-loader pl-md"></span><br><br>Memuat data layanan...</div>';
   api('getLayananList', { userEmail:currentUser.email, userRole:currentUser.role, filter:{} })
     .then(res => {
       if (!res.success) { toast('error','Gagal',res.message); return; }
@@ -3816,7 +3816,7 @@ const CM_SOSIAL  = ['Usulan Perlindungan Sosial','Surat Keterangan Tidak Mampu']
 let cmSummaryText = '';
 
 function loadCamat() {
-  document.getElementById('cmStats').innerHTML = '<div class="cm-empty" style="grid-column:1/-1"><i class="fas fa-spinner fa-spin"></i> Memuat data...</div>';
+  document.getElementById('cmStats').innerHTML = '<div class="cm-empty" style="grid-column:1/-1"><span class="piner-loader pl-xs"></span> Memuat data...</div>';
   api('getLayananList', { userEmail:currentUser.email, userRole:currentUser.role, filter:{} })
     .then(res => {
       if (!res.success) { toast('error','Gagal',res.message); return; }
@@ -3979,7 +3979,7 @@ function hideLoading() { document.getElementById('loadingOverlay').classList.rem
 // ════════════════════════════════════════
 function loadPetugas() {
   const box = document.getElementById('petugasBox');
-  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--gray-400)"><i class="fas fa-spinner fa-spin" style="font-size:28px"></i></div>';
+  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--gray-400)"><span class="piner-loader pl-md" style="display:block;margin:0 auto 8px"></span></div>';
   api('getPengajuanSaya', {}).then(res => {
     const p = res && res.success ? res.data : null;
     const st = p && p['Status'];
@@ -4003,7 +4003,7 @@ function kirimPengajuan() {
 }
 function loadPengajuan() {
   const c = document.getElementById('pengajuanList');
-  c.innerHTML = '<div style="text-align:center;padding:40px;color:var(--gray-400)"><i class="fas fa-spinner fa-spin" style="font-size:28px"></i></div>';
+  c.innerHTML = '<div style="text-align:center;padding:40px;color:var(--gray-400)"><span class="piner-loader pl-md" style="display:block;margin:0 auto 8px"></span></div>';
   api('getPengajuanList', {}).then(res => {
     if (!res.success) { c.innerHTML = '<p style="color:var(--danger)">' + escH(res.message) + '</p>'; return; }
     const rows = res.data || [];

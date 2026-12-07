@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="robots" content="noindex, nofollow"/><title>Podcast — andu OS</title>
+<link rel="stylesheet" href="/apps/_shared/app.css"/>
+<style>
+body{padding-bottom:76px}
+.sr{display:flex;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pi{display:flex;gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--bd);cursor:pointer}
+.pi:last-child{border-bottom:0}
+.pi img,.ph{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;background:var(--card2)}
+.pi .t{min-width:0;flex:1}
+.pi .t b{display:block;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pi .t span{display:block;font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.hd{display:flex;gap:14px;align-items:flex-start}
+.hd img,.hd .ph{width:96px;height:96px;border-radius:16px}
+.hd h2{margin:0 0 4px;font-size:17px;line-height:1.2}
+.ep{padding:12px 2px;border-bottom:1px solid var(--bd)}
+.ep:last-child{border-bottom:0}
+.ep b{display:block;font-size:14px;line-height:1.3}
+.ep .m{font-size:11.5px;color:var(--sub);margin:3px 0 6px}
+.ep p{margin:0 0 8px;font-size:12.5px;color:var(--sub);line-height:1.45}
+.ep.done b{color:var(--sub)}
+.new{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:6px}
+.np{text-align:center}
+.np img,.np .ph{width:min(240px,70vw);height:min(240px,70vw);border-radius:20px;margin:6px auto 12px;display:block}
+.np h2{margin:0;font-size:17px;line-height:1.25}
+input[type=range]{width:100%;accent-color:var(--ac);margin:10px 0 0}
+.tm{display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.ctl{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:12px}
+.ctl .btn{min-width:52px}
+.ctl .play{width:64px;height:64px;border-radius:50%;font-size:24px;padding:0}
+.mini{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;align-items:center;gap:10px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--bd);cursor:pointer}
+.mini.on{display:flex}
+.mini img,.mini .ph{width:42px;height:42px;border-radius:9px}
+.mini .t{flex:1;min-width:0}.mini .t b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini .t span{font-size:11px;color:var(--sub)}
+.mini .pg{position:absolute;left:0;top:0;height:2px;background:var(--ac);width:0}
+.ghost{background:transparent!important;border-color:transparent!important}
+</style><link rel="stylesheet" href="../../assets/piner/piner-loader.css"></head>
+<body><div class="wrap">
+ <div class="row sp wrapx"><div class="seg" id="tabs"></div><span class="sub" id="net"></span></div>
+ <div id="view" class="mt"></div>
+</div>
+<div class="mini" id="mini" role="region" aria-label="Pemutar mini"><div class="pg" id="mpg"></div><div id="mart"></div><div class="t"><b id="mt">—</b><span id="ms"></span></div><button class="btn sm" id="mback" type="button" aria-label="Mundur 15 detik">⏪</button><button class="btn pri sm" id="mplay" type="button" aria-label="Putar atau jeda">▶</button></div>
+<audio id="au" preload="metadata"></audio>
+<script src="/apps/_shared/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); }, E = AO.esc;
+  var KEY = 'andu_pod_v1', SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
+  var GENRES = ['Berita', 'Komedi', 'Teknologi', 'Bisnis', 'Edukasi', 'Agama', 'Kesehatan', 'Cerita', 'Olahraga', 'Musik'];
+  var au = $('au'), P = window.AndaPod = {}, jid = 0;
+  var S = load(), nav = { tab: 'explore', show: null, back: 'explore', q: '', results: null, top: null, eps: {}, busy: false, err: '' };
+  var cur = null, sleepAt = 0, lastSave = 0, pendingSeek = 0;
+
+  /* ---------- penyimpanan ---------- */
+  function load() { var d = AO.cacheGet(KEY); if (!d || typeof d !== 'object') d = {}; return { subs: Array.isArray(d.subs) ? d.subs : [], pos: d.pos || {}, done: d.done || {}, speed: SPEEDS.indexOf(d.speed) > -1 ? d.speed : 1, last: d.last || null }; }
+  function save() {
+    var k = Object.keys(S.pos); if (k.length > 300) k.slice(0, k.length - 300).forEach(function (x) { delete S.pos[x]; });
+    AO.cacheSet(KEY, S);
+  }
+  P.state = function () { return S; };
+
+  /* ---------- jaringan: iTunes Search API (fetch, lalu JSONP bila diblokir CORS) ---------- */
+  function fetchJson(url) {
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 9000);
+    return fetch(url, { signal: c.signal }).then(function (r) { clearTimeout(t); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }, function (e) { clearTimeout(t); throw e; });
+  }
+  function jsonp(url) {
+    return new Promise(function (ok, fail) {
+      var cb = '__pod' + (++jid), s = document.createElement('script'), to = setTimeout(function () { clean(); fail(new Error('timeout')); }, 9000);
+      function clean() { clearTimeout(to); try { delete window[cb]; } catch (e) { window[cb] = undefined; } s.remove(); }
+      window[cb] = function (d) { clean(); ok(d); };
+      s.onerror = function () { clean(); fail(new Error('jsonp')); };
+      s.src = url + (url.indexOf('?') > -1 ? '&' : '?') + 'callback=' + cb; document.head.appendChild(s);
+    });
+  }
+  function itunes(path) { var url = 'https://itunes.apple.com/' + path; return fetchJson(url).catch(function () { return jsonp(url); }); }
+  function https(u) { u = String(u || ''); return u.replace(/^http:\/\//i, 'https://'); }
+  function plain(h) { try { return (new DOMParser().parseFromString(String(h || ''), 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim(); } catch (e) { return ''; } }
+  function normShow(r) { return { id: String(r.collectionId || r.id), name: r.collectionName || r.name || 'Tanpa judul', artist: r.artistName || '', art: https(r.artworkUrl600 || r.artworkUrl100 || ''), genre: r.primaryGenreName || '' }; }
+  function normEp(r, show) {
+    var u = https(r.episodeUrl || r.previewUrl || '');
+    return { id: String(r.trackId), title: r.trackName || 'Episode', desc: plain(r.description || r.shortDescription), date: r.releaseDate || '', dur: Math.round((r.trackTimeMillis || 0) / 1000), url: /^https:\/\//.test(u) ? u : '', art: https(r.artworkUrl160 || r.artworkUrl600 || show.art || ''), show: { id: show.id, name: show.name, art: show.art } };
+  }
+  function search(term) {
+    return itunes('search?media=podcast&entity=podcast&country=ID&limit=25&term=' + encodeURIComponent(term)).then(function (j) { return (j.results || []).filter(function (r) { return r.collectionId; }).map(normShow); });
+  }
+  function topChart() {
+    return fetchJson('https://rss.applemarketingtools.com/api/v2/id/podcasts/top/25/podcasts.json').then(function (j) { return ((j.feed && j.feed.results) || []).map(function (r) { return normShow({ id: r.id, name: r.name, artistName: r.artistName, artworkUrl100: String(r.artworkUrl100 || '').replace('100x100', '600x600') }); }); }).catch(function () { return search('podcast indonesia'); });
+  }
+  function episodes(show) {
+    return itunes('lookup?id=' + encodeURIComponent(show.id) + '&media=podcast&entity=podcastEpisode&limit=50').then(function (j) {
+      var rs = j.results || [], head = rs.filter(function (r) { return r.kind === 'podcast' || r.wrapperType === 'track'; })[0];
+      if (head) { var n = normShow(head); show.name = n.name || show.name; show.artist = n.artist || show.artist; show.art = n.art || show.art; show.genre = n.genre; }
+      return rs.filter(function (r) { return r.wrapperType === 'podcastEpisode' || r.kind === 'podcast-episode'; }).map(function (r) { return normEp(r, show); }).filter(function (e) { return e.url; });
+    });
+  }
+
+  /* ---------- util tampilan ---------- */
+  function fmt(s) { s = Math.max(0, Math.floor(s || 0)); var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x; }
+  function durLabel(s) { if (!s) return ''; var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? h + ' j ' + m + ' m' : m + ' menit'; }
+  function art(u, cls) { return u ? '<img ' + (cls ? 'class="' + cls + '" ' : '') + 'src="' + E(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer"/>' : '<div class="ph"></div>'; }
+  function isSub(id) { return S.subs.some(function (x) { return x.id === id; }); }
+  function showRow(s) { return '<div class="pi" data-show="' + E(s.id) + '">' + art(s.art) + '<div class="t"><b>' + E(s.name) + '</b><span>' + E(s.artist) + (s.genre ? ' · ' + E(s.genre) : '') + '</span></div>' + (isSub(s.id) ? '<span class="lab ok">Berlangganan</span>' : '') + '</div>'; }
+  var TABS = [['explore', 'Jelajahi'], ['subs', 'Langganan'], ['player', 'Pemutar']];
+  function renderTabs() { $('tabs').innerHTML = TABS.map(function (t) { return '<button data-t="' + t[0] + '"' + (t[0] === (nav.tab === 'show' ? nav.back : nav.tab) ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join(''); }
+  function go(t) { nav.tab = t; renderTabs(); render(); }
+
+  /* ---------- halaman ---------- */
+  function render() { ({ explore: vExplore, subs: vSubs, show: vShow, player: vPlayer })[nav.tab](); updateMini(); }
+  function vExplore() {
+    var list = nav.results || nav.top, title = nav.results ? 'Hasil untuk “' + E(nav.q) + '”' : 'Populer di Indonesia';
+    $('view').innerHTML = '<div class="sr"><input class="input grow" id="q" type="search" placeholder="Cari podcast…" value="' + E(nav.q) + '" aria-label="Cari podcast"/><button class="btn pri" id="qgo" type="button">Cari</button></div>' +
+      '<div class="chips">' + GENRES.map(function (g) { return '<button class="chip" data-g="' + E(g) + '">' + E(g) + '</button>'; }).join('') + '</div>' +
+      '<div class="card mt"><h2>' + title + '</h2>' + (nav.busy ? '<div class="empty piner-loading"><span class="piner-loader pl-md"></span><span>Memuat…</span></div>' : nav.err ? '<div class="empty">' + E(nav.err) + '</div>' : list && list.length ? list.map(showRow).join('') : list ? '<div class="empty">Tidak ada hasil.</div>' : '<div class="empty piner-loading"><span class="piner-loader pl-md"></span><span>Memuat…</span></div>') + '</div>';
+  }
+  function vSubs() {
+    $('view').innerHTML = '<div class="card"><h2>Langganan Anda</h2>' + (S.subs.length ? S.subs.map(showRow).join('') : '<div class="empty">Belum ada langganan. Buka sebuah podcast lalu ketuk <b>Berlangganan</b>.</div>') + '</div>';
+  }
+  function vShow() {
+    var s = nav.show, eps = nav.eps[s.id], v = '<button class="btn sm ghost" id="bk" type="button">‹ Kembali</button><div class="card mt"><div class="hd">' + art(s.art) + '<div style="min-width:0"><h2>' + E(s.name) + '</h2><div class="sub">' + E(s.artist) + (s.genre ? ' · ' + E(s.genre) : '') + '</div><button class="btn ' + (isSub(s.id) ? '' : 'pri') + ' sm mt2" id="sub" type="button">' + (isSub(s.id) ? '✓ Berlangganan' : '+ Berlangganan') + '</button></div></div></div><div class="card mt"><h2>Episode</h2>';
+    if (!eps) v += nav.err ? '<div class="empty">' + E(nav.err) + '</div>' : '<div class="empty piner-loading"><span class="piner-loader pl-md"></span><span>Memuat episode…</span></div>';
+    else if (!eps.length) v += '<div class="empty">Tidak ada episode yang bisa diputar langsung.</div>';
+    else v += eps.map(function (e) {
+      var d = S.done[e.id], p = S.pos[e.id], playing = cur && cur.id === e.id;
+      return '<div class="ep' + (d ? ' done' : '') + '"><b>' + (!d && !p ? '<span class="new"></span>' : '') + E(e.title) + '</b><div class="m">' + E(AO.date(e.date)) + (e.dur ? ' · ' + E(durLabel(e.dur)) : '') + (p && !d ? ' · lanjut dari ' + fmt(p) : '') + (d ? ' · selesai' : '') + '</div>' + (e.desc ? '<p>' + E(e.desc.slice(0, 220)) + (e.desc.length > 220 ? '…' : '') + '</p>' : '') + '<button class="btn sm pri" data-play="' + E(e.id) + '">' + (playing && !au.paused ? '⏸ Jeda' : p && !d ? '▶ Lanjutkan' : '▶ Putar') + '</button></div>';
+    }).join('');
+    $('view').innerHTML = v + '</div>';
+  }
+  function vPlayer() {
+    if (!cur) { $('view').innerHTML = '<div class="card empty"><div style="font-size:34px">🎧</div><p><b>Belum ada episode diputar</b></p><p class="sub">Cari podcast di tab Jelajahi, lalu putar sebuah episode.</p></div>'; return; }
+    $('view').innerHTML = '<div class="card np">' + art(cur.art || cur.show.art) + '<h2>' + E(cur.title) + '</h2><div class="sub mt2">' + E(cur.show.name) + '</div>' +
+      '<input type="range" id="sk" min="0" max="1000" value="0" aria-label="Posisi"/><div class="tm"><span id="tc">0:00</span><span id="td">0:00</span></div>' +
+      '<div class="ctl"><button class="btn" id="b15" type="button" aria-label="Mundur 15 detik">⏪ 15</button><button class="btn pri play" id="pp" type="button" aria-label="Putar atau jeda">▶</button><button class="btn" id="f30" type="button" aria-label="Maju 30 detik">30 ⏩</button></div>' +
+      '<div class="row wrapx mt" style="justify-content:center"><button class="btn sm" id="spd" type="button">Kecepatan ' + S.speed + '×</button><button class="btn sm" id="slp" type="button">' + sleepLabel() + '</button></div>' +
+      (cur.desc ? '<p class="sub mt" style="text-align:left;line-height:1.5">' + E(cur.desc.slice(0, 600)) + (cur.desc.length > 600 ? '…' : '') + '</p>' : '') + '</div>';
+    tick(true);
+  }
+  function sleepLabel() { return sleepAt ? '😴 Timer: ' + Math.max(1, Math.ceil((sleepAt - Date.now()) / 60000)) + ' mnt' : '😴 Timer tidur'; }
+
+  /* ---------- pemutar ---------- */
+  function play(ep) {
+    if (!ep.url) { AO.toast('Episode ini tidak punya tautan audio.', true); return; }
+    if (cur && cur.id === ep.id) { au.paused ? au.play().catch(fail) : au.pause(); return; }
+    saveNow(); cur = ep; pendingSeek = S.done[ep.id] ? 0 : (S.pos[ep.id] || 0);
+    au.src = ep.url; au.playbackRate = S.speed; S.last = ep; save();
+    au.play().catch(fail); setSession(); updateMini(); if (nav.tab === 'player') render();
+  }
+  function fail(e) { if (e && e.name === 'AbortError') return; AO.toast('Episode tidak bisa diputar. Coba episode lain atau periksa koneksi.', true); }
+  function saveNow() { if (cur && au.currentTime > 5 && isFinite(au.duration)) { if (au.duration - au.currentTime < 20) { S.done[cur.id] = 1; delete S.pos[cur.id]; } else S.pos[cur.id] = Math.floor(au.currentTime); save(); } }
+  function tick(force) {
+    if (!cur) return; var d = au.duration, t = au.currentTime, ok = isFinite(d) && d > 0;
+    var sk = $('sk'); if (sk && (force || document.activeElement !== sk)) sk.value = ok ? Math.round(t / d * 1000) : 0;
+    if ($('tc')) { $('tc').textContent = fmt(t); $('td').textContent = ok ? fmt(d) : (cur.dur ? fmt(cur.dur) : '0:00'); }
+    $('mpg').style.width = ok ? (t / d * 100) + '%' : '0';
+    var pp = $('pp'); if (pp) pp.textContent = au.paused ? '▶' : '⏸'; $('mplay').textContent = au.paused ? '▶' : '⏸';
+  }
+  function updateMini() {
+    var m = $('mini'); m.classList.toggle('on', !!cur && nav.tab !== 'player'); if (!cur) return;
+    $('mart').innerHTML = art(cur.art || cur.show.art); $('mt').textContent = cur.title; $('ms').textContent = cur.show.name; tick();
+  }
+  function setSession() {
+    if (!('mediaSession' in navigator) || !cur || !window.MediaMetadata) return;
+    try { navigator.mediaSession.metadata = new MediaMetadata({ title: cur.title, artist: cur.show.name, album: 'Podcast', artwork: (cur.art || cur.show.art) ? [{ src: cur.art || cur.show.art, sizes: '512x512' }] : [] }); } catch (e) {}
+    var h = function (n, f) { try { navigator.mediaSession.setActionHandler(n, f); } catch (e) {} };
+    h('play', function () { au.play().catch(fail); }); h('pause', function () { au.pause(); });
+    h('seekbackward', function () { skip(-15); }); h('seekforward', function () { skip(30); });
+    h('seekto', function (d) { if (d && d.seekTime != null) au.currentTime = d.seekTime; });
+  }
+  function skip(n) { if (!cur) return; au.currentTime = Math.max(0, Math.min(isFinite(au.duration) ? au.duration : 1e9, au.currentTime + n)); tick(true); }
+  P.play = play; P.skip = skip;
+  au.addEventListener('loadedmetadata', function () { if (pendingSeek > 0 && pendingSeek < au.duration - 10) au.currentTime = pendingSeek; pendingSeek = 0; au.playbackRate = S.speed; tick(true); });
+  au.addEventListener('timeupdate', function () {
+    tick(); var now = Date.now();
+    if (cur && now - lastSave > 5000) { lastSave = now; saveNow(); }
+    if (sleepAt && now >= sleepAt) { sleepAt = 0; au.pause(); AO.toast('Timer tidur: pemutaran dihentikan'); if ($('slp')) $('slp').textContent = sleepLabel(); }
+  });
+  au.addEventListener('play', function () { tick(); if (nav.tab === 'show') vShow(); });
+  au.addEventListener('pause', function () { tick(); saveNow(); if (nav.tab === 'show') vShow(); });
+  au.addEventListener('ended', function () { if (cur) { S.done[cur.id] = 1; delete S.pos[cur.id]; save(); } tick(); if (nav.tab === 'show') vShow(); });
+  au.addEventListener('error', function () { if (cur && au.src) fail(); });
+  window.addEventListener('pagehide', saveNow);
+
+  /* ---------- aksi ---------- */
+  function openShow(s, from) { nav.show = s; nav.back = from || nav.tab; nav.tab = 'show'; nav.err = ''; renderTabs(); render(); if (!nav.eps[s.id]) loadEps(s); }
+  function loadEps(s) {
+    episodes(s).then(function (eps) { nav.eps[s.id] = eps; nav.err = ''; }).catch(function () { nav.err = 'Gagal memuat episode. Periksa koneksi internet.'; }).then(function () { if (nav.tab === 'show' && nav.show && nav.show.id === s.id) { vShow(); } });
+  }
+  function doSearch(term) {
+    term = String(term || '').trim(); if (!term) { nav.results = null; nav.q = ''; return render(); }
+    nav.q = term; nav.busy = true; nav.err = ''; render();
+    return search(term).then(function (r) { nav.results = r; }).catch(function () { nav.err = 'Pencarian gagal. Periksa koneksi internet.'; }).then(function () { nav.busy = false; if (nav.tab === 'explore') render(); });
+  }
+  P.search = doSearch; P.openShow = openShow;
+  function toggleSub(s) {
+    if (isSub(s.id)) S.subs = S.subs.filter(function (x) { return x.id !== s.id; }); else S.subs.push({ id: s.id, name: s.name, artist: s.artist, art: s.art, genre: s.genre || '' });
+    save(); if (nav.tab === 'show') vShow();
+  }
+  function findShow(id) { return (nav.results || []).concat(nav.top || [], S.subs).filter(function (x) { return x.id === id; })[0]; }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-t],[data-show],[data-g],[data-play],button[id],#mini'); if (!el) return; var ds = el.dataset;
+    if (ds.t) return go(ds.t);
+    if (ds.g) { nav.q = ds.g; return doSearch(ds.g); }
+    if (ds.show) { var s = findShow(ds.show); if (s) openShow(s, nav.tab); return; }
+    if (ds.play) { var ep = (nav.eps[nav.show.id] || []).filter(function (x) { return x.id === ds.play; })[0]; if (ep) { play(ep); if (nav.tab === 'show') vShow(); } return; }
+    switch (el.id) {
+      case 'qgo': return doSearch($('q').value); case 'bk': return go(nav.back || 'explore'); case 'sub': return toggleSub(nav.show);
+      case 'pp': case 'mplay': if (cur) { au.paused ? au.play().catch(fail) : au.pause(); } return;
+      case 'b15': case 'mback': return skip(-15); case 'f30': return skip(30);
+      case 'spd': S.speed = SPEEDS[(SPEEDS.indexOf(S.speed) + 1) % SPEEDS.length]; au.playbackRate = S.speed; save(); $('spd').textContent = 'Kecepatan ' + S.speed + '×'; return;
+      case 'slp': var o = [0, 15, 30, 60], cm = sleepAt ? Math.round((sleepAt - Date.now()) / 60000) : 0, nx = cm > 45 ? 0 : cm > 20 ? 60 : cm > 5 ? 30 : cm > 0 ? 0 : 15;
+        sleepAt = nx ? Date.now() + nx * 60000 : 0; $('slp').textContent = sleepLabel(); return AO.toast(nx ? 'Berhenti otomatis dalam ' + nx + ' menit' : 'Timer tidur dimatikan');
+      case 'mini': return go('player');
+    }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'q') doSearch(e.target.value); });
+  document.addEventListener('input', function (e) { if (e.target.id === 'sk' && isFinite(au.duration)) { au.currentTime = au.duration * e.target.value / 1000; tick(); } });
+
+  /* ---------- mulai ---------- */
+  au.playbackRate = S.speed;
+  if (S.last && S.last.url) { cur = S.last; pendingSeek = S.pos[cur.id] || 0; au.src = cur.url; au.preload = 'metadata'; }
+  renderTabs(); render();
+  nav.busy = true; render();
+  topChart().then(function (r) { nav.top = r; }).catch(function () { nav.err = 'Tidak dapat memuat podcast. Periksa koneksi internet.'; }).then(function () { nav.busy = false; if (nav.tab === 'explore') render(); });
+  window.addEventListener('online', function () { $('net').textContent = ''; }); window.addEventListener('offline', function () { $('net').textContent = 'Offline'; });
+  if (navigator.onLine === false) $('net').textContent = 'Offline';
+})();
+</script></body></html>

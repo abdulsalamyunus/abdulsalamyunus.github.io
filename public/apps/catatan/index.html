@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="/apps/_shared/app.css"/>
 <style>.mood{font-size:22px;background:var(--card2);border:2px solid transparent;border-radius:12px;padding:4px 9px;cursor:pointer}.mood.on{border-color:var(--ac)}
 .entry{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin-top:10px}.entry p{margin:6px 0 0;white-space:pre-wrap;word-break:break-word}
-.local h4{margin:0 0 4px}.quote{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:0}.quote p{margin:4px 0 0;font-size:15px;font-style:italic}.mic.rec{background:var(--bad);color:#fff;border-color:transparent}</style></head>
+.local h4{margin:0 0 4px}.quote{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:0}.quote p{margin:4px 0 0;font-size:15px;font-style:italic}.mic.rec{background:var(--bad);color:#fff;border-color:transparent}</style><link rel="stylesheet" href="../../assets/piner/piner-loader.css"></head>
 <body><div class="wrap">
  <div class="row sp wrapx"><div class="seg" id="tabs"><button data-t="jurnal" class="on">Jurnal Pesaner</button><button data-t="lokal">Catatan lokal</button></div></div>
  <div id="view" class="mt"></div>
@@ -38,7 +38,7 @@
  function list(){
   var el=$('jl'); if(!el) return; var s=q.trim().toLowerCase();
   var f=entries.filter(function(e){return (!fm||e.mood===fm)&&(!s||String(e.content).toLowerCase().indexOf(s)>-1)});
-  el.innerHTML=f.length?f.map(function(e){return '<div class="entry"><div class="row sp"><span class="sub">'+(e.mood?e.mood+' ':'')+AO.date(e.createdAt,true)+'</span><span class="row"><button class="btn sm" data-pdf="'+E(e.id)+'">PDF</button><button class="btn sm" data-ed="'+E(e.id)+'">Ubah</button><button class="btn sm bad" data-del="'+E(e.id)+'">Hapus</button></span></div><p>'+E(e.content)+'</p></div>'}).join(''):'<div class="empty">'+(loading?'Memuat…':(entries.length?'Tidak ada jurnal yang cocok.':'Belum ada jurnal.'))+'</div>';
+  el.innerHTML=f.length?f.map(function(e){return '<div class="entry"><div class="row sp"><span class="sub">'+(e.mood?e.mood+' ':'')+AO.date(e.createdAt,true)+'</span><span class="row"><button class="btn sm" data-pdf="'+E(e.id)+'">PDF</button><button class="btn sm" data-ed="'+E(e.id)+'">Ubah</button><button class="btn sm bad" data-del="'+E(e.id)+'">Hapus</button></span></div><p>'+E(e.content)+'</p></div>'}).join(''):'<div class="empty">'+(loading?'<span class="piner-loading"><span class="piner-loader pl-md"></span><span>Memuat…</span></span>':(entries.length?'Tidak ada jurnal yang cocok.':'Belum ada jurnal.'))+'</div>';
   el.onclick=function(ev){var b=ev.target.closest('button');if(!b)return; if(b.dataset.pdf)exportPdf(entries.filter(function(e){return String(e.id)===b.dataset.pdf}),'Jurnal');else if(b.dataset.ed)openEdit(b.dataset.ed); else if(b.dataset.del)del(b.dataset.del)};
   var m=$('jmore'); if(m) m.hidden=!hasMore||!!(q||fm); var jc=$('jc'); if(jc) jc.textContent=f.length+' jurnal'+(hasMore?' (dimuat sebagian)':'');
  }

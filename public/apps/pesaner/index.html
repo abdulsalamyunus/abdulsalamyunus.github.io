@@ -1598,7 +1598,7 @@ html:not(.cute-dark) #btn-load-more-feed{background:linear-gradient(135deg,var(-
 </style>
 <style id="os-embed-css">#pf-back-chat{position:sticky;top:0;z-index:30;display:inline-flex;align-items:center;gap:6px;margin:8px 0 0 10px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:800;background:rgba(255,255,255,.92);color:#0F2C7A;border:1px solid rgba(15,44,122,.18);box-shadow:0 4px 12px rgba(0,0,0,.12)}html[data-ctx="settings"] #pf-back-chat{display:none}</style>
 <style id="os-nologin-css">#os-nologin{display:none}html[data-ctx="pesan"]:not(.has-session) #app-login{display:none!important}html[data-ctx="pesan"]:not(.has-session) #os-nologin{display:flex;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;padding:24px;background:#F6F8FF;color:#0F2C7A;font-family:inherit}#os-nologin button{border:0;border-radius:14px;padding:11px 20px;font-weight:800;background:#2563EB;color:#fff;cursor:pointer;font-size:14px}#os-nologin p{margin:0;color:#475569;font-size:13px;max-width:280px}</style>
-</head>
+<link rel="stylesheet" href="../../assets/piner/piner-loader.css"></head>
 <body class="text-on-surface">
 <script type="module">
   // Import the functions you need from the SDKs you need
@@ -1662,7 +1662,7 @@ html:not(.cute-dark) #btn-load-more-feed{background:linear-gradient(135deg,var(-
       <button onclick="showRegisterModal()" class="text-primary text-sm font-semibold hover:underline" data-i18n="link_to_register">Belum punya akun? Daftar</button>
     </div>
     <div id="login-loading" class="hidden mt-4 flex justify-center">
-      <div class="spinner"></div>
+      <div class="piner-loader"></div>
     </div>
   </div>
 </div>
@@ -1750,7 +1750,7 @@ html:not(.cute-dark) #btn-load-more-feed{background:linear-gradient(135deg,var(-
             <button class="tab-btn active" id="ptab-posts" onclick="switchProfileTab('posts')" data-i18n="label_posts">Posts</button>
             <button class="tab-btn" id="ptab-monster" onclick="switchProfileTab('monster')">🐾 Monster</button>
           </div>
-          <div id="profile-posts-loading" class="hidden flex justify-center py-8"><div class="spinner"></div></div>
+          <div id="profile-posts-loading" class="hidden flex justify-center py-8"><div class="piner-loader"></div></div>
           <div id="profile-posts-container" class="space-y-3 mt-4 pb-24"></div>
           <div id="profile-posts-empty" class="hidden text-center py-12 text-on-surface-muted">
             <span class="material-symbols-outlined text-4xl opacity-30">article</span>
@@ -2199,7 +2199,7 @@ html:not(.cute-dark) #btn-load-more-feed{background:linear-gradient(135deg,var(-
             <button type="button" data-k="user" onclick="pnChatTab('user')">💬 Personal<span class="pn-bdg hidden"></span></button>
             <button type="button" data-k="group" onclick="pnChatTab('group')">👥 Grup<span class="pn-bdg hidden"></span></button>
           </div>
-          <div id="chat-list-loading" class="flex justify-center py-10"><div class="spinner"></div></div>
+          <div id="chat-list-loading" class="flex justify-center py-10"><div class="piner-loader"></div></div>
           <div id="chat-list-container" class="space-y-1"></div>
           <div id="chat-list-empty" class="hidden text-center py-14 text-on-surface-muted">
             <span class="material-symbols-outlined text-5xl mb-3 opacity-30">chat_bubble</span>
@@ -2224,7 +2224,7 @@ html:not(.cute-dark) #btn-load-more-feed{background:linear-gradient(135deg,var(-
           </div>
           <div class="chat-scroll-wrap">
             <div id="chat-scroll" class="chat-scroll" onscroll="onThreadScroll('chat')">
-              <div id="chat-messages-loading" class="flex justify-center py-6"><div class="spinner"></div></div>
+              <div id="chat-messages-loading" class="flex justify-center py-6"><div class="piner-loader"></div></div>
               <button id="btn-load-more-chat" onclick="loadMoreChatMessages()" class="hidden btn-outline text-xs py-1.5 px-4 mx-auto block mb-3" data-i18n="btn_load_more_chat">Muat pesan sebelumnya</button>
               <div id="chat-messages" class="flex flex-col gap-2 pb-4"></div>
             </div>
@@ -2287,7 +2287,7 @@ html:not(.cute-dark) #btn-load-more-feed{background:linear-gradient(135deg,var(-
           </div>
           <div class="chat-scroll-wrap">
             <div id="group-scroll" class="chat-scroll" onscroll="onThreadScroll('group')">
-              <div id="group-messages-loading" class="flex justify-center py-6"><div class="spinner"></div></div>
+              <div id="group-messages-loading" class="flex justify-center py-6"><div class="piner-loader"></div></div>
               <button id="btn-load-more-group" onclick="loadMoreGroupMessages()" class="hidden btn-outline text-xs py-1.5 px-4 mx-auto block mb-3">Muat pesan sebelumnya</button>
               <div id="group-messages" class="flex flex-col gap-2 pb-4"></div>
             </div>
@@ -2453,7 +2453,7 @@ html:not(.cute-dark) #btn-load-more-feed{background:linear-gradient(135deg,var(-
       <button onclick="closeEditProfileModal()" class="btn-outline flex-1 text-sm py-2" data-i18n="btn_cancel">Batal</button>
       <button onclick="saveProfile()" id="btn-save-profile" class="btn-primary flex-1 text-sm py-2" data-i18n="btn_save">Simpan</button>
     </div>
-    <div id="edit-loading" class="hidden flex justify-center mt-3"><div class="spinner"></div></div>
+    <div id="edit-loading" class="hidden flex justify-center mt-3"><div class="piner-loader"></div></div>
   </div>
 </div>
 
@@ -2467,7 +2467,7 @@ html:not(.cute-dark) #btn-load-more-feed{background:linear-gradient(135deg,var(-
       </button>
     </div>
     <input type="text" id="new-chat-search" placeholder="Cari nama atau username..." data-i18n-placeholder="chat_search_placeholder" autocomplete="off" oninput="searchNewChatUsers()"/>
-    <div id="new-chat-loading" class="hidden flex justify-center py-6"><div class="spinner"></div></div>
+    <div id="new-chat-loading" class="hidden flex justify-center py-6"><div class="piner-loader"></div></div>
     <div id="new-chat-results" class="mt-3 space-y-1 max-h-72 overflow-y-auto"></div>
     <div id="new-chat-empty" class="hidden text-center py-8 text-on-surface-muted text-sm" data-i18n="chat_no_user_found">Tidak ada user ditemukan.</div>
   </div>
@@ -2484,7 +2484,7 @@ html:not(.cute-dark) #btn-load-more-feed{background:linear-gradient(135deg,var(-
     </div>
     <input type="text" id="new-group-name" placeholder="Nama grup" autocomplete="off" class="mb-3"/>
     <input type="text" id="new-group-search" placeholder="Cari nama atau username untuk ditambahkan..." autocomplete="off" oninput="searchNewGroupUsers()"/>
-    <div id="new-group-loading" class="hidden flex justify-center py-4"><div class="spinner"></div></div>
+    <div id="new-group-loading" class="hidden flex justify-center py-4"><div class="piner-loader"></div></div>
     <div id="new-group-results" class="mt-2 space-y-1 max-h-40 overflow-y-auto"></div>
     <div id="new-group-selected-wrap" class="hidden mt-3">
       <p class="text-xs font-bold text-on-surface-muted mb-1.5">Anggota terpilih</p>
@@ -2494,7 +2494,7 @@ html:not(.cute-dark) #btn-load-more-feed{background:linear-gradient(135deg,var(-
       <button onclick="closeNewGroupModal()" class="btn-outline text-sm">Batal</button>
       <button onclick="submitCreateGroup()" id="btn-create-group" class="btn-primary text-sm">Buat Grup</button>
     </div>
-    <div id="new-group-submit-loading" class="hidden flex justify-center mt-3"><div class="spinner"></div></div>
+    <div id="new-group-submit-loading" class="hidden flex justify-center mt-3"><div class="piner-loader"></div></div>
   </div>
 </div>
 
@@ -2507,7 +2507,7 @@ html:not(.cute-dark) #btn-load-more-feed{background:linear-gradient(135deg,var(-
         <span class="material-symbols-outlined">close</span>
       </button>
     </div>
-    <div id="group-members-loading" class="flex justify-center py-6"><div class="spinner"></div></div>
+    <div id="group-members-loading" class="flex justify-center py-6"><div class="piner-loader"></div></div>
     <div id="group-members-list" class="space-y-1 max-h-64 overflow-y-auto"></div>
 
     <div class="mt-3 pt-3" style="border-top:1px solid #F3F4F6;">
@@ -2554,7 +2554,7 @@ html:not(.cute-dark) #btn-load-more-feed{background:linear-gradient(135deg,var(-
       <button onclick="closeRegisterModal()" class="btn-outline flex-1 text-sm py-2" data-i18n="btn_cancel">Batal</button>
       <button onclick="handleRegister()" id="btn-register" class="btn-primary flex-1 text-sm py-2" data-i18n="btn_register">Daftar</button>
     </div>
-    <div id="register-loading" class="hidden flex justify-center mt-3"><div class="spinner"></div></div>
+    <div id="register-loading" class="hidden flex justify-center mt-3"><div class="piner-loader"></div></div>
   </div>
 </div>
 
@@ -5005,7 +5005,7 @@ async function loadChatThread(scrollToBottom) {
 async function loadMoreChatMessages() {
   const btn = document.getElementById('btn-load-more-chat');
   btn.disabled = true;
-  btn.textContent = 'Memuat...';
+  btn.innerHTML = '<span class="piner-loader pl-xs"></span> Memuat...';
   try {
     const res = await apiCall('getConversation', { username: currentUser.username, otherUsername: activeChatUsername, offset: chatMessages.length, limit: CHAT_PAGE_SIZE });
     const older = (res.messages || []).map(m => Object.assign({ status: 'sent' }, m));
@@ -5267,7 +5267,7 @@ async function loadGroupThread(scrollToBottom) {
 async function loadMoreGroupMessages() {
   const btn = document.getElementById('btn-load-more-group');
   btn.disabled = true;
-  btn.textContent = 'Memuat...';
+  btn.innerHTML = '<span class="piner-loader pl-xs"></span> Memuat...';
   try {
     const res = await apiCall('getGroupMessages', { groupId: activeGroupId, username: currentUser.username, offset: groupMessages.length, limit: CHAT_PAGE_SIZE });
     const older = (res.messages || []).map(m => Object.assign({ status: 'sent' }, m));

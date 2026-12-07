@@ -11,7 +11,7 @@
 .pill{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--bd);font-size:12.5px;font-weight:700}
 .pill.ok{background:rgba(16,185,129,.18);border-color:var(--ok);color:var(--ok)}
 #msg{text-align:center;max-width:420px;font-size:13px;color:var(--sub);min-height:20px}#msg.err{color:var(--bad)}
-.row2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}</style></head>
+.row2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}</style><link rel="stylesheet" href="../../assets/piner/piner-loader.css"></head>
 <body><div class="wrap">
  <div class="dialbox"><div class="lub"></div>
   <svg id="dial" viewBox="-200 -200 400 400" aria-label="Kompas"><g id="g">
@@ -41,7 +41,7 @@
  // keep letters upright relative to ring: simple (rotate with ring)
  $('lab').innerHTML=l;
  var heading=null,shown=0,active=false,qibla=null,lastAt=0,vibAt=0,timer=null;
- function msg(s,e){$('msg').textContent=s;$('msg').className=e?'err':''}
+ function msg(s,e){var m=$('msg');m.className=e?'err':'';if(/^Mencari/.test(s)){m.innerHTML='<span class="piner-loader pl-xs"></span> ';m.appendChild(document.createTextNode(s))}else m.textContent=s}
  function norm(a){return ((a%360)+360)%360}
  function diff(a,b){var d=norm(a-b);return d>180?d-360:d}
  function render(){

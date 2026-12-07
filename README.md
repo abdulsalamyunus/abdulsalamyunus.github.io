@@ -111,3 +111,30 @@ Satu modul `public/assets/andu-media/media.js` untuk dua aplikasi (IndexedDB `an
 - **Keamanan**: nama berkas tidak pernah dimasukkan lewat `innerHTML`; HTML/JS hanya ditampilkan sebagai teks dan tidak pernah dirender; PDF dibuka dengan tipe dipaksa `application/pdf`; SVG hanya lewat `<img>`.
 - **Tema**: halaman membaca `data-theme` dan variabel `--app-*` / `--accent` dari OS (iframe sama-origin, dipantau lewat `MutationObserver`), jadi ikut mode gelap/terang dan warna aksen OS. Dibuka sendiri di luar OS, ia memakai `prefers-color-scheme`. Berkas ini tidak bergantung pada `apps/_shared/`.
 - **Batas**: kapasitas mengikuti kuota peramban (bar di bawah menampilkan pemakaian; tombol *Jaga data* memanggil `navigator.storage.persist()`). Mengunduh folder utuh belum ada (unduh berkas di dalamnya). Data terikat ke peramban dan perangkat itu; menghapus data situs menghapus Berkas juga.
+
+## Browser
+
+`public/apps/browser/index.html` (iframe `#appEmbedExt`): bilah alamat, mundur/maju (riwayat sendiri), muat ulang, penanda dan riwayat (localStorage `andu_browser_bm`, `andu_browser_hist`), pintasan ekosistem. Hanya `http(s)`; halaman satu origin dengan OS dimuat dengan sandbox tanpa `allow-same-origin`. Pencarian dibuka di tab baru (mesin pencari menolak di-frame). Situs yang menolak di-frame (daftar `NOFRAME`) menampilkan tombol buka di tab baru.
+
+## Kesehatan
+
+`public/apps/kesehatan/index.html` (iframe, tema mengikuti OS). Pelacak air (target bawaan ±30 ml/kg), log tidur (melewati tengah malam), berat badan + BMI (ambang Asia-Pasifik/Kemenkes: <18,5 kurus, ≤25 normal, ≤27 gemuk, >27 obesitas) dengan grafik, kebutuhan kalori (Mifflin-St Jeor × aktivitas; batas bawah 1200/1500 kkal untuk tujuan menurunkan berat), dan catatan tekanan darah (kategori dewasa menurut rujukan AHA; angka sangat tinggi menyarankan bantuan medis). Semua data di `localStorage` kunci `andu_health_v1` (per perangkat/peramban, tidak dikirim ke server); tersedia ekspor JSON dan hapus semua. Bukan alat diagnosis.
+
+## Podcast
+
+`public/apps/podcast/index.html` (iframe). Direktori dan episode dari **Apple iTunes Search/Lookup API** (tanpa kunci; `fetch`, dengan cadangan JSONP bila diblokir CORS) dan daftar populer dari `rss.applemarketingtools.com`. Audio diputar langsung dari server pemilik podcast lewat `<audio>` (tautan `http://` dinaikkan ke `https://`; episode tanpa tautan audio tidak ditampilkan). Langganan, posisi per episode, tanda selesai, dan kecepatan disimpan di `localStorage` kunci `andu_pod_v1`. Kontrol layar kunci lewat Media Session. Pemutaran tetap berjalan saat jendela app ditutup selama iframe tidak diganti app lain; pemutaran ini tidak otomatis menghentikan Musik OS.
+
+## Ikon OS
+
+`public/icons/os-*.png`, `apple-touch-icon.png`, dan `public/favicon.png` dibuat untuk andu OS (dipakai kartu "Pasang andu OS", favicon, dan manifest).
+
+## Loader Piner (animasi loading maskot)
+
+Semua loading di andu OS memakai maskot Piner (`public/assets/piner/piner-loader.css` + `piner-loader.webp`).
+Pakai: `<span class="piner-loader"></span>` (ukuran `pl-xs` · `pl-sm` · `pl-md` · bawaan · `pl-lg`), atau dengan teks:
+`<div class="piner-loading"><span class="piner-loader pl-md"></span><span>Memuat…</span></div>`.
+Gambar dirujuk relatif dari berkas CSS, jadi aman di base path mana pun. Animasi mati otomatis bila perangkat memakai "reduce motion".
+
+Yang sudah memakainya: loader aplikasi iframe di OS (`#embedLoader`), sinkronisasi Musik, Kamera/Galeri (`.am-busy`),
+Pesaner (semua `.spinner` + tombol "muat lebih"), Podcast (daftar populer, hasil cari, episode), Progita (overlay, daftar, tabel, ikon AI), Capata (pengganti skeleton),
+Dompet, Catatan, Terjemahan, Peta, Kompas, dan Browser.

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="robots" content="noindex, nofollow"/><title>Kesehatan — andu OS</title>
+<link rel="stylesheet" href="/apps/_shared/app.css"/>
+<style>
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.grid2{grid-template-columns:1fr}}
+.tile{cursor:pointer;min-height:96px}
+.tile small{display:block;color:var(--sub);font-size:11.5px;font-weight:700;letter-spacing:.02em}
+.tile b{display:block;font-size:22px;margin-top:2px;line-height:1.15}
+.tile .bar{margin-top:8px}
+.lab{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;background:var(--card2);border:1px solid var(--bd)}
+.lab.ok{background:rgba(16,185,129,.16);border-color:var(--ok);color:var(--ok)}
+.lab.warn{background:rgba(245,158,11,.16);border-color:#f59e0b;color:#f59e0b}
+.lab.bad{background:rgba(244,63,94,.16);border-color:var(--bad);color:var(--bad)}
+.big{font-size:34px;font-weight:800;line-height:1.1}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.quick .btn{flex:1;min-width:62px}
+.li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--bd)}
+.li:last-child{border-bottom:0}
+.li .x{margin-left:auto}
+.chart{width:100%;height:auto;display:block;margin-top:8px}
+.chart text{fill:var(--sub);font-size:9px;font-family:inherit}
+.chart .bar1{fill:var(--ac)}.chart .tg{stroke:var(--ok);stroke-dasharray:3 3;stroke-width:1}
+.chart .ln{fill:none;stroke:var(--ac);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.chart .dt{fill:var(--ac)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+h2 small{font-weight:600;color:var(--sub);font-size:11.5px;margin-left:6px}
+</style></head>
+<body><div class="wrap">
+ <div class="row sp wrapx"><div class="seg" id="tabs"></div></div>
+ <div id="view" class="mt"></div>
+ <p class="hint mt">Catatan kesehatan ini hanya untuk pemantauan pribadi dan bukan diagnosis atau pengganti nasihat dokter. Data disimpan di perangkat ini saja (tidak dikirim ke server).</p>
+</div>
+<script src="/apps/_shared/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); }, E = AO.esc;
+  var KEY = 'andu_health_v1';
+  var TABS = [['ring', 'Ringkasan'], ['air', 'Air'], ['tidur', 'Tidur'], ['tubuh', 'Tubuh'], ['tensi', 'Tensi']];
+  var ACT = [[1.2, 'Jarang bergerak'], [1.375, 'Olahraga ringan 1–3×/minggu'], [1.55, 'Olahraga sedang 3–5×/minggu'], [1.725, 'Olahraga berat 6–7×/minggu']];
+  var D = load(), tab = 'ring';
+  var H = window.AndaHealth = {};
+
+  /* ---------- data ---------- */
+  function blank() { return { v: 1, profile: { tinggi: '', umur: '', jk: 'p', aktif: 1.375, tujuan: 'jaga' }, airTarget: 0, air: {}, tidur: {}, berat: [], tensi: [] }; }
+  function load() { try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.v === 1) { var b = blank(); Object.keys(b).forEach(function (k) { if (d[k] === undefined) d[k] = b[k]; }); return d; } } catch (e) {} return blank(); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { AO.toast('Penyimpanan penuh atau diblokir.', true); } }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function dkey(dt) { dt = dt || new Date(); return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
+  function lastDays(n) { var o = [], t = new Date(); t.setHours(12, 0, 0, 0); for (var i = n - 1; i >= 0; i--) { var d = new Date(t); d.setDate(t.getDate() - i); o.push(dkey(d)); } return o; }
+  function num(v) { var n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : NaN; }
+  function fmtDate(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }); }
+  function fmtDur(min) { return Math.floor(min / 60) + ' j ' + (min % 60) + ' m'; }
+
+  /* ---------- hitungan ---------- */
+  function bmi(kg, cm) { var m = cm / 100; return kg / (m * m); }
+  function bmiCat(b) {   // ambang Asia-Pasifik / Kemenkes RI
+    if (b < 18.5) return ['Kurus', 'warn']; if (b <= 25) return ['Normal', 'ok']; if (b <= 27) return ['Gemuk', 'warn']; return ['Obesitas', 'bad'];
+  }
+  function idealRange(cm) { var m = cm / 100; return [18.5 * m * m, 25 * m * m]; }
+  function bmr(p, kg) { var base = 10 * kg + 6.25 * p.tinggi - 5 * p.umur; return Math.round(p.jk === 'l' ? base + 5 : base - 161); }   // Mifflin-St Jeor
+  function kalori(p, kg) {
+    var b = bmr(p, kg), tdee = Math.round(b * p.aktif), floor = p.jk === 'l' ? 1500 : 1200;
+    var t = p.tujuan === 'turun' ? Math.max(tdee - 500, floor) : p.tujuan === 'naik' ? tdee + 300 : tdee;
+    return { bmr: b, tdee: tdee, target: t, floor: floor };
+  }
+  function bpCat(s, d) {   // kategori tekanan darah dewasa (rujukan AHA)
+    if (s > 180 || d > 120) return ['Sangat tinggi — segera cari bantuan medis', 'bad'];
+    if (s >= 140 || d >= 90) return ['Tinggi (tahap 2)', 'bad'];
+    if (s >= 130 || d >= 80) return ['Tinggi (tahap 1)', 'warn'];
+    if (s >= 120 && d < 80) return ['Meningkat', 'warn'];
+    if (s < 90 || d < 60) return ['Rendah', 'warn'];
+    return ['Normal', 'ok'];
+  }
+  function sleepMin(from, to) {
+    var f = /^(\d{2}):(\d{2})$/.exec(from), t = /^(\d{2}):(\d{2})$/.exec(to); if (!f || !t) return NaN;
+    var a = +f[1] * 60 + +f[2], b = +t[1] * 60 + +t[2]; if (b <= a) b += 1440; return b - a;
+  }
+  function lastWeight() { return D.berat.length ? D.berat[D.berat.length - 1] : null; }
+  function waterTarget() { if (D.airTarget > 0) return D.airTarget; var w = lastWeight(); return w ? Math.round(w.kg * 30 / 50) * 50 : 2000; }
+  function waterToday() { return (D.air[dkey()] || []).reduce(function (s, x) { return s + x.ml; }, 0); }
+  function avgSleep(n) { var v = lastDays(n).map(function (k) { return D.tidur[k] ? D.tidur[k].dur : null; }).filter(function (x) { return x !== null; }); return v.length ? Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null; }
+  H.bmi = bmi; H.bmiCat = bmiCat; H.bmr = bmr; H.kalori = kalori; H.bpCat = bpCat; H.sleepMin = sleepMin; H.idealRange = idealRange;
+
+  /* ---------- grafik SVG ---------- */
+  function bars(keys, vals, target, unit) {
+    var W = 300, Hh = 110, pl = 4, bw = (W - pl * 2) / keys.length, max = Math.max.apply(null, vals.concat([target || 0, 1])) * 1.1, s = '';
+    keys.forEach(function (k, i) {
+      var h = Math.round((vals[i] / max) * 78), x = pl + i * bw + bw * 0.18, w = bw * 0.64;
+      s += '<rect class="bar1" x="' + x.toFixed(1) + '" y="' + (88 - h) + '" width="' + w.toFixed(1) + '" height="' + h + '" rx="4"/>' +
+        '<text x="' + (x + w / 2).toFixed(1) + '" y="104" text-anchor="middle">' + E(fmtDate(k).split(' ')[0]) + '</text>';
+      if (vals[i] > 0) s += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (84 - h) + '" text-anchor="middle">' + E(unit(vals[i])) + '</text>';
+    });
+    if (target) { var ty = 88 - Math.round((target / max) * 78); s += '<line class="tg" x1="0" x2="' + W + '" y1="' + ty + '" y2="' + ty + '"/>'; }
+    return '<svg class="chart" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Grafik 7 hari">' + s + '</svg>';
+  }
+  function line(points) {   // [{d:'YYYY-MM-DD', v:number}]
+    if (points.length < 2) return '<div class="empty" style="padding:14px">Catat minimal 2 kali untuk melihat grafik.</div>';
+    var W = 300, Hh = 110, vs = points.map(function (p) { return p.v; }), mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs), r = (mx - mn) || 1, pts = [];
+    var d = points.map(function (p, i) { var x = 10 + (i / (points.length - 1)) * (W - 20), y = 90 - ((p.v - mn) / r) * 70; pts.push([x, y]); return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }).join(' ');
+    return '<svg class="chart" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Grafik berat badan"><path class="ln" d="' + d + '"/>' +
+      pts.map(function (p) { return '<circle class="dt" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3"/>'; }).join('') +
+      '<text x="10" y="104">' + E(fmtDate(points[0].d)) + '</text><text x="' + (W - 10) + '" y="104" text-anchor="end">' + E(fmtDate(points[points.length - 1].d)) + '</text>' +
+      '<text x="10" y="12">' + mx.toFixed(1) + '</text><text x="10" y="98" dy="-6">' + mn.toFixed(1) + '</text></svg>';
+  }
+
+  /* ---------- tampilan ---------- */
+  function setTab(t) { tab = t; renderTabs(); render(); }
+  function renderTabs() { $('tabs').innerHTML = TABS.map(function (t) { return '<button data-t="' + t[0] + '"' + (t[0] === tab ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join(''); }
+  function render() { ({ ring: vRing, air: vAir, tidur: vTidur, tubuh: vTubuh, tensi: vTensi })[tab](); }
+
+  function vRing() {
+    var tg = waterTarget(), w = waterToday(), pct = Math.min(100, Math.round(w / tg * 100)), sl = D.tidur[dkey()] || null, avg = avgSleep(7), lw = lastWeight(), p = D.profile;
+    var bm = (lw && num(p.tinggi) > 0) ? bmi(lw.kg, +p.tinggi) : null, bc = bm ? bmiCat(bm) : null;
+    var kal = (lw && num(p.tinggi) > 0 && num(p.umur) > 0) ? kalori(p, lw.kg) : null, lt = D.tensi.length ? D.tensi[D.tensi.length - 1] : null, tc = lt ? bpCat(lt.s, lt.d) : null;
+    $('view').innerHTML = '<div class="grid2">' +
+      '<div class="card tile" data-go="air"><small>💧 AIR HARI INI</small><b>' + w + ' <span class="sub">/ ' + tg + ' ml</span></b><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
+      '<div class="card tile" data-go="tidur"><small>😴 TIDUR</small><b>' + (sl ? fmtDur(sl.dur) : '—') + '</b><span class="sub">' + (avg !== null ? 'Rata-rata 7 hari: ' + fmtDur(avg) : 'Belum ada catatan') + '</span></div>' +
+      '<div class="card tile" data-go="tubuh"><small>⚖️ BERAT & BMI</small><b>' + (lw ? lw.kg + ' kg' : '—') + '</b>' + (bc ? '<span class="lab ' + bc[1] + '">BMI ' + bm.toFixed(1) + ' · ' + bc[0] + '</span>' : '<span class="sub">Isi tinggi di tab Tubuh</span>') + '</div>' +
+      '<div class="card tile" data-go="tubuh"><small>🔥 KEBUTUHAN KALORI</small><b>' + (kal ? kal.target.toLocaleString('id-ID') + ' <span class="sub">kkal/hari</span>' : '—') + '</b><span class="sub">' + (kal ? 'BMR ' + kal.bmr + ' · TDEE ' + kal.tdee : 'Lengkapi profil & berat') + '</span></div>' +
+      '<div class="card tile" data-go="tensi" style="grid-column:1/-1"><small>❤️ TEKANAN DARAH TERAKHIR</small><b>' + (lt ? lt.s + '/' + lt.d + ' <span class="sub">mmHg' + (lt.n ? ' · nadi ' + lt.n : '') + '</span>' : '—') + '</b>' + (tc ? '<span class="lab ' + tc[1] + '">' + E(tc[0]) + '</span>' : '<span class="sub">Belum ada catatan</span>') + '</div></div>' +
+      '<div class="card mt"><h2>Data Anda</h2><div class="row wrapx mt2"><button class="btn sm" id="exp">Ekspor JSON</button><button class="btn sm bad" id="wipe">Hapus semua data</button></div><p class="sub mt2">Disimpan di peramban ini. Menghapus data situs atau berganti perangkat akan menghilangkannya; ekspor untuk cadangan.</p></div>';
+  }
+
+  function vAir() {
+    var tg = waterTarget(), list = D.air[dkey()] || [], w = waterToday(), pct = Math.min(100, Math.round(w / tg * 100)), days = lastDays(7);
+    $('view').innerHTML = '<div class="card"><div class="row sp"><span class="sub">Hari ini</span><span class="lab ' + (pct >= 100 ? 'ok' : '') + '">' + pct + '%</span></div><div class="big">' + w + ' <span class="sub" style="font-size:15px">/ ' + tg + ' ml</span></div><div class="bar mt2"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="quick">' + [150, 250, 350, 500].map(function (n) { return '<button class="btn" data-add="' + n + '">+' + n + '</button>'; }).join('') + '</div>' +
+      '<div class="row mt2"><input class="input grow" id="wc" type="number" inputmode="numeric" min="1" max="3000" placeholder="Jumlah lain (ml)"/><button class="btn" id="wca">Tambah</button></div></div>' +
+      '<div class="card mt"><h2>Target harian</h2><div class="row"><input class="input grow" id="wt" type="number" inputmode="numeric" min="500" max="6000" step="50" value="' + tg + '"/><button class="btn" id="wts">Simpan</button></div><p class="sub mt2">Bawaan ±30 ml per kg berat badan (atau 2000 ml bila berat belum dicatat). Kebutuhan sebenarnya berbeda menurut cuaca, aktivitas, dan kondisi kesehatan.</p></div>' +
+      '<div class="card mt"><h2>7 hari terakhir <small>ml</small></h2>' + bars(days, days.map(function (k) { return (D.air[k] || []).reduce(function (s, x) { return s + x.ml; }, 0); }), tg, function (v) { return v >= 1000 ? (v / 1000).toFixed(1) + 'L' : String(v); }) + '</div>' +
+      '<div class="card mt"><h2>Catatan hari ini</h2>' + (list.length ? list.slice().reverse().map(function (x, i) { var idx = list.length - 1 - i; return '<div class="li"><span>💧 ' + x.ml + ' ml</span><span class="sub">' + new Date(x.t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + '</span><button class="btn sm bad x" data-delw="' + idx + '">Hapus</button></div>'; }).join('') : '<div class="empty">Belum ada catatan minum hari ini.</div>') + '</div>';
+  }
+
+  function vTidur() {
+    var keys = Object.keys(D.tidur).sort().reverse().slice(0, 14), days = lastDays(7), avg = avgSleep(7);
+    $('view').innerHTML = '<div class="card"><h2>Catat tidur</h2><div class="f3"><div><label class="f">Bangun pada</label><input class="input" id="sd" type="date" value="' + dkey() + '"/></div><div><label class="f">Mulai tidur</label><input class="input" id="sf" type="time" value="23:00"/></div><div><label class="f">Bangun</label><input class="input" id="st" type="time" value="06:00"/></div></div><button class="btn pri mt" id="ss" style="width:100%">Simpan</button></div>' +
+      '<div class="card mt"><div class="row sp"><h2 style="margin:0">7 hari terakhir <small>jam</small></h2><span class="sub">' + (avg !== null ? 'Rata-rata ' + fmtDur(avg) : '') + '</span></div>' + bars(days, days.map(function (k) { return D.tidur[k] ? D.tidur[k].dur / 60 : 0; }), 7, function (v) { return v.toFixed(1); }) + '<p class="sub mt2">Garis hijau = 7 jam. Orang dewasa umumnya disarankan tidur 7–9 jam.</p></div>' +
+      '<div class="card mt"><h2>Riwayat</h2>' + (keys.length ? keys.map(function (k) { var x = D.tidur[k]; return '<div class="li"><span>😴 ' + E(fmtDate(k)) + '</span><span><b>' + fmtDur(x.dur) + '</b> <span class="sub">' + E(x.from) + '–' + E(x.to) + '</span></span><button class="btn sm bad x" data-delt="' + k + '">Hapus</button></div>'; }).join('') : '<div class="empty">Belum ada catatan tidur.</div>') + '</div>';
+  }
+
+  function vTubuh() {
+    var p = D.profile, lw = lastWeight(), rows = D.berat.slice(-30), out = '';
+    var h = num(p.tinggi), a = num(p.umur), res = '';
+    if (lw && h > 0) { var b = bmi(lw.kg, h), c = bmiCat(b), r = idealRange(h); res += '<div class="card mt"><div class="row sp"><span class="sub">BMI terakhir</span><span class="lab ' + c[1] + '">' + c[0] + '</span></div><div class="big">' + b.toFixed(1) + '</div><p class="sub mt2">Rentang berat normal untuk tinggi ' + h + ' cm: <b>' + r[0].toFixed(1) + '–' + r[1].toFixed(1) + ' kg</b>. BMI tidak membedakan otot dan lemak, jadi hanya gambaran kasar.</p></div>'; }
+    if (lw && h > 0 && a > 0) { var k = kalori(p, lw.kg); res += '<div class="card mt"><h2>Kebutuhan kalori</h2><div class="grid2"><div><small class="sub">BMR (istirahat)</small><div class="big" style="font-size:24px">' + k.bmr + '</div></div><div><small class="sub">TDEE (dengan aktivitas)</small><div class="big" style="font-size:24px">' + k.tdee + '</div></div></div><p class="mt2"><b>Target: ' + k.target.toLocaleString('id-ID') + ' kkal/hari</b></p>' + (p.tujuan === 'turun' && k.target === k.floor ? '<p class="sub">Target dibatasi minimal ' + k.floor + ' kkal. Penurunan berat yang lebih agresif perlu pengawasan tenaga kesehatan.</p>' : '') + '<p class="sub mt2">Perkiraan rumus Mifflin-St Jeor.</p></div>'; }
+    out = '<div class="card"><h2>Profil</h2><div class="f2"><div><label class="f">Tinggi (cm)</label><input class="input" id="pt" type="number" inputmode="decimal" min="80" max="250" value="' + E(p.tinggi) + '"/></div><div><label class="f">Umur (tahun)</label><input class="input" id="pu" type="number" inputmode="numeric" min="10" max="110" value="' + E(p.umur) + '"/></div>' +
+      '<div><label class="f">Jenis kelamin</label><select id="pj"><option value="p"' + (p.jk === 'p' ? ' selected' : '') + '>Perempuan</option><option value="l"' + (p.jk === 'l' ? ' selected' : '') + '>Laki-laki</option></select></div><div><label class="f">Tujuan</label><select id="pg"><option value="turun"' + (p.tujuan === 'turun' ? ' selected' : '') + '>Turunkan berat</option><option value="jaga"' + (p.tujuan === 'jaga' ? ' selected' : '') + '>Jaga berat</option><option value="naik"' + (p.tujuan === 'naik' ? ' selected' : '') + '>Naikkan berat</option></select></div></div>' +
+      '<label class="f">Aktivitas</label><select id="pa">' + ACT.map(function (x) { return '<option value="' + x[0] + '"' + (+p.aktif === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select><button class="btn pri mt" id="ps" style="width:100%">Simpan profil</button></div>' +
+      '<div class="card mt"><h2>Catat berat badan</h2><div class="f2"><div><label class="f">Berat (kg)</label><input class="input" id="bk" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="mis. 65.5"/></div><div><label class="f">Tanggal</label><input class="input" id="bd" type="date" value="' + dkey() + '"/></div></div><button class="btn pri mt" id="bs" style="width:100%">Simpan</button></div>' + res +
+      '<div class="card mt"><h2>Grafik berat <small>30 catatan terakhir</small></h2>' + line(rows.map(function (x) { return { d: x.d, v: x.kg }; })) + '</div>' +
+      '<div class="card mt"><h2>Riwayat berat</h2>' + (D.berat.length ? D.berat.slice().reverse().slice(0, 15).map(function (x) { var i = D.berat.indexOf(x); return '<div class="li"><span>⚖️ ' + E(fmtDate(x.d)) + '</span><b>' + x.kg + ' kg</b><button class="btn sm bad x" data-delb="' + i + '">Hapus</button></div>'; }).join('') : '<div class="empty">Belum ada catatan berat.</div>') + '</div>';
+    $('view').innerHTML = out;
+  }
+
+  function vTensi() {
+    var list = D.tensi.slice().reverse().slice(0, 20);
+    $('view').innerHTML = '<div class="card"><h2>Catat tekanan darah</h2><div class="f3"><div><label class="f">Sistolik</label><input class="input" id="ts" type="number" inputmode="numeric" min="60" max="260" placeholder="120"/></div><div><label class="f">Diastolik</label><input class="input" id="td" type="number" inputmode="numeric" min="30" max="160" placeholder="80"/></div><div><label class="f">Nadi (opsional)</label><input class="input" id="tn" type="number" inputmode="numeric" min="30" max="220" placeholder="72"/></div></div><button class="btn pri mt" id="tsv" style="width:100%">Simpan</button><p class="sub mt2">Ukur setelah duduk tenang 5 menit. Angka tinggi berulang perlu diperiksakan ke tenaga kesehatan. Gejala berat seperti nyeri dada, sesak napas, atau lemah satu sisi tubuh: segera ke fasilitas kesehatan.</p></div>' +
+      '<div class="card mt"><h2>Riwayat</h2>' + (list.length ? list.map(function (x) { var c = bpCat(x.s, x.d), i = D.tensi.indexOf(x); return '<div class="li" style="flex-wrap:wrap"><span><b>' + x.s + '/' + x.d + '</b> <span class="sub">mmHg' + (x.n ? ' · nadi ' + x.n : '') + '</span></span><span class="lab ' + c[1] + '">' + E(c[0]) + '</span><span class="sub">' + E(new Date(x.at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</span><button class="btn sm bad x" data-delp="' + i + '">Hapus</button></div>'; }).join('') : '<div class="empty">Belum ada catatan.</div>') + '</div>';
+  }
+
+  /* ---------- aksi ---------- */
+  function addWater(ml) { ml = Math.round(ml); if (!(ml >= 1 && ml <= 3000)) { AO.toast('Jumlah antara 1–3000 ml.', true); return; } var k = dkey(); (D.air[k] = D.air[k] || []).push({ t: Date.now(), ml: ml }); save(); render(); }
+  H.addWater = addWater;
+  function saveSleep() {
+    var d = $('sd').value, m = sleepMin($('sf').value, $('st').value);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { AO.toast('Pilih tanggal.', true); return; }
+    if (!(m >= 60 && m <= 1080)) { AO.toast('Durasi tidur harus 1–18 jam.', true); return; }
+    D.tidur[d] = { dur: m, from: $('sf').value, to: $('st').value }; save(); render(); AO.toast('Tersimpan: ' + fmtDur(m));
+  }
+  function saveProfile() {
+    var t = num($('pt').value), u = num($('pu').value);
+    if ($('pt').value && !(t >= 80 && t <= 250)) { AO.toast('Tinggi 80–250 cm.', true); return; }
+    if ($('pu').value && !(u >= 10 && u <= 110)) { AO.toast('Umur 10–110 tahun.', true); return; }
+    D.profile = { tinggi: $('pt').value ? t : '', umur: $('pu').value ? Math.round(u) : '', jk: $('pj').value, aktif: +$('pa').value, tujuan: $('pg').value }; save(); render(); AO.toast('Profil disimpan');
+  }
+  function saveWeight() {
+    var kg = num($('bk').value), d = $('bd').value;
+    if (!(kg >= 20 && kg <= 300)) { AO.toast('Berat 20–300 kg.', true); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { AO.toast('Pilih tanggal.', true); return; }
+    D.berat = D.berat.filter(function (x) { return x.d !== d; }); D.berat.push({ d: d, kg: Math.round(kg * 10) / 10 }); D.berat.sort(function (a, b) { return a.d < b.d ? -1 : 1; }); save(); render(); AO.toast('Berat tersimpan');
+  }
+  function saveBP() {
+    var s = num($('ts').value), d = num($('td').value), n = $('tn').value ? num($('tn').value) : 0;
+    if (!(s >= 60 && s <= 260) || !(d >= 30 && d <= 160)) { AO.toast('Periksa angka sistolik (60–260) dan diastolik (30–160).', true); return; }
+    if (s <= d) { AO.toast('Sistolik harus lebih besar dari diastolik.', true); return; }
+    if ($('tn').value && !(n >= 30 && n <= 220)) { AO.toast('Nadi 30–220.', true); return; }
+    D.tensi.push({ at: Date.now(), s: Math.round(s), d: Math.round(d), n: n ? Math.round(n) : 0 }); save(); render();
+    var c = bpCat(Math.round(s), Math.round(d)); AO.toast(c[0], c[1] === 'bad');
+  }
+  function exportData() {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 2)], { type: 'application/json' })); a.download = 'kesehatan-andu-os-' + dkey() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-t],[data-go],[data-add],[data-delw],[data-delt],[data-delb],[data-delp],button[id]'); if (!el) return;
+    var ds = el.dataset;
+    if (ds.t) return setTab(ds.t); if (ds.go) return setTab(ds.go); if (ds.add) return addWater(+ds.add);
+    if (ds.delw !== undefined) { var k = dkey(); D.air[k].splice(+ds.delw, 1); save(); return render(); }
+    if (ds.delt) { delete D.tidur[ds.delt]; save(); return render(); }
+    if (ds.delb !== undefined) { D.berat.splice(+ds.delb, 1); save(); return render(); }
+    if (ds.delp !== undefined) { D.tensi.splice(+ds.delp, 1); save(); return render(); }
+    switch (el.id) {
+      case 'wca': return addWater(num($('wc').value));
+      case 'wts': var t = num($('wt').value); if (!(t >= 500 && t <= 6000)) { AO.toast('Target 500–6000 ml.', true); return; } D.airTarget = Math.round(t); save(); render(); return AO.toast('Target disimpan');
+      case 'ss': return saveSleep(); case 'ps': return saveProfile(); case 'bs': return saveWeight(); case 'tsv': return saveBP();
+      case 'exp': return exportData();
+      case 'wipe': if (window.confirm('Hapus semua data kesehatan di perangkat ini? Tindakan ini tidak bisa dibatalkan.')) { D = blank(); save(); render(); AO.toast('Semua data dihapus'); } return;
+    }
+  });
+  H.state = function () { return D; }; H.reload = function () { D = load(); render(); }; H.go = setTab;
+  renderTabs(); render();
+})();
+</script></body></html>

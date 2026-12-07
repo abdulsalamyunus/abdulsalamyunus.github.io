@@ -51,6 +51,7 @@ const jsonLd = {
 
   <!-- PWA: manifest OS. Service worker OS sengaja TIDAK ada; satu-satunya SW milik Pesaner (scope /apps/pesaner/). -->
   <link rel="manifest" href={`${base}manifest.webmanifest`} />
+  <link rel="stylesheet" href={`${base}assets/piner/piner-loader.css`} />
   <meta name="theme-color" content="#06080f" />
   <meta name="application-name" content="andu OS" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -459,6 +460,11 @@ const jsonLd = {
       display: grid; grid-template-columns: minmax(290px, 370px) 1fr; gap: clamp(16px, 2.6vw, 34px); align-items: center; overflow: hidden;
     }
 
+    /* Anak grid/flex tidak boleh melebar mengikuti teks panjang (judul lagu) — kalau tidak widget terpotong di layar sempit */
+    .home-workspace > *, .widgets-column, .widgets-column > *, .widget-top-row > * { min-width: 0; }
+    .widgets-column { max-width: 100%; }
+    .music-widget { overflow: hidden; }
+    .ww-loc, .ww-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .widgets-column { display: flex; flex-direction: column; gap: clamp(10px, 1.6vh, 16px); width: 100%; max-height: 100%; justify-content: center; }
     .glass-card {
       background: var(--glass-bg); backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
@@ -466,7 +472,7 @@ const jsonLd = {
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24), inset 0 1px 0 var(--glass-highlight);
       border-radius: clamp(20px, 2.2vw, 28px); color: #fff;
     }
-    .widget-top-row { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(10px, 1.4vw, 14px); }
+    .widget-top-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(10px, 1.4vw, 14px); }
     .clock-widget { padding: clamp(14px, 2vh, 20px); display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(108px, 16vh, 144px); position: relative; overflow: hidden; }
     .cw-day { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.78); }
     .cw-time { font-size: clamp(30px, 4.4vh, 42px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; margin: 4px 0; text-shadow: 0 4px 16px rgba(0,0,0,0.2); }
@@ -670,6 +676,9 @@ const jsonLd = {
     .music-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .music-chip { border: 1px solid var(--app-border); background: var(--app-card-hover); color: var(--app-text); border-radius: 99px; padding: 5px 11px; font-size: 11.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
     .music-chip.danger { color: #f87171; }
+    .embed-loader { position: absolute; left: 0; right: 0; bottom: 0; top: 52px; z-index: 6; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--app-card, #fff); color: var(--app-subtext); font-size: 13px; font-weight: 600; }
+    .embed-loader.show { display: flex; }
+    .music-sync-msg .piner-loader { margin-right: 6px; }
     .music-sync-msg { font-size: 11.5px; color: var(--app-subtext); min-height: 14px; margin-bottom: 6px; }
     .music-q { display: flex; align-items: center; gap: 8px; padding: 7px; border-radius: 13px; background: var(--app-card-hover); margin-bottom: 6px; }
     .music-q.now { background: var(--accent-soft); outline: 1px solid var(--accent); }
@@ -957,7 +966,7 @@ const jsonLd = {
     .clk-pick:not(:disabled):hover { background: var(--app-card-hover, rgba(127,127,127,.12)); }
 
     @media (max-width: 860px) {
-      .home-workspace { grid-template-columns: 1fr; padding: 8px 14px 4px; gap: 10px; }
+      .home-workspace { grid-template-columns: minmax(0, 1fr); padding: 8px 14px 4px; gap: 10px; }
       .desktop-hint-card, .view-mode-switch, .sb-date-mini, .net-speed-tag { display: none; }
       .split-app-layout { grid-template-columns: 1fr; }
     }
@@ -1247,6 +1256,7 @@ const jsonLd = {
           <div class="app-body" id="appBody">
             <slot />
           </div>
+          <div class="embed-loader" id="embedLoader" role="status" aria-live="polite"><span class="piner-loader pl-lg"></span><span>Memuat aplikasi…</span></div>
           <iframe id="appEmbed" class="app-embed is-bg" title="Aplikasi" allow="camera; microphone; geolocation; clipboard-write; autoplay; fullscreen; web-share" referrerpolicy="same-origin"></iframe>
           <iframe id="appEmbedExt" class="app-embed is-bg" title="Aplikasi" allow="geolocation; microphone; accelerometer; gyroscope; magnetometer; clipboard-write; fullscreen; web-share" referrerpolicy="same-origin"></iframe>
           <div class="app-bottom-bar" onclick="goHome()" title="Tutup Aplikasi"><div class="bar"></div></div>
@@ -1379,6 +1389,27 @@ const jsonLd = {
        Satu iframe Pesaner dipakai bersama: konteks 'pesan' (Chat) di menu Pesan, konteks 'settings' (Profil) di menu Pengaturan. */
     const PES = { ready: false, queue: [] };
     let pendingSettingsView = null;
+
+    /* Loader Piner untuk aplikasi iframe: tampil sampai iframe selesai dimuat (maks. 15 dtk). */
+    (function initEmbedLoader() {
+      const el = document.getElementById('embedLoader');
+      const frames = [document.getElementById('appEmbed'), document.getElementById('appEmbedExt')].filter(Boolean);
+      if (!el || !frames.length) return;
+      let tm = 0;
+      const update = () => {
+        const fg = frames.find(f => f.classList.contains('is-fg'));
+        const show = !!fg && fg.dataset.ready !== '1';
+        if (show) { const h = document.querySelector('.app-window .app-header'); el.style.top = (h ? h.offsetHeight : 52) + 'px'; }
+        el.classList.toggle('show', show);
+        clearTimeout(tm);
+        if (show) tm = setTimeout(() => { fg.dataset.ready = '1'; update(); }, 15000);
+      };
+      frames.forEach(f => {
+        f.addEventListener('load', () => { if (f.getAttribute('src')) f.dataset.ready = '1'; update(); });
+        new MutationObserver(list => { list.forEach(r => { if (r.attributeName === 'data-app') f.dataset.ready = '0'; }); update(); })
+          .observe(f, { attributes: true, attributeFilter: ['class', 'data-app'] });
+      });
+    })();
 
     function ensureEmbedLoaded(appObj) {
       const frame = document.getElementById('appEmbed');
@@ -2603,7 +2634,7 @@ const jsonLd = {
     function renderMusicQueue() {
       const el = $id('musicQueue'); if (!el) return;
       const cur = curIndex();
-      const sm = $id('musicSyncMsg'); if (sm) sm.textContent = MUSIC.syncMsg || '';
+      const sm = $id('musicSyncMsg'); if (sm) { if (MUSIC.syncing) { sm.innerHTML = '<span class="piner-loader pl-sm"></span>'; sm.appendChild(document.createTextNode(MUSIC.syncMsg || '')); sm.style.display = 'flex'; sm.style.alignItems = 'center'; } else { sm.style.display = ''; sm.textContent = MUSIC.syncMsg || ''; } }
       el.innerHTML = MUSIC.list.length ? MUSIC.list.map((x, i) => `
         <div class="music-q ${i === cur ? 'now' : ''}">
           ${x.local ? `<div class="music-q-ico" onclick="selectTrack(${i})">🎧</div>` : `<img src="${ytThumb(x.id, 'default')}" alt="" loading="lazy" onclick="selectTrack(${i})" />`}
