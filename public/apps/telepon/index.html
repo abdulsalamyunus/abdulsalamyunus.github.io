@@ -334,7 +334,7 @@
   <!-- TAB 1: KEYPAD & REAL DIALER -->
   <section class="glass tab-pane on" id="pane-keypad">
     <div class="dial-box">
-      <input id="dialInput" class="dial-input" type="tel" value="0812-8890-2026" oninput="syncDialLinks()" aria-label="Nomor telepon"/>
+      <input id="dialInput" class="dial-input" type="tel" value="" placeholder="Ketik nomor atau pilih kontak" oninput="syncDialLinks()" aria-label="Nomor telepon"/>
       <div class="dial-sub" id="dialStatus">andu VoLTE HD • Nada DTMF Aktif</div>
     </div>
 
@@ -354,8 +354,8 @@
     </div>
 
     <div class="action-row">
-      <a class="btn pri" id="btnTelReal" href="tel:081288902026" onclick="logCall('Perangkat (tel:)')">📞 Panggil via HP (tel:)</a>
-      <a class="btn sec" id="btnWaReal" href="https://wa.me/6281288902026" target="_blank" rel="noopener noreferrer" onclick="logCall('WhatsApp')">💬 WhatsApp</a>
+      <a class="btn pri" id="btnTelReal" href="#" onclick="logCall('Perangkat (tel:)')">📞 Panggil via HP (tel:)</a>
+      <a class="btn sec" id="btnWaReal" href="https://wa.me/" target="_blank" rel="noopener noreferrer" onclick="logCall('WhatsApp')">💬 WhatsApp</a>
       <button type="button" class="btn" onclick="switchTab('webrtc')">🌐 Telepon andu (Gratis)</button>
       <button type="button" class="btn" onclick="backspaceDigit()" title="Hapus 1 digit">⌫</button>
     </div>
@@ -395,7 +395,8 @@
   <section class="glass tab-pane" id="pane-contacts">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
       <strong style="font-size:15px;">Buku Kontak (<span id="contactCount">0</span>)</strong>
-      <div style="display:flex;gap:6px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn sm sec" id="btnPickDeviceContacts" onclick="pickDeviceContacts()" style="display:none;">📱 Kontak HP</button>
         <button type="button" class="btn sm" onclick="exportVCard()">Ekspor .vcf</button>
         <label class="btn sm" style="cursor:pointer;">Impor .vcf<input type="file" accept=".vcf,text/vcard" style="display:none" onchange="importVCard(this)"/></label>
       </div>
@@ -612,7 +613,32 @@
     const inp = document.getElementById('dialInput');
     if (!inp) return;
     inp.value = String(inp.value || '') + d;
-    window.syncDialLinks();
+    try {
+    if (navigator.contacts && typeof navigator.contacts.select === 'function') {
+      const pb = document.getElementById('btnPickDeviceContacts');
+      if (pb) pb.style.display = 'inline-flex';
+    }
+  } catch (e) {}
+  window.pickDeviceContacts = async function () {
+    try {
+      const picked = await navigator.contacts.select(['name', 'tel'], { multiple: true });
+      if (!picked || !picked.length) return;
+      const list = loadContacts();
+      picked.forEach((p, idx) => {
+        const nm = Array.isArray(p.name) ? (p.name[0] || '') : (p.name || '');
+        const ph = Array.isArray(p.tel) ? (p.tel[0] || '') : (p.tel || '');
+        if (nm || ph) {
+          list.unshift({ id: 'cp-' + Date.now() + '-' + idx, name: nm || ph, phone: ph || '-', peerId: '' });
+        }
+      });
+      saveContacts(list);
+      renderContacts();
+      toast(`${picked.length} kontak HP ditambahkan`);
+    } catch (e) {
+      toast('Akses kontak HP dibatalkan atau tidak didukung');
+    }
+  };
+  window.syncDialLinks();
   };
   window.backspaceDigit = function () {
     const inp = document.getElementById('dialInput');
@@ -624,14 +650,21 @@
   // ===== Contacts, Call Logs & Live Pesaner User Search =====
   function loadContacts() {
     try {
-      const a = JSON.parse(localStorage.getItem(CONTACTS_KEY) || 'null');
-      if (Array.isArray(a) && a.length) return a;
+      const raw = JSON.parse(localStorage.getItem(CONTACTS_KEY) || 'null');
+      if (Array.isArray(raw)) {
+        const cleanedKey = 'andu_contacts_cleaned_v6';
+        const isOldSeed = raw.length === 3 &&
+          ['c1', 'ct-1'].includes(String(raw[0]?.id || '')) &&
+          /Dina Larasati/i.test(String(raw[0]?.name || ''));
+        if (isOldSeed && !localStorage.getItem(cleanedKey)) {
+          localStorage.setItem(cleanedKey, '1');
+          localStorage.setItem(CONTACTS_KEY, '[]');
+          return [];
+        }
+        return raw;
+      }
     } catch (e) {}
-    return [
-      { id: 'c1', name: 'Dina Larasati', phone: '0812-8890-2026', peerId: '' },
-      { id: 'c2', name: 'Rizky Pratama', phone: '0813-4567-8910', peerId: '' },
-      { id: 'c3', name: 'Mutmainah (Bu Mumu)', phone: '0856-7788-9900', peerId: '' },
-    ];
+    return [];
   }
   function saveContacts(list) { try { localStorage.setItem(CONTACTS_KEY, JSON.stringify(list)); } catch (e) {} }
   function loadLogs() {
