@@ -29,3 +29,8 @@ Paket ini berisi pembaruan **andu OS v4.0** di atas struktur repositori `abdulsa
 ## Pembaruan v4.2.2 — Fix Browser andu OS (Anti-Blokir DuckDuckGo di Indonesia)
 * **Ganti Mesin Pencari Bawaan ke Google**: Mengganti `duckduckgo.com` (yang terkena `ERR_CONNECTION_REFUSED` oleh ISP/DNS Indonesia) menjadi **Google** secara bawaan, ditambah pemilih cepat **Google / Bing / Wikipedia ID / YouTube** di bawah kotak pencarian.
 * **Rapikan Riwayat & Label**: Menghapus duplikasi kartu `andu.my.id` di bagian *Terakhir Dibuka*, menampilkan label ramah (`Berita ANDU`, `Blog`, `andu.my.id/news`), menambah tombol **Bersihkan Riwayat**, memperbaiki teks `OpenStreetMap` yang terpotong, serta menyesuaikan tampilan **Liquid Glass v4** mengikuti tema & aksen OS.
+
+## Pembaruan v4.3 — Real Phone Edition (`public/apps/telepon/index.html`)
+* **Telepon Suara & Video Real-Time (WebRTC Gratis)**: Panggilan suara dan video HD nyata antar perangkat pengguna `andu OS` menggunakan WebRTC (`PeerJS` + Google STUN) lengkap dengan modal panggilan masuk (Terima/Tolak), kontrol Mute, Kamera On/Off, timer durasi, dan tautan undangan panggilan (`os.andu.my.id/telepon/?call=<id>`).
+* **Dialer Nyata + Nada DTMF + Bug Fixed**: Memperbaiki bug *"Memanggil Memanggil..."* pada tombol keypad, menambahkan sintesis nada DTMF standar ITU-T lewat Web Audio API, serta membuat tautan **Panggil via HP (`tel:`)** dan **WhatsApp (`wa.me`)** selalu sinkron dengan nomor yang diketik.
+* **Buku Kontak & vCard (`.vcf`) + Riwayat Panggilan**: Tambah/cari/hapus kontak, ekspor & impor berkas standar `.vcf`, dan pencatatan riwayat panggilan lokal.

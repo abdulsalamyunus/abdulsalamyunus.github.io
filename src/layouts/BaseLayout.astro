@@ -1800,7 +1800,7 @@ const jsonLd = {
       const isExt = !!(appObj.embedPath || appObj.embedUrl) && appObj.id !== 'messages' && !profileView;
       if (ext) {
         if (isExt) {
-          if (ext.getAttribute('data-app') !== appObj.id) { ext.setAttribute('data-app', appObj.id); ext.title = appObj.name; ext.src = embedSrc(appObj); }
+          if (ext.getAttribute('data-app') !== appObj.id) { ext.setAttribute('data-app', appObj.id); ext.title = appObj.name; const qCall = (appObj.id === 'phone' && location.search.includes('call=')) ? location.search : ''; ext.src = embedSrc(appObj) + qCall; }
           ext.classList.add('is-fg'); ext.classList.remove('is-bg');
         } else { ext.classList.remove('is-fg'); ext.classList.add('is-bg'); }
       }
@@ -2328,7 +2328,7 @@ const jsonLd = {
               <div class="settings-group" style="margin-bottom:0;">
                 <div class="settings-group-title">Informasi andu OS</div>
                 <div style="font-size:12.5px;line-height:1.65;color:var(--app-subtext);">
-                  <div><strong style="color:var(--app-text);">OS:</strong> andu OS v4.2.2 Super New OS Edition (Astro SSG)</div>
+                  <div><strong style="color:var(--app-text);">OS:</strong> andu OS v4.3 Real Phone Edition (Astro SSG)</div>
                   <div><strong style="color:var(--app-text);">Viewport:</strong> ${window.innerWidth} × ${window.innerHeight} px</div>
                   <div><strong style="color:var(--app-text);">Jaringan:</strong> ${state.netSpeed} Mbps (${state.ping} ms)</div>
                 </div>
