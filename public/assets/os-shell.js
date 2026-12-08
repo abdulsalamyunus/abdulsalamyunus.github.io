@@ -105,17 +105,19 @@
           if (state.activeApp === 'clock') clkTick();
         }
       }
-      restorePesanerBadge();
-      restoreMarketBadge();
-      restoreWallpaper();
-      preloadPesaner();
-      preloadPhone();
-      initMusic();
-      initCapataWeather();
-      initPwa();
-      handleLaunchParams();
-      maybeShowPinerOnboarding();
-      refreshIcons();
+      [
+        restorePesanerBadge,
+        restoreMarketBadge,
+        restoreWallpaper,
+        preloadPesaner,
+        preloadPhone,
+        initMusic,
+        initCapataWeather,
+        initPwa,
+        handleLaunchParams,
+        maybeShowPinerOnboarding,
+        refreshIcons
+      ].forEach(fn => { try { fn(); } catch (err) { console.error('[andu OS]', fn.name, err); } });
     }
 
     /* ===== Aplikasi embed (Pesan = Pesaner) =====
@@ -1066,9 +1068,9 @@
               <div class="settings-group" style="margin-bottom:0;">
                 <div class="settings-group-title">Informasi andu OS</div>
                 <div style="font-size:12.5px;line-height:1.65;color:var(--app-subtext);">
-                  <div><strong style="color:var(--app-text);">OS:</strong> andu OS v6.0.1 Real Telemetry & Ultra-Lite Edition (Astro SSG)</div>
+                  <div><strong style="color:var(--app-text);">OS:</strong> andu OS v6.0.2 Real Telemetry & Ultra-Lite Edition (Astro SSG)</div>
                   <div><strong style="color:var(--app-text);">Viewport:</strong> ${window.innerWidth} × ${window.innerHeight} px</div>
-                  <div><strong style="color:var(--app-text);">Jaringan:</strong> ${state.netSpeed} Mbps (${state.ping} ms)</div>
+                  <div><strong style="color:var(--app-text);">Jaringan:</strong> ${escapeHTML(state.netSpeedText || 'Online')} (${escapeHTML(state.pingText || '—')})</div>
                 </div>
               </div>
             </div>
@@ -1252,7 +1254,13 @@
       state.notifDrawerOpen = typeof force === 'boolean' ? force : !state.notifDrawerOpen;
       document.getElementById('notifDrawer').classList.toggle('open', state.notifDrawerOpen);
       document.getElementById('notifBackdrop').classList.toggle('open', state.notifDrawerOpen);
-      if (state.notifDrawerOpen) { state.notifications.forEach(n => n.unread = false); renderNotifications(); }
+      if (state.notifDrawerOpen) { state.notifications.forEach(n => n.unread = false); persistNotifs(); renderNotifications(); }
+    }
+
+    function persistNotifs() {
+      try {
+        localStorage.setItem('andu_os_notifs_v1', JSON.stringify((state.notifications || []).slice(0, 25)));
+      } catch (e) {}
     }
 
     function pushNotification(item) {
@@ -1268,6 +1276,7 @@
         bg: item.bg || 'linear-gradient(135deg,#6366f1,#4f46e5)'
       };
       state.notifications.unshift(n);
+      persistNotifs();
       renderNotifications();
       if (!state.dnd) {
         state.lastToastAppId = n.appId;
@@ -1306,10 +1315,11 @@
     function renderNotifications() {
       const unread = state.notifications.filter(n => n.unread).length;
       const badge = document.getElementById('notifBadge');
-      badge.textContent = unread;
-      badge.classList.toggle('hidden', unread === 0);
-      document.getElementById('ndTotalCount').textContent = state.notifications.length;
+      if (badge) { badge.textContent = unread; badge.classList.toggle('hidden', unread === 0); }
+      const tc = document.getElementById('ndTotalCount');
+      if (tc) tc.textContent = state.notifications.length;
       const list = document.getElementById('ndList');
+      if (!list) return;
       list.innerHTML = state.notifications.length
         ? state.notifications.map(n => `
             <div class="nd-card ${n.unread?'unread':''}" onclick="openNotifTarget('${n.appId||''}', ${n.id})">

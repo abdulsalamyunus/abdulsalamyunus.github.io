@@ -70,7 +70,7 @@ const jsonLd = {
   <script is:inline src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 
   
-  <link rel="stylesheet" href={`${base}assets/os-shell.css`} />
+  <link rel="stylesheet" href={`${base}assets/os-shell.css?v=6.0.2`} />
 
 </head>
 <body>
@@ -365,8 +365,8 @@ const jsonLd = {
   </div>
 
   
-  <script id="anduBootData" type="application/json" set:html={JSON.stringify({ ALL_APPS, base, initialAppId })}></script>
-  <script is:inline defer src={`${base}assets/os-shell.js`}></script>
+  <script is:inline id="anduBootData" type="application/json" set:html={JSON.stringify({ ALL_APPS, base, initialAppId })}></script>
+  <script is:inline defer src={`${base}assets/os-shell.js?v=6.0.2`}></script>
 
   <!-- Full-Screen Global Incoming Call Overlay (tampil di Beranda & semua menu andu OS) -->
   <div class="os-call-overlay" id="osCallOverlay" role="alertdialog" aria-modal="true" aria-live="assertive" aria-label="Panggilan Masuk andu OS">
