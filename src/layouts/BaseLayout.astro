@@ -1,5 +1,9 @@
 ---
 import { ALL_APPS, type AppItem } from '../data/apps';
+import SeoHead from '../components/SeoHead.astro';
+import PinerOnboarding from '../components/PinerOnboarding.astro';
+import SpotlightSearch from '../components/SpotlightSearch.astro';
+import SeoAppGuide from '../components/SeoAppGuide.astro';
 
 export interface Props {
   title: string;
@@ -21,7 +25,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 
-const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://abdulsalamyunus.github.io';
+const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://os.andu.my.id';
 const normalizedPath = canonicalPath.startsWith('/') ? canonicalPath.slice(1) : canonicalPath;
 const fullUrl = `${siteOrigin}${base}${normalizedPath}`;
 
@@ -42,34 +46,23 @@ const jsonLd = {
 <!DOCTYPE html>
 <html lang="id" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>{title}</title>
-  <meta name="description" content={description} />
-  <meta name="robots" content="index, follow" />
-  <link rel="canonical" href={fullUrl} />
+  <SeoHead
+    title={title}
+    description={description}
+    fullUrl={fullUrl}
+    siteOrigin={siteOrigin}
+    base={base}
+    appMeta={appMeta}
+  />
 
-  <!-- PWA: manifest OS. Service worker OS sengaja TIDAK ada; satu-satunya SW milik Pesaner (scope /apps/pesaner/). -->
-  <link rel="manifest" href={`${base}manifest.webmanifest`} />
+  <!-- PWA: manifest OS dikelola SeoHead. Service worker OS sengaja TIDAK ada; satu-satunya SW milik Pesaner (scope /apps/pesaner/) & Capata. -->
   <link rel="stylesheet" href={`${base}assets/piner/piner-loader.css`} />
-  <meta name="theme-color" content="#06080f" />
   <meta name="application-name" content="andu OS" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="andu OS" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="icon" type="image/png" href={`${base}favicon.png`} />
-  <link rel="apple-touch-icon" href={`${base}icons/apple-touch-icon.png`} />
   <script is:inline>window.__anduBip=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__anduBip=e;window.dispatchEvent(new Event('andu-bip'));});window.addEventListener('appinstalled',function(){window.__anduBip=null;window.dispatchEvent(new Event('andu-installed'));});</script>
-
-  <!-- Open Graph / Social -->
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="andu OS" />
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
-  <meta property="og:url" content={fullUrl} />
-
-  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -976,6 +969,141 @@ const jsonLd = {
       .clock-widget, .weather-widget { min-height: 82px; padding: 10px 14px; }
       .app-icon { width: 44px; height: 44px; }
     }
+
+    /* ===== andu OS v4.0 Next-Gen Edition (Liquid Glass, OLED, 8 Accents, Easy Mode, Spotlight, Piner, SEO) ===== */
+    html[data-theme='oled'] {
+      --bg-stage: #000000;
+      --app-bg: #000000;
+      --app-card: #0b0c12;
+      --app-card-hover: #141622;
+      --app-text: #ffffff;
+      --app-subtext: #a1a1aa;
+      --app-border: rgba(255, 255, 255, 0.12);
+    }
+    html[data-theme='oled'] .phone-screen,
+    html[data-theme='oled'] .app-window {
+      background: #020306 !important;
+    }
+    html[data-accent='cobalt']  { --accent: #3b82f6; }
+    html[data-accent='aurora']  { --accent: #8b5cf6; }
+    html[data-accent='emerald'] { --accent: #10b981; }
+    html[data-accent='coral']   { --accent: #f97316; }
+    html[data-accent='rose']    { --accent: #ec4899; }
+    html[data-accent='amber']   { --accent: #f59e0b; }
+    html[data-accent='cyan']    { --accent: #06b6d4; }
+    html[data-easy='1'] .app-icon { transform: scale(1.1); }
+    html[data-easy='1'] .app-label { font-size: 13px; font-weight: 700; }
+
+    .v4-top-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .v4-pill-btn {
+      display:inline-flex; align-items:center; gap:5px;
+      padding:5px 10px; border-radius:999px;
+      border:1px solid var(--app-border); background:var(--app-card);
+      color:var(--app-text); font-size:11.5px; font-weight:700; cursor:pointer;
+    }
+    .v4-pill-btn:hover { background:var(--app-card-hover); border-color:var(--accent); }
+    .v4-pill-btn.active { background:var(--accent); color:#fff; border-color:transparent; }
+
+    .accent-grid { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+    .accent-swatch {
+      width:28px; height:28px; border-radius:50%; border:2px solid transparent; cursor:pointer;
+    }
+    .accent-swatch.active { border-color:#fff; box-shadow:0 0 0 2px var(--accent); transform:scale(1.1); }
+
+    /* Piner Onboarding Modal */
+    .piner-onboard-backdrop {
+      position:fixed; inset:0; z-index:9500;
+      background:rgba(2, 6, 23, 0.72); backdrop-filter:blur(12px);
+      display:flex; align-items:center; justify-content:center; padding:16px;
+    }
+    .piner-onboard-backdrop[hidden] { display:none; }
+    .piner-onboard-card {
+      width:100%; max-width:480px; border-radius:26px;
+      background:var(--app-card); color:var(--app-text);
+      border:1px solid var(--app-border); padding:20px;
+      box-shadow:0 28px 70px rgba(0,0,0,0.55);
+    }
+    .piner-onboard-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+    .piner-onboard-brand { display:flex; align-items:center; gap:12px; }
+    .piner-onboard-brand h2 { font-size:17px; margin:2px 0 0; font-weight:800; }
+    .piner-tag { font-size:11px; font-weight:700; color:var(--accent); }
+    .piner-skip-btn { border:1px solid var(--app-border); background:transparent; color:var(--app-subtext); border-radius:999px; padding:5px 11px; font-size:11.5px; font-weight:700; cursor:pointer; }
+    .piner-steps { margin-top:14px; }
+    .piner-step { display:none; font-size:13.5px; line-height:1.6; }
+    .piner-step.is-active { display:block; }
+    .piner-feature-pills { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+    .piner-feature-pills span { padding:4px 10px; border-radius:999px; background:rgba(99,102,241,0.22); color:var(--app-text); font-size:11.5px; font-weight:700; }
+    .piner-choice-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+    .piner-choice { padding:10px 12px; border-radius:14px; border:1px solid var(--app-border); background:var(--app-card-hover); color:var(--app-text); font-weight:700; font-size:12.5px; cursor:pointer; text-align:left; }
+    .piner-tips-list { margin:8px 0 0 18px; display:flex; flex-direction:column; gap:6px; font-size:13px; }
+    .piner-onboard-footer { display:flex; justify-content:space-between; align-items:center; margin-top:18px; padding-top:12px; border-top:1px solid var(--app-border); }
+    .piner-dots { display:flex; gap:6px; }
+    .piner-dots span { width:8px; height:8px; border-radius:50%; background:var(--app-border); }
+    .piner-dots span.is-on { width:20px; border-radius:999px; background:var(--accent); }
+    .piner-btn-group { display:flex; gap:8px; }
+    .piner-btn { border:0; border-radius:12px; padding:8px 14px; font-weight:700; font-size:12.5px; cursor:pointer; }
+    .piner-btn.pri { background:var(--accent); color:#fff; }
+    .piner-btn.sec { background:var(--app-card-hover); color:var(--app-text); }
+    .piner-btn:disabled { opacity:0.45; cursor:default; }
+
+    /* Spotlight Search */
+    .spotlight-backdrop {
+      position:fixed; inset:0; z-index:9400;
+      background:rgba(2, 6, 23, 0.65); backdrop-filter:blur(10px);
+      display:flex; align-items:flex-start; justify-content:center; padding:64px 14px 20px;
+    }
+    .spotlight-backdrop[hidden] { display:none; }
+    .spotlight-box {
+      width:100%; max-width:540px; border-radius:22px;
+      background:var(--app-card); color:var(--app-text);
+      border:1px solid var(--app-border); padding:14px;
+      box-shadow:0 24px 64px rgba(0,0,0,0.5);
+    }
+    .spotlight-input-wrap { display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--app-border); padding-bottom:10px; }
+    .spotlight-input { flex:1; border:0; background:transparent; color:var(--app-text); font-size:14.5px; outline:none; }
+    .spotlight-kbd { font-size:10.5px; padding:2px 6px; border-radius:6px; border:1px solid var(--app-border); color:var(--app-subtext); }
+    .spotlight-close { border:0; background:transparent; color:var(--app-subtext); font-size:15px; cursor:pointer; padding:4px 8px; }
+    .spotlight-quick-chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+    .sp-chip { border:1px solid var(--app-border); background:var(--app-card-hover); color:var(--app-text); border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:600; cursor:pointer; }
+    .sp-chip:hover { border-color:var(--accent); }
+    .spotlight-results { margin-top:10px; max-height:320px; overflow:auto; display:flex; flex-direction:column; gap:6px; }
+    .sp-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 12px; border-radius:14px; background:var(--app-bg); border:1px solid var(--app-border); cursor:pointer; text-align:left; color:var(--app-text); width:100%; }
+    .sp-item:hover { border-color:var(--accent); }
+    .sp-item small { color:var(--app-subtext); display:block; font-size:11.5px; }
+
+    /* Crawl-friendly Semantic SEO Guide Panel */
+    .seo-semantic-panel {
+      margin:14px auto 28px; max-width:960px; padding:16px 18px;
+      border-radius:20px; background:var(--app-card); color:var(--app-text);
+      border:1px solid var(--app-border);
+    }
+    .seo-breadcrumb { display:flex; gap:6px; flex-wrap:wrap; font-size:12px; color:var(--app-subtext); margin-bottom:8px; }
+    .seo-breadcrumb a { color:var(--accent); text-decoration:none; }
+    .seo-article h1 { font-size:18px; margin:4px 0 6px; }
+    .seo-article h2 { font-size:14.5px; margin:12px 0 6px; }
+    .seo-summary { font-size:13px; color:var(--app-subtext); line-height:1.6; margin:0; }
+    .seo-feat-list { margin:6px 0 0 18px; font-size:12.5px; line-height:1.6; }
+    .seo-faq-list { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+    .seo-faq-item { border:1px solid var(--app-border); border-radius:12px; padding:8px 12px; background:var(--app-bg); font-size:12.5px; }
+    .seo-faq-item summary { cursor:pointer; font-weight:700; }
+    .seo-faq-item p { margin:6px 0 0; color:var(--app-subtext); line-height:1.5; }
+    .seo-directory-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(165px,1fr)); gap:8px; margin-top:8px; }
+    .seo-dir-link { display:flex; flex-direction:column; padding:8px 10px; border-radius:12px; background:var(--app-bg); border:1px solid var(--app-border); color:var(--app-text); text-decoration:none; font-size:12px; }
+    .seo-dir-link span { color:var(--app-subtext); font-size:11px; }
+
+    /* Full Completed v4 App Sub-UIs */
+    .v4-app-box { display:flex; flex-direction:column; gap:12px; }
+    .v4-chat-log { display:flex; flex-direction:column; gap:8px; max-height:300px; overflow:auto; padding:8px; border-radius:16px; background:var(--app-bg); border:1px solid var(--app-border); }
+    .v4-msg { padding:10px 12px; border-radius:14px; font-size:13px; line-height:1.55; max-width:90%; white-space:pre-line; }
+    .v4-msg.user { align-self:flex-end; background:var(--accent); color:#fff; }
+    .v4-msg.assistant { align-self:flex-start; background:var(--app-card-hover); color:var(--app-text); border:1px solid var(--app-border); }
+    .v4-msg-actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+    .v4-grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; }
+    .v4-stat-card { padding:12px; border-radius:16px; background:var(--app-bg); border:1px solid var(--app-border); }
+    .v4-stat-card small { color:var(--app-subtext); font-size:11.5px; display:block; }
+    .v4-stat-card strong { font-size:16px; font-weight:800; display:block; margin-top:2px; font-family:'JetBrains Mono',monospace; }
+    .v4-canvas { width:100%; height:135px; border-radius:14px; background:var(--app-bg); border:1px solid var(--app-border); display:block; }
+
   </style>
 </head>
 <body>
@@ -1152,7 +1280,11 @@ const jsonLd = {
                 <i data-lucide="maximize-2" size="15" style="color:#a5b4fc;flex-shrink:0"></i>
                 <span><strong>andu OS</strong> • SEO &amp; Auto-Fit <span class="dh-kbd">←</span> <span class="dh-kbd">→</span> <span class="dh-kbd">Esc</span></span>
               </div>
-              <button class="di-pill" onclick="toggleNotifDrawer()">Notifikasi</button>
+              <div class="v4-top-actions">
+                <button type="button" class="v4-pill-btn" onclick="toggleSpotlight(true)" title="Cari Cepat (Ctrl+K)"><i data-lucide="search" size="12"></i><span>Cari</span></button>
+                <button type="button" class="v4-pill-btn" onclick="openPinerOnboarding()"><i data-lucide="sparkles" size="12"></i><span>Panduan Piner</span></button>
+                <button type="button" class="di-pill" onclick="toggleNotifDrawer()">Notifikasi</button>
+              </div>
             </div>
           </div>
 
@@ -1342,6 +1474,7 @@ const jsonLd = {
 
     function init() {
       syncViewportHeight();
+      restoreV4Prefs();
       loadMusicStore();
       window.addEventListener('resize', syncViewportHeight);
       updateClock();
@@ -1382,6 +1515,7 @@ const jsonLd = {
       initCapataWeather();
       initPwa();
       handleLaunchParams();
+      maybeShowPinerOnboarding();
       refreshIcons();
     }
 
@@ -1507,6 +1641,7 @@ const jsonLd = {
         if (isMedia) mountMedia(appId);
         if (appId === 'clock') clkTick();
         if (appId === 'music') { updateMusicAppDynamic(); layoutYtHost(); startYtLayoutLoop(); }
+        if (appId === 'stocks') { setTimeout(drawActiveStockChart, 30); }
       }
       layoutYtHost();
     }
@@ -1946,7 +2081,39 @@ const jsonLd = {
                   </div>
                   <input type="range" min="40" max="115" value="${state.brightness}" class="range-slider" oninput="setBrightness(this.value)" />
                 </div>
+                <div class="setting-row">
+                  <div>
+                    <div style="font-weight:600;font-size:13.5px;">Preset Tema Cepat</div>
+                    <div style="font-size:11.5px;color:var(--app-subtext);">Aurora Dark, Crystal Light, atau Obsidian OLED</div>
+                  </div>
+                  <div style="display:flex;gap:4px;">
+                    <button type="button" class="v4-pill-btn ${state.theme==='dark'?'active':''}" onclick="applyTheme('dark')">Dark</button>
+                    <button type="button" class="v4-pill-btn ${state.theme==='light'?'active':''}" onclick="applyTheme('light')">Light</button>
+                    <button type="button" class="v4-pill-btn ${state.theme==='oled'?'active':''}" onclick="applyTheme('oled')">OLED</button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div style="font-weight:600;font-size:13.5px;">Mode Mudah (Easy Mode)</div>
+                    <div style="font-size:11.5px;color:var(--app-subtext);">Perbesar ikon &amp; label untuk pemula</div>
+                  </div>
+                  <button class="toggle-switch ${state.easyMode?'on':''}" onclick="toggleEasyMode()"></button>
+                </div>
+                <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+                  <span style="font-size:13px;font-weight:600;">Warna Aksen Liquid Glass</span>
+                  <div class="accent-grid">
+                    ${ACCENTS.map(ac => `<button type="button" class="accent-swatch ${state.accent===ac.id?'active':''}" style="background:${ac.color}" title="${ac.label}" onclick="setAccentColor('${ac.id}')"></button>`).join('')}
+                  </div>
+                </div>
+                <div class="setting-row" style="gap:8px;flex-wrap:wrap;">
+                  <span style="font-size:13px;font-weight:600;">Cadangan Data OS (JSON)</span>
+                  <span style="display:flex;gap:6px;">
+                    <button type="button" class="v4-pill-btn" onclick="exportOsBackup()">Ekspor</button>
+                    <label class="v4-pill-btn" style="cursor:pointer;">Impor<input type="file" accept="application/json" style="display:none" onchange="importOsBackup(this)" /></label>
+                  </span>
+                </div>
               </div>
+
               <div class="settings-group" style="margin-bottom:0">
                 <div class="settings-group-title">Konektivitas &amp; Daya</div>
                 <div class="setting-row"><span style="font-size:13.5px;">Wi-Fi 6E (andu_5G)</span><button class="toggle-switch ${state.wifi?'on':''}" onclick="toggleSystemState('wifi');navigateToApp('settings',false)"></button></div>
@@ -1975,7 +2142,7 @@ const jsonLd = {
               <div class="settings-group" style="margin-bottom:0;">
                 <div class="settings-group-title">Informasi andu OS</div>
                 <div style="font-size:12.5px;line-height:1.65;color:var(--app-subtext);">
-                  <div><strong style="color:var(--app-text);">OS:</strong> andu OS v2.8 (Astro SSG)</div>
+                  <div><strong style="color:var(--app-text);">OS:</strong> andu OS v4.0 Next-Gen (Astro SSG)</div>
                   <div><strong style="color:var(--app-text);">Viewport:</strong> ${window.innerWidth} × ${window.innerHeight} px</div>
                   <div><strong style="color:var(--app-text);">Jaringan:</strong> ${state.netSpeed} Mbps (${state.ping} ms)</div>
                 </div>
@@ -1987,7 +2154,15 @@ const jsonLd = {
         toolHTML = `<div class="am-host" id="amHost" data-media="${appId}"></div>`;
       } else if (appId === 'music') {
         toolHTML = renderMusicAppHTML();
+      } else if (appId === 'ai') {
+        toolHTML = renderAnduAiHTML();
+      } else if (appId === 'stocks') {
+        toolHTML = renderStocksHTML();
+      } else if (appId === 'security') {
+        toolHTML = renderSecurityHTML();
       } else if (appId === 'phone') {
+        toolHTML = renderPhoneHTML();
+      } else if (false) {
         toolHTML = `
           <div style="max-width:380px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:14px;">
             <div style="text-align:center;padding:6px 0;">
@@ -2241,6 +2416,8 @@ const jsonLd = {
 
     function setupKeyboardShortcuts() {
       window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); toggleSpotlight(); return; }
+        if (e.key === 'Escape') { toggleSpotlight(false); }
         if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
         if (e.key === 'Escape') {
           if (state.notifDrawerOpen) toggleNotifDrawer(false);
@@ -3898,6 +4075,553 @@ const jsonLd = {
     function clearDial() { const el = document.getElementById('dialNumber'); if (el) el.textContent = el.textContent.slice(0, -1); }
     function startCall() { const el = document.getElementById('dialNumber'); if (el && el.textContent) el.textContent = `Memanggil ${el.textContent}...`; }
 
+
+    /* ===== andu OS v4.0 Next-Gen Engine (AI, Stocks, Security, Phone, Spotlight, Piner, Appearance) ===== */
+    const V4_PREF_KEY = 'andu_os_v4_prefs';
+    const V4_ONBOARD_KEY = 'andu_piner_onboard_done_v1';
+    const ACCENTS = [
+      { id: 'indigo', color: '#6366f1', label: 'Indigo' },
+      { id: 'cobalt', color: '#3b82f6', label: 'Cobalt' },
+      { id: 'aurora', color: '#8b5cf6', label: 'Aurora' },
+      { id: 'emerald', color: '#10b981', label: 'Emerald' },
+      { id: 'coral', color: '#f97316', label: 'Coral' },
+      { id: 'rose', color: '#ec4899', label: 'Rose' },
+      { id: 'amber', color: '#f59e0b', label: 'Amber' },
+      { id: 'cyan', color: '#06b6d4', label: 'Cyan' },
+    ];
+
+    state.accent = 'indigo';
+    state.easyMode = false;
+    state.pinerStep = 0;
+    state.aiMessages = JSON.parse(localStorage.getItem('andu_ai_chats_v1') || 'null') || [
+      {
+        id: 'ai-init-1',
+        role: 'assistant',
+        text: 'Halo! Saya andu AI di andu OS v4.0. Coba ketik "ringkas hariku", "catat: rapat jam 19.00", "hitung 125000 * 1.11", atau "mode mudah".',
+        time: 'Sekarang',
+        actions: [
+          { label: 'Ringkas hariku', prompt: 'ringkas hariku' },
+          { label: 'Mode Mudah', prompt: 'mode mudah' },
+          { label: 'Buka Kalkulator', appId: 'calculator' },
+        ],
+      },
+    ];
+    state.stocksWatch = JSON.parse(localStorage.getItem('andu_stocks_v1') || 'null') || {
+      selected: 'BBCA',
+      cashIdr: 50000000,
+      lots: 10,
+      avgPrice: 9950,
+      assets: [
+        { sym: 'IHSG', name: 'Indeks Harga Saham Gabungan', price: 7384.20, chg: '+0.68%', pos: true, series: [7310, 7325, 7318, 7349, 7362, 7371, 7384.2] },
+        { sym: 'USD/IDR', name: 'Kurs Dolar AS ke Rupiah', price: 15840, chg: '-0.18%', pos: false, series: [15890, 15882, 15875, 15860, 15855, 15848, 15840] },
+        { sym: 'BBCA', name: 'Bank Central Asia Tbk', price: 10250, chg: '+1.23%', pos: true, series: [10050, 10100, 10080, 10150, 10200, 10225, 10250] },
+        { sym: 'BBRI', name: 'Bank Rakyat Indonesia Tbk', price: 4680, chg: '+0.86%', pos: true, series: [4610, 4620, 4640, 4630, 4655, 4670, 4680] },
+        { sym: 'BMRI', name: 'Bank Mandiri Tbk', price: 6525, chg: '+0.38%', pos: true, series: [6475, 6480, 6490, 6500, 6510, 6520, 6525] },
+        { sym: 'TLKM', name: 'Telkom Indonesia Tbk', price: 2890, chg: '-0.69%', pos: false, series: [2930, 2920, 2915, 2905, 2900, 2895, 2890] },
+      ],
+    };
+    state.vaultItems = JSON.parse(localStorage.getItem('andu_vault_v1') || '[]') || [];
+    state.generatedPw = '';
+    state.contacts = JSON.parse(localStorage.getItem('andu_contacts_v1') || 'null') || [
+      { id: 'ct-1', name: 'Dina Larasati', phone: '0812-8890-2026', label: 'Kantor' },
+      { id: 'ct-2', name: 'Rizky Pratama', phone: '0813-4567-8910', label: 'SIPERMAS' },
+      { id: 'ct-3', name: 'Mutmainah (Bu Mumu)', phone: '0856-7788-9900', label: 'Kelurahan' },
+    ];
+    state.callHistory = JSON.parse(localStorage.getItem('andu_call_logs_v1') || '[]') || [];
+
+    function saveV4Prefs() {
+      try {
+        localStorage.setItem(V4_PREF_KEY, JSON.stringify({
+          theme: state.theme,
+          accent: state.accent,
+          easyMode: state.easyMode,
+          wallpaperIndex: state.wallpaperIndex,
+        }));
+      } catch (e) {}
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.documentElement.setAttribute('data-accent', state.accent);
+      document.documentElement.setAttribute('data-easy', state.easyMode ? '1' : '0');
+      const pesanerTheme = state.theme === 'light' ? 'light' : 'dark';
+      postToPesaner({ type: 'theme', theme: pesanerTheme, accent: state.accent, easyMode: state.easyMode });
+    }
+
+    function restoreV4Prefs() {
+      try {
+        const p = JSON.parse(localStorage.getItem(V4_PREF_KEY) || 'null');
+        if (p) {
+          if (['dark', 'light', 'oled'].includes(p.theme)) state.theme = p.theme;
+          if (typeof p.accent === 'string') state.accent = p.accent;
+          if (typeof p.easyMode === 'boolean') state.easyMode = p.easyMode;
+          if (typeof p.wallpaperIndex === 'number') state.wallpaperIndex = p.wallpaperIndex;
+        }
+      } catch (e) {}
+      saveV4Prefs();
+    }
+
+    function applyTheme(t) {
+      if (!['dark', 'light', 'oled'].includes(t)) return;
+      state.theme = t;
+      saveV4Prefs();
+      if (state.activeApp === 'settings') navigateToApp('settings', false);
+      toastOS(`Tema: ${t.toUpperCase()}`);
+    }
+
+    function setAccentColor(acc) {
+      state.accent = acc;
+      saveV4Prefs();
+      if (state.activeApp === 'settings') navigateToApp('settings', false);
+      toastOS(`Aksen: ${acc}`);
+    }
+
+    function toggleEasyMode() {
+      state.easyMode = !state.easyMode;
+      saveV4Prefs();
+      if (state.activeApp === 'settings') navigateToApp('settings', false);
+      toastOS(state.easyMode ? 'Mode Mudah Aktif' : 'Mode Mudah Nonaktif');
+    }
+
+    function exportOsBackup() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        osVersion: '4.0.0',
+        prefs: { theme: state.theme, accent: state.accent, easyMode: state.easyMode, wallpaperIndex: state.wallpaperIndex },
+        notes: state.notes,
+        contacts: state.contacts,
+        stocks: state.stocksWatch,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `andu-os-backup-${Date.now()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toastOS('Cadangan JSON andu OS diunduh');
+    }
+
+    function importOsBackup(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (parsed.notes && Array.isArray(parsed.notes)) {
+            state.notes = parsed.notes;
+            localStorage.setItem('andu_notes', JSON.stringify(state.notes));
+          }
+          if (parsed.contacts && Array.isArray(parsed.contacts)) {
+            state.contacts = parsed.contacts;
+            localStorage.setItem('andu_contacts_v1', JSON.stringify(state.contacts));
+          }
+          if (parsed.prefs) {
+            if (parsed.prefs.theme) state.theme = parsed.prefs.theme;
+            if (parsed.prefs.accent) state.accent = parsed.prefs.accent;
+            if (typeof parsed.prefs.easyMode === 'boolean') state.easyMode = parsed.prefs.easyMode;
+            saveV4Prefs();
+          }
+          toastOS('Cadangan andu OS berhasil dipulihkan');
+          if (state.activeApp === 'settings') navigateToApp('settings', false);
+        } catch (e) {
+          toastOS('Berkas cadangan tidak valid');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Piner Onboarding
+    function openPinerOnboarding() {
+      state.pinerStep = 0;
+      renderPinerStep();
+      const el = document.getElementById('pinerOnboard');
+      if (el) el.hidden = false;
+      refreshIcons();
+    }
+    function renderPinerStep() {
+      document.querySelectorAll('#pinerOnboardSteps .piner-step').forEach((s, idx) => {
+        s.classList.toggle('is-active', idx === state.pinerStep);
+      });
+      document.querySelectorAll('#pinerDots span').forEach((d, idx) => {
+        d.classList.toggle('is-on', idx === state.pinerStep);
+      });
+      const prev = document.getElementById('pinerPrevBtn');
+      const next = document.getElementById('pinerNextBtn');
+      if (prev) prev.disabled = state.pinerStep === 0;
+      if (next) next.textContent = state.pinerStep >= 2 ? 'Mulai Pakai' : 'Lanjut';
+    }
+    function stepPinerOnboarding(dir) {
+      const nextStep = state.pinerStep + dir;
+      if (nextStep < 0) return;
+      if (nextStep > 2) { completePinerOnboarding(false); return; }
+      state.pinerStep = nextStep;
+      renderPinerStep();
+    }
+    function completePinerOnboarding(skipped) {
+      try { localStorage.setItem(V4_ONBOARD_KEY, '1'); } catch (e) {}
+      const el = document.getElementById('pinerOnboard');
+      if (el) el.hidden = true;
+      if (!skipped) toastOS('Selamat datang di andu OS v4.0!');
+    }
+    function maybeShowPinerOnboarding() {
+      if (initialAppId) return;
+      try {
+        if (!localStorage.getItem(V4_ONBOARD_KEY)) {
+          setTimeout(() => openPinerOnboarding(), 650);
+        }
+      } catch (e) {}
+    }
+
+    // Spotlight Search
+    function toggleSpotlight(force) {
+      const el = document.getElementById('spotlightBackdrop');
+      if (!el) return;
+      const shouldOpen = typeof force === 'boolean' ? force : el.hidden;
+      el.hidden = !shouldOpen;
+      if (shouldOpen) {
+        const inp = document.getElementById('spotlightInput');
+        if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 40); }
+        renderSpotlightResults('');
+        refreshIcons();
+      }
+    }
+    function runSpotlightQuery(q) {
+      toggleSpotlight(true);
+      const inp = document.getElementById('spotlightInput');
+      if (inp) inp.value = q;
+      renderSpotlightResults(q);
+    }
+    function renderSpotlightResults(rawQ) {
+      const box = document.getElementById('spotlightResults');
+      if (!box) return;
+      const q = String(rawQ || '').trim().toLowerCase();
+      const rows = [];
+
+      if (q && /^[0-9+\-*/().%\s]+$/.test(q)) {
+        try {
+          const calc = calcEvalNum(q.replace(/\*/g, '×').replace(/\//g, '÷'));
+          if (typeof calc === 'number' && Number.isFinite(calc)) {
+            rows.push({
+              title: `= ${calc.toLocaleString('id-ID')}`,
+              sub: `Kalkulasi cepat dari "${rawQ}" • Klik buka Kalkulator`,
+              run: () => { toggleSpotlight(false); navigateToApp('calculator', true); },
+            });
+          }
+        } catch (e) {}
+      }
+
+      const matches = ALL_APPS.filter((a) => {
+        if (!q) return true;
+        return (
+          a.name.toLowerCase().includes(q) ||
+          a.slug.toLowerCase().includes(q) ||
+          (a.category || '').toLowerCase().includes(q) ||
+          a.guideSummary.toLowerCase().includes(q) ||
+          (a.keywords || []).some((k) => k.toLowerCase().includes(q))
+        );
+      }).slice(0, 8);
+
+      matches.forEach((a) => {
+        rows.push({
+          title: `${a.name} — ${a.category || 'Aplikasi'}`,
+          sub: a.guideSummary.slice(0, 95) + '...',
+          run: () => { toggleSpotlight(false); navigateToApp(a.id, true); },
+        });
+      });
+
+      if (!rows.length) {
+        box.innerHTML = `<div class="sp-item"><div><strong>Tidak ada hasil lokal untuk "${escapeHTML(rawQ)}"</strong><small>Coba kata kunci seperti kalkulator, cuaca, catatan, ai, saham, keamanan, atau telepon.</small></div></div>`;
+        return;
+      }
+
+      box.innerHTML = '';
+      rows.forEach((r) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sp-item';
+        btn.innerHTML = `<div><strong>${escapeHTML(r.title)}</strong><small>${escapeHTML(r.sub)}</small></div><span>Buka ›</span>`;
+        btn.onclick = r.run;
+        box.appendChild(btn);
+      });
+    }
+
+    // andu AI Full Completed
+    function renderAnduAiHTML() {
+      const listHtml = state.aiMessages.map((m) => {
+        const actHtml = (m.actions && m.actions.length)
+          ? `<div class="v4-msg-actions">${m.actions.map((a) =>
+              a.appId
+                ? `<button type="button" class="v4-pill-btn" onclick="navigateToApp('${escapeHTML(a.appId)}', true)">${escapeHTML(a.label)}</button>`
+                : `<button type="button" class="v4-pill-btn" onclick="sendAnduAiPrompt(${escapeHTML(JSON.stringify(a.prompt || a.label))})">${escapeHTML(a.label)}</button>`
+            ).join('')}</div>`
+          : '';
+        return `<div class="v4-msg ${m.role}"><div>${escapeHTML(m.text)}</div>${actHtml}</div>`;
+      }).join('');
+      return `
+        <div class="v4-app-box">
+          <div class="v4-chat-log" id="v4AiChatLog">${listHtml}</div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="v4AiInput" class="notes-input" style="margin-bottom:0;flex:1" placeholder="Tanya andu AI (contoh: ringkas hariku, catat: ..., hitung 50000*12)..." onkeydown="if(event.key==='Enter')sendAnduAiPrompt()" />
+            <button type="button" class="btn-primary" onclick="sendAnduAiPrompt()">Kirim</button>
+            <button type="button" class="v4-pill-btn" onclick="clearAnduAiChat()" title="Bersihkan Riwayat">Reset</button>
+          </div>
+        </div>
+      `;
+    }
+    function sendAnduAiPrompt(forcedText) {
+      const inp = document.getElementById('v4AiInput');
+      const text = String(forcedText !== undefined ? forcedText : (inp ? inp.value : '')).trim();
+      if (!text) return;
+      if (inp && forcedText === undefined) inp.value = '';
+      state.aiMessages.push({ id: 'u-' + Date.now(), role: 'user', text, time: 'Baru saja' });
+
+      const low = text.toLowerCase();
+      let reply = '';
+      let actions = [];
+      if (low.includes('mode mudah')) {
+        state.easyMode = !low.includes('matikan');
+        saveV4Prefs();
+        reply = state.easyMode ? 'Mode Mudah (Easy Mode) telah diaktifkan.' : 'Mode Mudah dinonaktifkan.';
+      } else if (low.includes('tema terang')) {
+        applyTheme('light');
+        reply = 'Tema OS diubah ke Crystal Light.';
+      } else if (low.includes('tema oled')) {
+        applyTheme('oled');
+        reply = 'Tema OS diubah ke Obsidian OLED.';
+      } else if (low.includes('tema gelap')) {
+        applyTheme('dark');
+        reply = 'Tema OS diubah ke Aurora Dark.';
+      } else if (/^(?:catat|buat catatan)[:\s]+/i.test(text)) {
+        const body = text.replace(/^(?:catat|buat catatan)[:\s]+/i, '').trim();
+        state.notes.unshift({ id: Date.now(), title: 'Catatan andu AI', body, date: 'Baru saja' });
+        try { localStorage.setItem('andu_notes', JSON.stringify(state.notes)); } catch (e) {}
+        reply = `Catatan tersimpan: "${body}"`;
+        actions = [{ label: 'Buka Catatan', appId: 'notes' }];
+      } else if (/^(?:hitung|berapa)\s+/i.test(text) || /^[0-9+\-*/().%\s]+$/.test(text)) {
+        const expr = text.replace(/^(?:hitung|berapa)\s+/i, '');
+        const val = calcEvalNum(expr.replace(/\*/g, '×').replace(/\//g, '÷'));
+        reply = Number.isFinite(val) ? `Hasil ${expr} = ${val.toLocaleString('id-ID')}.` : 'Ekspresi belum dapat dihitung.';
+        actions = [{ label: 'Buka Kalkulator', appId: 'calculator' }];
+      } else {
+        const noteCount = Array.isArray(state.notes) ? state.notes.length : 0;
+        const contactCount = Array.isArray(state.contacts) ? state.contacts.length : 0;
+        reply = `Ringkasan workspace lokal Anda: ${noteCount} catatan tersimpan, ${contactCount} kontak di Telepon, tema aktif ${state.theme.toUpperCase()}, dan ${ALL_APPS.length} aplikasi siap dipakai.`;
+        actions = [
+          { label: 'Ringkas hariku', prompt: 'ringkas hariku' },
+          { label: 'Buka Kalender', appId: 'calendar' },
+          { label: 'Buka Keamanan', appId: 'security' },
+        ];
+      }
+
+      state.aiMessages.push({ id: 'a-' + (Date.now() + 1), role: 'assistant', text: reply, time: 'Baru saja', actions });
+      try { localStorage.setItem('andu_ai_chats_v1', JSON.stringify(state.aiMessages.slice(-50))); } catch (e) {}
+      if (state.activeApp === 'ai') navigateToApp('ai', false);
+    }
+    function clearAnduAiChat() {
+      state.aiMessages = state.aiMessages.slice(0, 1);
+      try { localStorage.setItem('andu_ai_chats_v1', JSON.stringify(state.aiMessages)); } catch (e) {}
+      if (state.activeApp === 'ai') navigateToApp('ai', false);
+    }
+
+    // Saham & Pasar Full Completed
+    function renderStocksHTML() {
+      const sel = state.stocksWatch.assets.find((a) => a.sym === state.stocksWatch.selected) || state.stocksWatch.assets[2];
+      const posVal = state.stocksWatch.lots * 100 * sel.price;
+      const costVal = state.stocksWatch.lots * 100 * state.stocksWatch.avgPrice;
+      const pnlPct = costVal > 0 ? (((posVal - costVal) / costVal) * 100).toFixed(2) : '0.00';
+      return `
+        <div class="v4-app-box">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${state.stocksWatch.assets.map((a) => `
+              <button type="button" class="v4-pill-btn ${a.sym === sel.sym ? 'active' : ''}" onclick="selectStockAsset('${escapeHTML(a.sym)}')">
+                <span>${escapeHTML(a.sym)}</span>
+                <span style="color:${a.pos ? '#10b981' : '#f43f5e'}">${escapeHTML(a.chg)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="v4-grid-2">
+            <div class="v4-stat-card">
+              <small>${escapeHTML(sel.name)}</small>
+              <strong>${sel.sym === 'IHSG' ? sel.price.toLocaleString('id-ID') : 'Rp ' + Math.round(sel.price).toLocaleString('id-ID')}</strong>
+              <span style="font-size:12px;color:${sel.pos ? '#10b981' : '#f43f5e'};font-weight:700">${escapeHTML(sel.chg)} (Simulasi/Snapshot Edukatif)</span>
+            </div>
+            <div class="v4-stat-card">
+              <small>Simulasi Portofolio (${state.stocksWatch.lots} Lot • Avg Rp ${state.stocksWatch.avgPrice.toLocaleString('id-ID')})</small>
+              <strong>Rp ${Math.round(posVal).toLocaleString('id-ID')}</strong>
+              <span style="font-size:12px;color:${Number(pnlPct) >= 0 ? '#10b981' : '#f43f5e'};font-weight:700">Estimasi P/L: ${Number(pnlPct) >= 0 ? '+' : ''}${pnlPct}%</span>
+            </div>
+          </div>
+          <canvas id="v4StockCanvas" class="v4-canvas" width="520" height="135"></canvas>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn-primary" style="padding:7px 12px;font-size:12px;" onclick="simBuyLot()">+ Beli 1 Lot Simulasi</button>
+            <button type="button" class="v4-pill-btn" onclick="simSellLot()">- Jual 1 Lot Simulasi</button>
+            <span style="font-size:11px;color:var(--app-subtext);">Data edukasi/simulasi lokal, bukan saran investasi.</span>
+          </div>
+        </div>
+      `;
+    }
+    function selectStockAsset(sym) {
+      state.stocksWatch.selected = sym;
+      try { localStorage.setItem('andu_stocks_v1', JSON.stringify(state.stocksWatch)); } catch (e) {}
+      if (state.activeApp === 'stocks') navigateToApp('stocks', false);
+    }
+    function simBuyLot() {
+      const sel = state.stocksWatch.assets.find((a) => a.sym === state.stocksWatch.selected) || state.stocksWatch.assets[2];
+      const totalOld = state.stocksWatch.lots * state.stocksWatch.avgPrice;
+      state.stocksWatch.lots += 1;
+      state.stocksWatch.avgPrice = Math.round((totalOld + sel.price) / state.stocksWatch.lots);
+      try { localStorage.setItem('andu_stocks_v1', JSON.stringify(state.stocksWatch)); } catch (e) {}
+      if (state.activeApp === 'stocks') navigateToApp('stocks', false);
+    }
+    function simSellLot() {
+      if (state.stocksWatch.lots <= 0) return;
+      state.stocksWatch.lots -= 1;
+      try { localStorage.setItem('andu_stocks_v1', JSON.stringify(state.stocksWatch)); } catch (e) {}
+      if (state.activeApp === 'stocks') navigateToApp('stocks', false);
+    }
+    function drawActiveStockChart() {
+      const cv = document.getElementById('v4StockCanvas');
+      if (!cv || !(cv instanceof HTMLCanvasElement)) return;
+      const sel = state.stocksWatch.assets.find((a) => a.sym === state.stocksWatch.selected) || state.stocksWatch.assets[2];
+      const ctx = cv.getContext('2d');
+      if (!ctx) return;
+      const w = cv.width, h = cv.height, s = sel.series || [1, 2];
+      const min = Math.min(...s), max = Math.max(...s), span = max - min || 1;
+      ctx.clearRect(0, 0, w, h);
+      ctx.beginPath();
+      s.forEach((v, i) => {
+        const x = 14 + (i / Math.max(1, s.length - 1)) * (w - 28);
+        const y = h - 18 - ((v - min) / span) * (h - 36);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = sel.pos ? '#10b981' : '#f43f5e';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    // Keamanan & Privasi Full Completed
+    function renderSecurityHTML() {
+      const keysCount = typeof localStorage !== 'undefined' ? localStorage.length : 0;
+      const isHttps = location.protocol === 'https:' || location.hostname === 'localhost';
+      return `
+        <div class="v4-app-box">
+          <div class="v4-grid-2">
+            <div class="v4-stat-card">
+              <small>Status Protokol &amp; Koneksi</small>
+              <strong>${isHttps ? 'HTTPS Aman ✓' : 'Koneksi Lokal'}</strong>
+              <span style="font-size:12px;color:var(--app-subtext);">Origin: ${escapeHTML(location.host)}</span>
+            </div>
+            <div class="v4-stat-card">
+              <small>Penyimpanan Perangkat (localStorage)</small>
+              <strong>${keysCount} Kunci Aktif</strong>
+              <span style="font-size:12px;color:var(--app-subtext);">Data pribadi tetap berada di perangkat</span>
+            </div>
+          </div>
+          <div class="settings-group" style="margin-bottom:0">
+            <div class="settings-group-title">Generator Sandi Kriptografis</div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input type="text" readonly class="notes-input" style="margin-bottom:0;flex:1;font-family:'JetBrains Mono',monospace" value="${escapeHTML(state.generatedPw || 'Klik Buat Sandi untuk menghasilkan sandi acak')}" />
+              <button type="button" class="btn-primary" style="padding:8px 14px;font-size:12px;" onclick="makeSecurityPassword()">Buat Sandi</button>
+              <button type="button" class="v4-pill-btn" onclick="copySecurityPassword()">Salin</button>
+            </div>
+          </div>
+          <div class="settings-group" style="margin-bottom:0">
+            <div class="settings-group-title">Catatan Brankas Lokal (${state.vaultItems.length})</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="text" id="v4VaultLabel" class="notes-input" style="margin-bottom:0;flex:1" placeholder="Label rahasia (mis. Kode Cadangan)" />
+              <input type="password" id="v4VaultSecret" class="notes-input" style="margin-bottom:0;flex:1" placeholder="Isi rahasia / PIN / catatan" />
+              <button type="button" class="btn-primary" style="padding:8px 14px;font-size:12px;" onclick="addVaultSecret()">Simpan</button>
+            </div>
+            <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+              ${state.vaultItems.length ? state.vaultItems.map((v, i) => `
+                <div class="setting-row">
+                  <div><strong>${escapeHTML(v.label)}</strong><div style="font-size:11.5px;color:var(--app-subtext);font-family:'JetBrains Mono',monospace">${escapeHTML(v.encoded)}</div></div>
+                  <button type="button" class="v4-pill-btn" onclick="removeVaultSecret(${i})">Hapus</button>
+                </div>
+              `).join('') : '<div style="font-size:12px;color:var(--app-subtext);">Belum ada catatan rahasia di brankas.</div>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function makeSecurityPassword() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*';
+      const arr = new Uint32Array(16);
+      crypto.getRandomValues(arr);
+      state.generatedPw = Array.from(arr, (n) => chars[n % chars.length]).join('');
+      if (state.activeApp === 'security') navigateToApp('security', false);
+    }
+    function copySecurityPassword() {
+      if (!state.generatedPw) makeSecurityPassword();
+      try { navigator.clipboard && navigator.clipboard.writeText(state.generatedPw); toastOS('Sandi disalin ke clipboard'); } catch (e) { toastOS('Sandi siap disalin'); }
+    }
+    function addVaultSecret() {
+      const lbl = (document.getElementById('v4VaultLabel')?.value || '').trim();
+      const sec = (document.getElementById('v4VaultSecret')?.value || '').trim();
+      if (!lbl || !sec) { toastOS('Isi label dan catatan rahasia dulu'); return; }
+      const encoded = btoa(unescape(encodeURIComponent(sec))).split('').reverse().join('');
+      state.vaultItems.unshift({ id: 'v-' + Date.now(), label: lbl, encoded, createdAt: 'Baru saja' });
+      try { localStorage.setItem('andu_vault_v1', JSON.stringify(state.vaultItems)); } catch (e) {}
+      toastOS('Catatan disimpan di brankas lokal');
+      if (state.activeApp === 'security') navigateToApp('security', false);
+    }
+    function removeVaultSecret(idx) {
+      state.vaultItems.splice(idx, 1);
+      try { localStorage.setItem('andu_vault_v1', JSON.stringify(state.vaultItems)); } catch (e) {}
+      if (state.activeApp === 'security') navigateToApp('security', false);
+    }
+
+    // Telepon Full Completed (Dialer + Kontak + Panggilan Nyata)
+    function renderPhoneHTML() {
+      const curNum = document.getElementById('dialNumber')?.textContent || '0812-8890-2026';
+      const digitsOnly = curNum.replace(/\D+/g, '');
+      const waNum = digitsOnly.startsWith('0') ? '62' + digitsOnly.slice(1) : digitsOnly;
+      return `
+        <div style="max-width:460px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:14px;">
+          <div style="text-align:center;padding:6px 0;">
+            <div id="dialNumber" style="font-size:28px;font-weight:700;letter-spacing:0.04em;min-height:38px;font-family:'JetBrains Mono',monospace;">${escapeHTML(curNum)}</div>
+            <div style="font-size:11.5px;color:var(--accent);">andu VoLTE HD • Siap Panggil</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+            ${['1','2','3','4','5','6','7','8','9','*','0','#'].map(d => `<button class="calc-btn" style="height:48px;border-radius:16px;" onclick="appendDial('${d}')">${d}</button>`).join('')}
+          </div>
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+            <button class="btn-primary" style="background:#22c55e;border-radius:999px;padding:10px 18px;" onclick="startCall()">Panggil (VoLTE)</button>
+            <a class="v4-pill-btn" href="tel:${escapeHTML(digitsOnly)}" style="text-decoration:none;padding:10px 14px;">tel: HP</a>
+            <a class="v4-pill-btn" href="https://wa.me/${escapeHTML(waNum)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;padding:10px 14px;">WhatsApp</a>
+            <button class="calc-btn fn" style="width:46px;height:46px;border-radius:50%;" onclick="clearDial()"><i data-lucide="delete" size="18"></i></button>
+          </div>
+          <div class="settings-group" style="margin-bottom:0">
+            <div class="settings-group-title">Kontak Cepat (${state.contacts.length})</div>
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+              <input type="text" id="v4ContactName" class="notes-input" style="margin-bottom:0;flex:1" placeholder="Nama kontak" />
+              <input type="tel" id="v4ContactPhone" class="notes-input" style="margin-bottom:0;flex:1" placeholder="08xx..." />
+              <button type="button" class="btn-primary" style="padding:7px 12px;font-size:12px;" onclick="addPhoneContact()">+ Simpan</button>
+            </div>
+            ${state.contacts.map((c) => `
+              <div class="setting-row">
+                <div><strong>${escapeHTML(c.name)}</strong><div style="font-size:11.5px;color:var(--app-subtext);font-family:'JetBrains Mono',monospace">${escapeHTML(c.phone)}</div></div>
+                <button type="button" class="v4-pill-btn" onclick="pickContactToDial(${escapeHTML(JSON.stringify(c.phone))})">Pilih Nomor</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    function pickContactToDial(phone) {
+      const el = document.getElementById('dialNumber');
+      if (el) el.textContent = phone;
+      toastOS(`Nomor ${phone} dipilih`);
+    }
+    function addPhoneContact() {
+      const n = (document.getElementById('v4ContactName')?.value || '').trim();
+      const p = (document.getElementById('v4ContactPhone')?.value || '').trim();
+      if (!n || !p) { toastOS('Isi nama dan nomor telepon'); return; }
+      state.contacts.unshift({ id: 'ct-' + Date.now(), name: n, phone: p, label: 'Kontak' });
+      try { localStorage.setItem('andu_contacts_v1', JSON.stringify(state.contacts)); } catch (e) {}
+      toastOS(`Kontak ${n} disimpan`);
+      if (state.activeApp === 'phone') navigateToApp('phone', false);
+    }
+
     function escapeHTML(s) {
       return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
@@ -3961,7 +4685,12 @@ const jsonLd = {
       startCall,
       openMusicApp, stopMusic, musicSeek, musicAdd, musicRemove, musicMove, musicShuffle, musicClear, musicSync, musicToggleAuto,
       musicAddFiles, eqPickFile, eqCapToggle, eqTogglePower, eqPreset, eqReset, eqBand, eqSl, eqRvbMode, eqEchoMode, eqSetViz, eqExport,
-      openPesanerProfile, closePesanerProfile, confirmLogout, installApp, enableNotifications, pwaCardGo, dismissPwaCard
+      openPesanerProfile, closePesanerProfile, confirmLogout, installApp, enableNotifications, pwaCardGo, dismissPwaCard,
+      applyTheme, setAccentColor, toggleEasyMode, exportOsBackup, importOsBackup,
+      openPinerOnboarding, stepPinerOnboarding, completePinerOnboarding,
+      toggleSpotlight, runSpotlightQuery, renderSpotlightResults,
+      sendAnduAiPrompt, clearAnduAiChat, selectStockAsset, simBuyLot, simSellLot,
+      makeSecurityPassword, copySecurityPassword, addVaultSecret, removeVaultSecret, pickContactToDial, addPhoneContact
     });
 
     if (document.readyState === 'loading') {
@@ -3970,5 +4699,8 @@ const jsonLd = {
       init();
     }
   </script>
+  <SpotlightSearch />
+  <PinerOnboarding base={base} />
+  <SeoAppGuide base={base} appMeta={appMeta} />
 </body>
 </html>

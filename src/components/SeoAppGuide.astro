@@ -1,0 +1,54 @@
+---
+import { ALL_APPS, type AppItem } from '../data/apps';
+
+interface Props {
+  base: string;
+  appMeta: AppItem | null;
+}
+
+const { base, appMeta } = Astro.props;
+---
+<aside class="seo-semantic-panel" id="seoSemanticPanel" aria-label="Panduan Aplikasi & Direktori andu OS">
+  {appMeta ? (
+    <article class="seo-article">
+      <nav aria-label="Breadcrumb" class="seo-breadcrumb">
+        <a href={base}>Beranda andu OS</a>
+        <span>/</span>
+        <span>{appMeta.category}</span>
+        <span>/</span>
+        <strong>{appMeta.name}</strong>
+      </nav>
+      <h1>{appMeta.guideTitle}</h1>
+      <p class="seo-summary">{appMeta.guideSummary}</p>
+      <h2>Fitur Utama {appMeta.name}</h2>
+      <ul class="seo-feat-list">
+        {appMeta.features.map((feat) => <li>{feat}</li>)}
+      </ul>
+      <h2>Pertanyaan Umum (FAQ)</h2>
+      <div class="seo-faq-list">
+        {appMeta.faqs.map((faq) => (
+          <details class="seo-faq-item">
+            <summary>{faq.q}</summary>
+            <p>{faq.a}</p>
+          </details>
+        ))}
+      </div>
+    </article>
+  ) : (
+    <article class="seo-article">
+      <h1>andu OS v4.0 — Workspace Web Desktop &amp; Mobile Terpadu</h1>
+      <p class="seo-summary">
+        andu OS menyatukan 25 aplikasi produktivitas, komunikasi, keuangan, kesehatan, dan utilitas harian dalam antarmuka Liquid Glass responsif di os.andu.my.id.
+      </p>
+      <h2>Direktori Lengkap 25 Aplikasi andu OS</h2>
+      <div class="seo-directory-grid">
+        {ALL_APPS.map((a) => (
+          <a href={`${base}${a.slug}/`} class="seo-dir-link" onclick={`return handleAppAnchorClick(event, '${a.id}')`}>
+            <strong>{a.name}</strong>
+            <span>{a.category}</span>
+          </a>
+        ))}
+      </div>
+    </article>
+  )}
+</aside>

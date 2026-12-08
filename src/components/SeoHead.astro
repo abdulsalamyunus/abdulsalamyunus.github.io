@@ -1,0 +1,122 @@
+---
+import { ALL_APPS, type AppItem } from '../data/apps';
+
+interface Props {
+  title: string;
+  description: string;
+  fullUrl: string;
+  siteOrigin: string;
+  base: string;
+  appMeta: AppItem | null;
+}
+
+const { title, description, fullUrl, siteOrigin, base, appMeta } = Astro.props;
+const ogImage = `${siteOrigin}${base}icons/os-512.png`;
+
+const homeSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'andu OS',
+    url: `${siteOrigin}${base}`,
+    inLanguage: 'id-ID',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${siteOrigin}${base}?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'andu OS v4.0 Next-Gen Edition',
+    operatingSystem: 'Web, Desktop, Android, iOS',
+    applicationCategory: 'UtilitiesApplication',
+    url: `${siteOrigin}${base}`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'andu.my.id',
+    url: 'https://andu.my.id',
+    logo: ogImage,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Daftar 25 Aplikasi andu OS',
+    itemListElement: ALL_APPS.map((a, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: a.name,
+      url: `${siteOrigin}${base}${a.slug}/`,
+    })),
+  },
+];
+
+const appSchemas = appMeta
+  ? [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: `${appMeta.name} — andu OS`,
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'Web, Desktop, iOS, Android',
+        inLanguage: 'id-ID',
+        url: fullUrl,
+        description,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Beranda andu OS', item: `${siteOrigin}${base}` },
+          { '@type': 'ListItem', position: 2, name: appMeta.name, item: fullUrl },
+        ],
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: appMeta.faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.q,
+          acceptedAnswer: { '@type': 'Answer', text: faq.a },
+        })),
+      },
+    ]
+  : [];
+
+const schemas = appMeta ? appSchemas : homeSchemas;
+---
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>{title}</title>
+<meta name="description" content={description} />
+{appMeta?.keywords?.length ? <meta name="keywords" content={appMeta.keywords.join(', ')} /> : null}
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href={fullUrl} />
+<link rel="alternate" hreflang="id-ID" href={fullUrl} />
+<link rel="icon" type="image/png" href={`${base}favicon.png`} />
+<link rel="apple-touch-icon" href={`${base}icons/apple-touch-icon.png`} />
+<link rel="manifest" href={`${base}manifest.webmanifest`} />
+<meta name="theme-color" content="#0F172A" />
+
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="id_ID" />
+<meta property="og:site_name" content="andu OS" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={fullUrl} />
+<meta property="og:image" content={ogImage} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+{schemas.map((schema) => (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}

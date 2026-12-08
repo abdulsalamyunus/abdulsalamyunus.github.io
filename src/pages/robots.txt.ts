@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 
 export const GET: APIRoute = ({ site }) => {
-  const origin = site ? site.toString().replace(/\/$/, '') : 'https://abdulsalamyunus.github.io';
+  const origin = site ? site.toString().replace(/\/$/, '') : 'https://os.andu.my.id';
   const base = import.meta.env.BASE_URL.endsWith('/')
     ? import.meta.env.BASE_URL
     : `${import.meta.env.BASE_URL}/`;

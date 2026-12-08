@@ -1,0 +1,26 @@
+<div class="spotlight-backdrop" id="spotlightBackdrop" role="dialog" aria-modal="true" aria-label="Pencarian Cepat andu OS" hidden>
+  <div class="spotlight-box" onclick="event.stopPropagation()">
+    <div class="spotlight-input-wrap">
+      <i data-lucide="search" size="18" aria-hidden="true"></i>
+      <input
+        type="search"
+        id="spotlightInput"
+        class="spotlight-input"
+        placeholder="Cari aplikasi, fitur (kiblat, bmi, gempa, kurs), atau hitung cepat..."
+        autocomplete="off"
+        oninput="renderSpotlightResults(this.value)"
+      />
+      <kbd class="spotlight-kbd">ESC</kbd>
+      <button type="button" class="spotlight-close" onclick="toggleSpotlight(false)" aria-label="Tutup pencarian">✕</button>
+    </div>
+    <div class="spotlight-quick-chips">
+      <button type="button" class="sp-chip" onclick="runSpotlightQuery('ai')">andu AI</button>
+      <button type="button" class="sp-chip" onclick="runSpotlightQuery('saham')">Saham</button>
+      <button type="button" class="sp-chip" onclick="runSpotlightQuery('keamanan')">Keamanan</button>
+      <button type="button" class="sp-chip" onclick="runSpotlightQuery('telepon')">Telepon</button>
+      <button type="button" class="sp-chip" onclick="runSpotlightQuery('kiblat')">Kompas Kiblat</button>
+      <button type="button" class="sp-chip" onclick="runSpotlightQuery('250000 * 1.11')">Hitung Cepat</button>
+    </div>
+    <div class="spotlight-results" id="spotlightResults"></div>
+  </div>
+</div>

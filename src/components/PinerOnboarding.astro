@@ -1,0 +1,60 @@
+---
+interface Props {
+  base: string;
+}
+const { base } = Astro.props;
+---
+<div class="piner-onboard-backdrop" id="pinerOnboard" role="dialog" aria-modal="true" aria-labelledby="pinerOnboardTitle" hidden>
+  <div class="piner-onboard-card">
+    <div class="piner-onboard-top">
+      <div class="piner-onboard-brand">
+        <span class="piner-loader pl-md" aria-hidden="true"></span>
+        <div>
+          <span class="piner-tag">andu OS v4.0 • Panduan Pemula</span>
+          <h2 id="pinerOnboardTitle">Selamat Datang di andu OS</h2>
+        </div>
+      </div>
+      <button type="button" class="piner-skip-btn" onclick="completePinerOnboarding(true)">Lewati</button>
+    </div>
+
+    <div class="piner-steps" id="pinerOnboardSteps">
+      <div class="piner-step is-active" data-step="0">
+        <p><strong>Piner</strong> siap membantu Anda menjelajah workspace <strong>andu OS</strong>. Setiap aplikasi memiliki halaman web sendiri yang cepat, ramah pemula, dan terhubung dengan ekosistem <code>os.andu.my.id</code>.</p>
+        <div class="piner-feature-pills">
+          <span>25 Aplikasi Terpadu</span>
+          <span>Mode Mudah (Easy Mode)</span>
+          <span>Pencarian Cepat (Ctrl+K)</span>
+        </div>
+      </div>
+
+      <div class="piner-step" data-step="1">
+        <p>Pilih kenyamanan tampilan yang paling pas untuk mata Anda:</p>
+        <div class="piner-choice-grid">
+          <button type="button" class="piner-choice" onclick="applyTheme('dark')">🌙 Aurora Dark</button>
+          <button type="button" class="piner-choice" onclick="applyTheme('light')">☀️ Crystal Light</button>
+          <button type="button" class="piner-choice" onclick="applyTheme('oled')">🖤 Obsidian OLED</button>
+          <button type="button" class="piner-choice" onclick="toggleEasyMode()">🔍 Mode Mudah (Besar)</button>
+        </div>
+      </div>
+
+      <div class="piner-step" data-step="2">
+        <p>Navigasi super mudah di perangkat apa pun:</p>
+        <ul class="piner-tips-list">
+          <li><strong>Homescreen &amp; Widget:</strong> Ketuk ikon aplikasi atau widget cuaca, jam, dan musik.</li>
+          <li><strong>Pencarian Cepat:</strong> Tekan <code>Ctrl/Cmd + K</code> atau tombol cari untuk langsung menemukan fitur atau berhitung.</li>
+          <li><strong>Akun Pesaner:</strong> Kelola Profil &amp; Keluar akun Pesaner kapan saja melalui menu <strong>Pengaturan</strong>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="piner-onboard-footer">
+      <div class="piner-dots" id="pinerDots">
+        <span class="is-on"></span><span></span><span></span>
+      </div>
+      <div class="piner-btn-group">
+        <button type="button" class="piner-btn sec" id="pinerPrevBtn" onclick="stepPinerOnboarding(-1)" disabled>Kembali</button>
+        <button type="button" class="piner-btn pri" id="pinerNextBtn" onclick="stepPinerOnboarding(1)">Lanjut</button>
+      </div>
+    </div>
+  </div>
+</div>
