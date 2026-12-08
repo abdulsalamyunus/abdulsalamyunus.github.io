@@ -472,7 +472,6 @@ export const ALL_APPS: AppItem[] = [
     bg: 'linear-gradient(135deg, #2563eb, #1e40af)',
     category: 'Keuangan & Kesehatan',
     page: 1,
-    embedPath: 'apps/saham/',
     seoTitle: 'Pantauan Pasar, Kurs & Simulasi Portofolio — andu OS',
     seoDescription: 'Pantau indeks pasar, saham populer, kurs USD/IDR & aset digital, grafik tren, watchlist, dan simulasi portofolio di andu OS.',
     keywords: ['pantauan saham', 'kurs rupiah', 'simulasi portofolio', 'watchlist saham', 'andu os saham'],
