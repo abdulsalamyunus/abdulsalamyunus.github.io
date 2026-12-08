@@ -37,13 +37,277 @@
   .skeleton{background:linear-gradient(90deg,#eaedff 25%,#dae2fd 37%,#eaedff 63%);background-size:400% 100%;animation:sk 1.4s ease infinite;}
   @keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
 </style>
-<link rel="stylesheet" href="../../assets/piner/piner-loader.css"></head>
+<link rel="stylesheet" href="../../assets/piner/piner-loader.css">
+<style id="andu-os-super-weather">
+  :root {
+    --os-accent: #38bdf8;
+    --os-bg: radial-gradient(120% 85% at 15% -10%, rgba(56, 189, 248, 0.28) 0%, transparent 55%),
+             radial-gradient(95% 75% at 90% 10%, rgba(99, 102, 241, 0.24) 0%, transparent 58%),
+             linear-gradient(180deg, #070d1c 0%, #0b1328 52%, #080d1a 100%);
+    --os-surface: rgba(15, 23, 42, 0.62);
+    --os-card: rgba(22, 32, 56, 0.58);
+    --os-card-strong: rgba(28, 40, 68, 0.78);
+    --os-tile: rgba(255, 255, 255, 0.08);
+    --os-border: rgba(255, 255, 255, 0.14);
+    --os-specular: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    --os-text: #f8fafc;
+    --os-sub: #94a3b8;
+    --os-hero-bg: radial-gradient(110% 110% at 85% 15%, rgba(56, 189, 248, 0.34) 0%, transparent 55%),
+                  radial-gradient(100% 100% at 10% 90%, rgba(99, 102, 241, 0.28) 0%, transparent 60%),
+                  linear-gradient(135deg, rgba(20, 42, 78, 0.92), rgba(15, 23, 48, 0.88));
+    --os-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+    --os-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html[data-theme="oled"] {
+    --os-bg: radial-gradient(110% 70% at 20% 0%, rgba(56, 189, 248, 0.18) 0%, transparent 52%),
+             linear-gradient(180deg, #000000 0%, #04070f 100%);
+    --os-surface: rgba(8, 10, 16, 0.78);
+    --os-card: rgba(14, 17, 26, 0.76);
+    --os-card-strong: rgba(20, 24, 36, 0.9);
+    --os-hero-bg: radial-gradient(100% 100% at 85% 15%, rgba(56, 189, 248, 0.24) 0%, transparent 55%),
+                  linear-gradient(135deg, rgba(12, 24, 46, 0.92), rgba(5, 8, 16, 0.96));
+  }
+
+  html[data-theme="light"] {
+    --os-accent: #0284c7;
+    --os-bg: radial-gradient(120% 80% at 15% -10%, rgba(56, 189, 248, 0.26) 0%, transparent 55%),
+             radial-gradient(95% 75% at 88% 12%, rgba(129, 140, 248, 0.18) 0%, transparent 58%),
+             linear-gradient(180deg, #eef6ff 0%, #f5f8ff 55%, #eef2ff 100%);
+    --os-surface: rgba(255, 255, 255, 0.72);
+    --os-card: rgba(255, 255, 255, 0.76);
+    --os-card-strong: rgba(255, 255, 255, 0.92);
+    --os-tile: rgba(255, 255, 255, 0.72);
+    --os-border: rgba(15, 23, 42, 0.1);
+    --os-specular: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    --os-text: #0f172a;
+    --os-sub: #475569;
+    --os-hero-bg: radial-gradient(110% 110% at 85% 15%, rgba(56, 189, 248, 0.32) 0%, transparent 58%),
+                  radial-gradient(100% 100% at 10% 90%, rgba(99, 102, 241, 0.16) 0%, transparent 60%),
+                  linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(224, 242, 254, 0.86));
+    --os-shadow: 0 16px 36px rgba(15, 23, 42, 0.1);
+  }
+
+  html[data-accent="cobalt"]  { --os-accent: #3b82f6; }
+  html[data-accent="aurora"]  { --os-accent: #a78bfa; }
+  html[data-accent="emerald"] { --os-accent: #34d399; }
+  html[data-accent="coral"]   { --os-accent: #fb923c; }
+  html[data-accent="rose"]    { --os-accent: #f472b6; }
+  html[data-accent="amber"]   { --os-accent: #fbbf24; }
+  html[data-accent="cyan"]    { --os-accent: #22d3ee; }
+
+  html, body {
+    background: var(--os-bg) !important;
+    background-attachment: fixed !important;
+    color: var(--os-text) !important;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+  }
+
+  body { padding-bottom: 102px !important; }
+
+  /* Responsive roomy desktop layout instead of narrow strip */
+  header > div.max-w-md,
+  main.max-w-md {
+    max-width: 720px !important;
+  }
+
+  /* Liquid Glass Sticky Header */
+  header.sticky {
+    background: var(--os-surface) !important;
+    backdrop-filter: blur(26px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+    border-bottom: 1px solid var(--os-border) !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+  }
+
+  /* Pills & Controls inside Header */
+  #btnLocation,
+  #btnNotif,
+  header .bg-surface-container-high,
+  #dayTabs,
+  .bg-surface-container-high {
+    background: var(--os-tile) !important;
+    border: 1px solid var(--os-border) !important;
+    box-shadow: var(--os-specular);
+    color: var(--os-text) !important;
+    transition: transform 0.2s var(--os-spring), background 0.2s ease, border-color 0.2s ease;
+  }
+  #btnLocation:hover,
+  #btnNotif:hover {
+    border-color: var(--os-accent) !important;
+    transform: translateY(-1px);
+  }
+
+  /* Hero Weather Card — Super New OS Edition */
+  section[data-tab-panel="cuaca"] > .rounded-3xl {
+    background: var(--os-hero-bg) !important;
+    border: 1px solid var(--os-border) !important;
+    box-shadow: var(--os-shadow), var(--os-specular) !important;
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    padding: 20px !important;
+    border-radius: 28px !important;
+  }
+  #curTemp {
+    font-size: clamp(3.4rem, 9vw, 4.4rem) !important;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, var(--os-text) 25%, var(--os-accent) 130%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+  }
+  section[data-tab-panel="cuaca"] .float-mascot {
+    background: var(--os-tile) !important;
+    border: 1px solid var(--os-border) !important;
+    box-shadow: 0 0 34px rgba(56, 189, 248, 0.25), var(--os-specular) !important;
+  }
+  #condBadge {
+    background: var(--os-tile) !important;
+    color: var(--os-accent) !important;
+    border: 1px solid var(--os-border);
+    backdrop-filter: blur(12px);
+  }
+  section[data-tab-panel="cuaca"] .grid.grid-cols-4 > div {
+    background: var(--os-tile) !important;
+    border: 1px solid var(--os-border) !important;
+    border-radius: 16px !important;
+    padding: 10px 6px !important;
+    box-shadow: var(--os-specular);
+    backdrop-filter: blur(16px);
+  }
+
+  /* All Cards & Surfaces */
+  .bg-surface-container-lowest,
+  .bg-surface-container,
+  .bg-surface,
+  .bg-white,
+  .bg-white\/60,
+  .bg-white\/70 {
+    background: var(--os-card) !important;
+    border-color: var(--os-border) !important;
+    box-shadow: var(--os-specular);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    color: var(--os-text) !important;
+  }
+  .bg-primary-fixed {
+    background: rgba(56, 189, 248, 0.16) !important;
+    border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  }
+  .text-primary { color: var(--os-accent) !important; }
+  .text-on-surface { color: var(--os-text) !important; }
+  .text-on-surface-variant { color: var(--os-sub) !important; }
+  .border-outline-variant,
+  .border-outline-variant\/30,
+  .border-outline-variant\/40 {
+    border-color: var(--os-border) !important;
+  }
+
+  /* Hourly & 3-day cards polish */
+  #hourlyList > *,
+  #dayCompare > * {
+    border-radius: 18px !important;
+    border: 1px solid var(--os-border) !important;
+    background: var(--os-card) !important;
+    box-shadow: var(--os-specular);
+    transition: transform 0.22s var(--os-spring), border-color 0.2s ease;
+  }
+  #hourlyList > *:hover,
+  #dayCompare > *:hover {
+    transform: translateY(-2px);
+    border-color: var(--os-accent) !important;
+  }
+
+  /* Radar gauge track in dark mode */
+  html:not([data-theme="light"]) svg circle[stroke="#eaedff"] {
+    stroke: rgba(255, 255, 255, 0.12) !important;
+  }
+  #tccRing { stroke: var(--os-accent) !important; }
+
+  /* Inputs & Location Sheet */
+  #locSheet > div.absolute.bottom-0 {
+    background: var(--os-card-strong) !important;
+    border: 1px solid var(--os-border) !important;
+    backdrop-filter: blur(34px) saturate(190%) !important;
+    color: var(--os-text) !important;
+    max-width: 540px !important;
+    border-radius: 28px 28px 0 0 !important;
+  }
+  #wilayahSearchInput,
+  #adm4Input {
+    background: var(--os-tile) !important;
+    color: var(--os-text) !important;
+    border-color: var(--os-border) !important;
+  }
+
+  /* Floating VisionOS Liquid Glass Bottom Pill Navigation */
+  nav.fixed.bottom-0 {
+    left: 50% !important;
+    right: auto !important;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px) !important;
+    transform: translateX(-50%) !important;
+    width: min(340px, calc(100% - 28px)) !important;
+    border-radius: 999px !important;
+    background: var(--os-card-strong) !important;
+    border: 1px solid var(--os-border) !important;
+    box-shadow: var(--os-shadow), var(--os-specular) !important;
+    backdrop-filter: blur(30px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(190%) !important;
+    padding: 4px 6px !important;
+  }
+  nav.fixed.bottom-0 > div {
+    padding: 0 !important;
+    gap: 4px;
+  }
+  nav.fixed.bottom-0 .navbtn {
+    border-radius: 999px !important;
+    padding: 7px 6px !important;
+    color: var(--os-sub) !important;
+    transition: all 0.22s var(--os-spring);
+  }
+  nav.fixed.bottom-0 .navbtn.text-primary,
+  nav.fixed.bottom-0 .navbtn[aria-current="page"] {
+    background: rgba(56, 189, 248, 0.18) !important;
+    color: var(--os-accent) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+</style>
+<script id="andu-os-capata-theme-sync">
+(function () {
+  function applyFromParent() {
+    try {
+      var p = window.parent && window.parent.document && window.parent.document.documentElement;
+      if (p) {
+        var t = p.getAttribute('data-theme') || 'dark';
+        var a = p.getAttribute('data-accent') || 'indigo';
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.setAttribute('data-accent', a);
+        return;
+      }
+    } catch (e) {}
+    document.documentElement.setAttribute('data-theme', matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  }
+  applyFromParent();
+  try {
+    new MutationObserver(applyFromParent).observe(window.parent.document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-accent']
+    });
+  } catch (e) {}
+  window.addEventListener('message', function (ev) {
+    if (ev.origin !== window.location.origin) return;
+    var d = ev.data;
+    if (d && d.source === 'andu-os' && d.type === 'theme') {
+      document.documentElement.setAttribute('data-theme', d.osTheme || d.theme || 'dark');
+      if (d.accent) document.documentElement.setAttribute('data-accent', d.accent);
+    }
+  });
+})();
+</script>
+
+</head>
 <body class="text-on-surface min-h-screen pb-24">
-<!-- andu:topbar:mulai -->
-<link rel="stylesheet" href="/assets/css/topbar.css?v=1">
-<nav id="andu-topbar" aria-label="Ekosistem andu.my.id"><div class="atb-isi"><span class="atb-merek">andu<span>.my.id</span></span><a class="atb-link" href="https://andu.my.id/">Studio</a><a class="atb-link" href="https://andu.my.id/pesaner">Pesaner</a><a class="atb-link" href="https://andu.my.id/market/">Market</a><a class="atb-link" href="https://andu.my.id/portal/">Portal</a><a class="atb-link" href="https://andu.my.id/blog/">Blog</a><a class="atb-link" href="https://andu.my.id/news/">News</a><a class="atb-link" href="https://andu.my.id/profil/">Profil</a></div></nav>
-<script src="/assets/js/topbar.js?v=1" defer></script>
-<!-- andu:topbar:selesai -->
 <!-- ===== HEADER ===== -->
 <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur border-b border-outline-variant/40">
   <div class="max-w-md mx-auto px-4 pt-3 pb-2 flex items-center justify-between gap-2">

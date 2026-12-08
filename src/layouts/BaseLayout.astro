@@ -1104,6 +1104,192 @@ const jsonLd = {
     .v4-stat-card strong { font-size:16px; font-weight:800; display:block; margin-top:2px; font-family:'JetBrains Mono',monospace; }
     .v4-canvas { width:100%; height:135px; border-radius:14px; background:var(--app-bg); border:1px solid var(--app-border); display:block; }
 
+
+    /* =====================================================================
+       andu OS v4.1 — SUPER NEW OS EDITION (Liquid Glass 2026 Spatial Depth)
+       ===================================================================== */
+    .phone-screen {
+      background: #050814;
+    }
+
+    /* Animated Spatial Aurora Wallpaper Depth */
+    .wallpaper-layer::before {
+      content: '';
+      position: absolute;
+      inset: -15%;
+      background:
+        radial-gradient(45% 45% at 22% 24%, rgba(99, 102, 241, 0.34), transparent 65%),
+        radial-gradient(40% 42% at 78% 22%, rgba(56, 189, 248, 0.28), transparent 64%),
+        radial-gradient(48% 45% at 52% 86%, rgba(236, 72, 153, 0.22), transparent 68%);
+      filter: blur(42px) saturate(140%);
+      pointer-events: none;
+      animation: anduAuroraDrift 18s ease-in-out infinite alternate;
+    }
+    @keyframes anduAuroraDrift {
+      0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+      100% { transform: translate3d(2.5%, 2%, 0) scale(1.06); }
+    }
+
+    /* Translucent Floating Liquid Glass Status Bar */
+    .status-bar {
+      background: linear-gradient(180deg, rgba(6, 10, 24, 0.52), rgba(6, 10, 24, 0.14)) !important;
+      backdrop-filter: blur(22px) saturate(170%) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(170%) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .brand-badge {
+      background: rgba(255, 255, 255, 0.12) !important;
+      border: 1px solid rgba(255, 255, 255, 0.2) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 18px rgba(0, 0, 0, 0.22);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+    }
+    .brand-badge:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent) !important;
+    }
+
+    /* Liquid Glass Dynamic Island v2 */
+    .dynamic-island {
+      background: rgba(8, 11, 22, 0.86) !important;
+      backdrop-filter: blur(28px) saturate(200%) !important;
+      -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        0 0 24px rgba(99, 102, 241, 0.18) !important;
+      transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), height 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease !important;
+    }
+
+    /* Spatial Liquid Glass Widgets */
+    .glass-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(15, 23, 42, 0.42)) !important;
+      backdrop-filter: blur(30px) saturate(190%) !important;
+      -webkit-backdrop-filter: blur(30px) saturate(190%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05) !important;
+      border-radius: 26px !important;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease !important;
+    }
+    .glass-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.3) !important;
+      box-shadow:
+        0 24px 48px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+    }
+    .cw-time, .ww-temp {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.04em;
+    }
+
+    /* 3D Specular Squircle App Icons */
+    .app-icon {
+      position: relative;
+      border-radius: 24% !important;
+      border: 1px solid rgba(255, 255, 255, 0.26) !important;
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.34),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+        inset 0 -4px 10px rgba(0, 0, 0, 0.24) !important;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, filter 0.2s ease !important;
+    }
+    .app-icon::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 62%);
+      pointer-events: none;
+    }
+    .app-item:hover .app-icon {
+      transform: translateY(-4px) scale(1.07);
+      box-shadow:
+        0 18px 34px rgba(0, 0, 0, 0.42),
+        0 0 22px rgba(99, 102, 241, 0.28),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.58) !important;
+    }
+    .app-item:active .app-icon {
+      transform: scale(0.94);
+    }
+
+    /* Floating VisionOS / macOS Next-Gen Liquid Glass Dock */
+    .dock-bar {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(15, 23, 42, 0.46)) !important;
+      backdrop-filter: blur(34px) saturate(200%) !important;
+      -webkit-backdrop-filter: blur(34px) saturate(200%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      border-radius: 30px !important;
+      box-shadow:
+        0 22px 52px rgba(0, 0, 0, 0.44),
+        inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
+      padding: 8px 14px !important;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .dock-bar a.app-item:hover .app-icon {
+        transform: translateY(-8px) scale(1.16) !important;
+      }
+    }
+
+    /* Spatial Liquid Glass App Window */
+    .app-window {
+      border-radius: 26px !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      box-shadow:
+        0 34px 90px rgba(0, 0, 0, 0.62),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+      backdrop-filter: blur(34px) saturate(190%) !important;
+      -webkit-backdrop-filter: blur(34px) saturate(190%) !important;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, width 0.3s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    .app-header {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)) !important;
+      backdrop-filter: blur(24px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+    html[data-theme='light'] .app-header {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(241, 245, 249, 0.78)) !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+    }
+    .win-dot {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      font-size: 9px;
+      font-weight: 900;
+      color: transparent;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+    .win-traffic-lights:hover .win-dot { color: rgba(0, 0, 0, 0.68); }
+    .win-dot.close::after { content: '×'; }
+    .win-dot.min::after { content: '−'; }
+    .win-dot.max::after { content: '+'; }
+
+    .app-close-pill {
+      background: rgba(255, 255, 255, 0.1) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      backdrop-filter: blur(12px);
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .app-close-pill:hover {
+      border-color: var(--accent) !important;
+      background: rgba(99, 102, 241, 0.22) !important;
+      transform: translateY(-1px);
+    }
+
+    /* Notification & Control Center Glass */
+    .notif-drawer {
+      backdrop-filter: blur(36px) saturate(195%) !important;
+      -webkit-backdrop-filter: blur(36px) saturate(195%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+      border-radius: 26px !important;
+    }
+
   </style>
 </head>
 <body>
@@ -2142,7 +2328,7 @@ const jsonLd = {
               <div class="settings-group" style="margin-bottom:0;">
                 <div class="settings-group-title">Informasi andu OS</div>
                 <div style="font-size:12.5px;line-height:1.65;color:var(--app-subtext);">
-                  <div><strong style="color:var(--app-text);">OS:</strong> andu OS v4.0 Next-Gen (Astro SSG)</div>
+                  <div><strong style="color:var(--app-text);">OS:</strong> andu OS v4.1 Super New OS Edition (Astro SSG)</div>
                   <div><strong style="color:var(--app-text);">Viewport:</strong> ${window.innerWidth} × ${window.innerHeight} px</div>
                   <div><strong style="color:var(--app-text);">Jaringan:</strong> ${state.netSpeed} Mbps (${state.ping} ms)</div>
                 </div>
@@ -4142,7 +4328,13 @@ const jsonLd = {
       document.documentElement.setAttribute('data-accent', state.accent);
       document.documentElement.setAttribute('data-easy', state.easyMode ? '1' : '0');
       const pesanerTheme = state.theme === 'light' ? 'light' : 'dark';
-      postToPesaner({ type: 'theme', theme: pesanerTheme, accent: state.accent, easyMode: state.easyMode });
+      postToPesaner({ type: 'theme', theme: pesanerTheme, osTheme: state.theme, accent: state.accent, easyMode: state.easyMode });
+      try {
+        const ext = document.getElementById('appEmbedExt');
+        if (ext && ext.contentWindow) {
+          ext.contentWindow.postMessage({ source: 'andu-os', type: 'theme', theme: pesanerTheme, osTheme: state.theme, accent: state.accent, easyMode: state.easyMode }, window.location.origin);
+        }
+      } catch (e) {}
     }
 
     function restoreV4Prefs() {

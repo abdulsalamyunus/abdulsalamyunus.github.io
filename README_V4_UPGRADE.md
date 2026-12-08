@@ -15,3 +15,8 @@ Paket ini berisi pembaruan **andu OS v4.0** di atas struktur repositori `abdulsa
    * **andu AI (`/andu-ai/`)**, **Saham (`/saham/`)**, **Keamanan (`/keamanan/`)**, dan **Telepon (`/telepon/`)** kini berjalan penuh secara native di dalam OS.
 4. **Kompatibilitas Ekosistem Terjaga**:
    * Tanpa Service Worker di root `/` OS (SW tetap di `/apps/pesaner/sw.js` & `/apps/capata/sw.js`), `beforeinstallprompt` (`__anduBip`), loader Piner (`piner-loader.css`), Capata BMKG, AnduMedia, dan Musik/EQ 10-pita tetap utuh 100%.
+
+## Pembaruan v4.1 — Super New OS Edition & Fix Menu Cuaca (Capata)
+* **Fix Topbar Bocor di Cuaca & Progita**: Menghapus blok `<!-- andu:topbar:mulai --> ... <!-- andu:topbar:selesai -->` (`andu.my.idStudioPesanerMarketPortalBlogNewsProfil`) dari `public/apps/capata/index.html` dan `public/apps/progita/index.html`.
+* **Desain Cuaca Super New OS Edition**: Menambahkan sinkronisasi tema otomatis (Aurora Dark / Obsidian OLED / Crystal Light + 8 warna aksen), latar langit kosmik atmosferik, kartu Liquid Glass ber-specular rim, layout responsif lega di desktop (`max-w-2xl`), serta floating glass pill dock di bagian bawah.
+* **Desain Shell andu OS Super New OS Edition**: Aurora Mesh bergerak halus, Status Bar kaca cair, Dynamic Island v2 bercahaya, 3D specular squircle app icons, VisionOS/macOS Dock dengan magnifikasi hover di desktop, dan tombol jendela traffic-light interaktif.
