@@ -944,7 +944,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
     <div class="text-center mb-8">
       <div id="login-monster" class="login-monster"></div>
       <div class="flex items-center justify-center gap-3 mb-1">
-        <img src="/apps/pesaner/icons/icon-192.png" class="w-12 h-12 object-contain" alt="Pesaner Logo"/>
+        <img src="icons/pesaner-logo.png" class="w-12 h-12 object-contain" alt="Pesaner Logo"/>
         <div class="text-3xl font-black text-primary tracking-tight">Pesaner</div>
       </div>
       <p class="text-sm text-on-surface-muted" data-i18n="login_tagline">Platform Berbagi Kata Penulis</p>
@@ -984,7 +984,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
   <header class="fixed top-0 w-full z-50 bg-white border-b border-gray-100 shadow-sm">
     <div class="flex justify-between items-center h-14 px-3 sm:px-4 md:px-6 max-w-screen-xl mx-auto">
       <div class="flex items-center gap-2 min-w-0">
-        <img src="/apps/pesaner/icons/icon-192.png" class="w-8 h-8 object-contain" alt="Pesaner Logo"/>
+        <img src="icons/pesaner-logo.png" class="w-8 h-8 object-contain" alt="Pesaner Logo"/>
         <span class="text-xl font-black text-primary tracking-tight">Pesaner</span>
       </div>
       <div class="hidden md:flex items-center gap-6 text-sm font-semibold text-on-surface-muted">
@@ -3110,179 +3110,7 @@ const I18N = {
     register_title: 'Daftar Akun', ph_reg_username: 'username (tanpa spasi)', ph_reg_password: 'Minimal 6 karakter',
     btn_register: 'Daftar'
   },
-  en: {
-    nav_header: 'Navigation', nav_feed: 'Feed', nav_chat: 'Chat', nav_journal: 'Journal', nav_finance: 'Finance', nav_profile: 'Profile', nav_admin: 'Admin', nav_logout: 'Log Out',
-    fin_toast_fail_active_target: 'Failed to save active target', fin_toast_incomplete_tx: 'Please complete all transaction fields.',
-    fin_locked_title: 'Finance Menu Locked', fin_locked_desc: 'Watch a short ad to unlock the Finance menu for the next 24 hours.',
-    fin_locked_btn: 'Watch Ad to Unlock', fin_locked_web_note: 'This feature can only be unlocked from the Pesaner Android app.',
-    fin_toast_unlocked: 'Finance menu unlocked!', fin_toast_ad_incomplete: 'Ad was not finished, please try again.', fin_toast_need_app: 'Open the Pesaner Android app to watch the ad.',
-    fin_toast_save_tx_fail: 'Failed to save transaction.', fin_toast_tx_saved: 'Transaction saved.', fin_toast_server_fail: 'Failed to connect to server',
-    fin_toast_delete_tx_fail: 'Failed to delete transaction.', fin_toast_tx_deleted: 'Transaction deleted.',
-    fin_toast_invalid_target: 'Fill in the target name and amount correctly.', fin_toast_save_target_fail: 'Failed to save target.', fin_toast_target_saved: 'Target saved.',
-    fin_toast_delete_target_fail: 'Failed to delete target.', fin_toast_target_deleted: 'Target deleted.',
-    fin_toast_invalid_kategori: 'Fill in the category name.', fin_toast_save_kategori_fail: 'Failed to save category.', fin_toast_kategori_saved: 'Category saved.',
-    fin_toast_delete_kategori_fail: 'Failed to delete category.', fin_toast_kategori_deleted: 'Category deleted.',
-    fin_toast_invalid_akun: 'Fill in the account name.', fin_toast_save_akun_fail: 'Failed to save account.', fin_toast_akun_saved: 'Account saved.',
-    fin_toast_delete_akun_fail: 'Failed to delete account.', fin_toast_akun_deleted: 'Account deleted.',
-    fin_title: 'Finance', fin_btn_new_tx: 'Transaction',
-    fin_total_assets: 'Total Assets', fin_liquid_balance: 'Liquid Balance', fin_nonliquid: 'Non-Liquid', fin_expense_this_month: "This Month's Expenses",
-    fin_target_goal: 'Target / Goal', fin_manage_target: 'Manage Target', fin_no_target: 'No target yet',
-    fin_expense_by_category: 'Expenses by Category (This Month)', fin_no_expense_this_month: 'No expenses this month.',
-    fin_recent_tx: 'Recent Transactions', fin_manage_account: 'Manage Accounts', fin_manage_category: 'Manage Categories', fin_tx_empty: 'No transactions yet.',
-    fin_tx_modal_title: 'New Transaction', fin_tx_type_expense: 'Expense', fin_tx_type_income: 'Income',
-    fin_label_tanggal: 'Date', fin_label_deskripsi: 'Description', fin_ph_deskripsi: 'e.g. lunch',
-    fin_label_nominal: 'Amount (Rp)', fin_label_kategori: 'Category', fin_label_akun: 'Account',
-    fin_no_kategori: 'No categories yet', fin_no_akun: 'No accounts yet', fin_btn_hapus: 'Delete',
-    fin_ph_target_nama: 'Target name (e.g. Emergency Fund)', fin_ph_target_nominal: 'Target amount (Rp)', fin_btn_simpan_target: 'Save Target',
-    fin_ph_kategori_nama: 'Category name', fin_type_expense: 'Expense', fin_type_income: 'Income', fin_btn_simpan_kategori: 'Save Category',
-    fin_ph_akun_nama: 'Account name (e.g. BCA, Cash)', fin_type_liquid: 'Liquid', fin_type_nonliquid: 'Non-Liquid', fin_btn_simpan_akun: 'Save Account',
-    fin_empty_target: 'No targets yet.', fin_empty_kategori: 'No categories yet.', fin_empty_akun: 'No accounts yet.', fin_active_badge: 'Active',
-    fx_refresh: "Refresh",
-    fx_income_this_month: "This Month's Income",
-    fx_starter_title: "Quick start with templates",
-    fx_starter_desc: "Install common categories, accounts, and targets in one tap. You can edit them anytime.",
-    fx_tpl_install_all: "Install Templates",
-    fx_tpl_install_kind: "Install All of These",
-    fx_installing: "Installing",
-    fx_tpl_done: "{n} templates installed.",
-    fx_tpl_partial: "{ok} installed, {fail} failed.",
-    fx_tpl_none_new: "All templates already exist.",
-    fx_tpl_need_master: "Create categories & accounts first (or install templates).",
-    fx_tpl_chips: "Templates — tap to fill the form",
-    fx_streak_title: "Logging Streak: {n} Days! 🔥",
-    fx_streak_zero: "Start your logging streak!",
-    fx_streak_today_done: "Logged today ✅",
-    fx_streak_today_todo: "Nothing logged today — let's log!",
-    fx_streak_btn: "Log",
-    fx_qa_expense: "Spend",
-    fx_qa_income: "Income",
-    fx_qa_accounts: "Accounts",
-    fx_qa_analysis: "Analysis",
-    fx_insight_savings: "Savings Rate",
-    fx_insight_no_income: "No income this month",
-    fx_insight_net: "Net",
-    fx_insight_avg_daily: "Daily Average",
-    fx_insight_projection: "Month-end projection",
-    fx_insight_vs_prev: "vs Last Month",
-    fx_insight_prev_exp: "Last month",
-    fx_insight_biggest: "Biggest Expense",
-    fx_quick_templates: "Quick Templates",
-    fx_quick_hint: "Tap to prefill the form",
-    fx_frequent: "Frequently Logged",
-    fx_trend_title: "Financial Trends",
-    fx_trend_cashflow: "Cash Flow",
-    fx_trend_balance: "Balance",
-    fx_trend_daily: "Daily",
-    fx_trend_note_cashflow: "Income vs expenses, last 6 months",
-    fx_trend_note_balance: "Total assets at each month end",
-    fx_trend_note_daily: "Daily spending this month",
-    fx_cat_title: "Breakdown by Category",
-    fx_period_month: "This Month",
-    fx_period_prev: "Last Month",
-    fx_period_3m: "3 Months",
-    fx_all: "All",
-    fx_no_income_period: "No income in this period.",
-    fx_no_expense_period: "No expenses in this period.",
-    fx_others: "Others",
-    fx_acc_title: "Asset Allocation",
-    fx_acc_empty: "No accounts yet. Add one or install templates.",
-    fx_target_remaining: "{amount} to go",
-    fx_target_done: "Target reached! 🎉",
-    fx_target_eta: "about {n} months left",
-    fx_all_targets: "All Targets",
-    fx_tx_search_ph: "Search transactions…",
-    fx_tx_count: "{n} transactions",
-    fx_load_more: "Show more",
-    fx_today: "Today",
-    fx_yesterday: "Yesterday",
-    fx_tx_edit_title: "Edit Transaction",
-    fx_report_title: "Financial Analysis",
-    fx_report_close: "Close",
-    fx_report_savings_label: "This Month's Savings Rate",
-    fx_report_msg_none: "No transactions this month yet.",
-    fx_report_msg_noincome: "No income recorded this month.",
-    fx_report_msg_great: "Great! You're saving a lot this month 🎉",
-    fx_report_msg_good: "Nice, keep it up 👍",
-    fx_report_msg_tight: "Almost break-even; try trimming small expenses.",
-    fx_report_msg_deficit: "Spending exceeds income this month ⚠️",
-    fx_report_top_cats: "Top Spending Categories",
-    btn_post: '+ Post', btn_buat_post: '+ New Post', btn_wa_status_side: '📱 WA Mood Status', btn_wa_status: 'Create WA Mood Status 🔥',
-    feed_composer_placeholder: "What's on your mind?", feed_empty: 'No posts yet. Be the first!',
-    btn_load_more_feed: 'Load More Posts',
-    btn_edit_profile: 'Edit Profile', btn_follow: 'Follow', btn_following: 'Following', btn_chat: 'Chat',
-    label_posts: 'Posts', label_following: 'Following', label_followers: 'Followers', profile_no_posts: 'No posts yet',
-    chat_title: 'Messages', btn_new_chat: '+ New Chat', chat_empty: 'No conversations yet. Start a new chat!',
-    btn_load_more_chat: 'Load earlier messages', chat_input_placeholder: 'Type a message...', btn_send: 'Send',
-    chat_new_title: 'New Chat', chat_search_placeholder: 'Search name or username...', chat_no_user_found: 'No users found.',
-    journal_title: 'Daily Journal', journal_placeholder: 'Write about your day... how are you feeling?',
-    btn_save: 'Save', btn_load_more_journal: 'Load 10 More Entries', journal_empty: 'No entries yet. Start writing today!',
-    journal_edit_title: 'Edit Entry', journal_edit_placeholder: 'Write your entry...', btn_cancel: 'Cancel',
-    login_tagline: "Writers' Sharing Platform", label_username: 'Username', label_password: 'Password',
-    ph_username: 'Enter username', ph_password: 'Enter password', btn_login: 'Log In',
-    link_to_register: "Don't have an account? Sign up",
-    privacy_public: 'Public', privacy_private: 'Private', edited_tag: '(edited)',
-    toast_register_success: 'Account created! Please log in.', toast_feed_load_fail: 'Failed to load feed',
-    toast_feed_more_fail: 'Failed to load more posts', toast_journal_load_fail: 'Failed to load journal',
-    toast_journal_more_fail: 'Failed to load more entries', toast_write_something: 'Write something first!',
-    toast_max_5000: 'Maximum 5000 characters', toast_journal_saved: 'Entry saved!', toast_save_fail: 'Failed to save',
-    toast_journal_save_fail: 'Failed to save entry', toast_journal_empty: 'Entry cannot be empty',
-    toast_journal_updated: 'Entry updated', toast_update_fail: 'Failed to update',
-    toast_journal_update_fail: 'Failed to update entry', toast_journal_deleted: 'Entry deleted',
-    toast_delete_fail: 'Failed to delete', toast_journal_delete_fail: 'Failed to delete entry',
-    toast_chatlist_fail: 'Failed to load chat list', toast_msgs_fail: 'Failed to load messages',
-    toast_msgs_more_fail: 'Failed to load earlier messages', toast_max_1000: 'Message max 1000 characters',
-    toast_send_fail: 'Failed to send message', toast_search_user_fail: 'Failed to search users',
-    toast_max_280: 'Maximum 280 characters', toast_post_created: 'Post created!',
-    toast_post_create_fail: 'Failed to create post', toast_server_fail: 'Failed to connect to server',
-    toast_post_deleted: 'Post deleted', toast_user_not_found: 'User not found',
-    toast_profile_fail: 'Failed to load profile', toast_now_following: 'Now following this user',
-    toast_now_unfollowed: 'Unfollowed', toast_name_empty: 'Name cannot be empty',
-    toast_profile_updated: 'Profile updated!', toast_admin_fail: 'Failed to load admin data',
-    toast_myposts_fail: 'Failed to load your posts', toast_image_saved: 'Image saved successfully!',
-    toast_image_saved_wa: 'Image saved! Open WhatsApp > Status to upload.', toast_generic_fail: 'Failed',
-    edit_profile_title: 'Edit Profile', label_fullname: 'Full Name', label_bio: 'Bio', ph_bio: 'Tell us a bit about yourself...',
-    label_contacts: 'Contacts', label_sms: 'SMS Number', label_wa: 'WhatsApp Number', label_telegram: 'Telegram', label_email: 'Email',
-    ph_phone: 'e.g. 08123456789', ph_telegram: 'e.g. 08123456789 or @username', ph_email: 'e.g. name@email.com',
-    contacts_hint: 'Leave blank if you do not want to show it. The 🌐/🔒 button controls whether others can see this contact.',
-    wa_modal_title: 'Create WA Mood Status', wa_choose_mood: 'Pick your mood today:', wa_next: 'Next →',
-    wa_change_mood: 'Change Mood', wa_line1_label: 'Line 1 — Main Sentence', wa_line1_ph: 'e.g. Today I feel...',
-    wa_pick_post_label: 'Pull text from your post (optional)', wa_pick_post_ph: 'Search your posts...',
-    wa_pick_post_loading: 'Loading your posts...',
-    wa_mood_default: 'Just Fine', wa_mood_gelisah: 'Anxious', wa_mood_happy: 'Happy', wa_mood_kaya: 'Rich',
-    wa_mood_kecewa: 'Disappointed', wa_mood_keren: 'Cool', wa_mood_marah: 'Angry', wa_mood_miskin: 'Broke',
-    wa_mood_sad: 'Sad', wa_mood_tampan: 'Handsome',
-    wa_no_posts: "You don't have any posts yet.", wa_show_date: 'Show post date in the bottom-left corner',
-    wa_line2_label: 'Line 2 — Sub-text (optional)', wa_line2_ph: 'e.g. #MoodToday',
-    wa_font_size: 'Text size:', wa_size_sm: 'Small', wa_size_md: 'Medium', wa_size_lg: 'Large',
-    wa_text_pos: 'Text position:', wa_pos_top: 'Top', wa_pos_bottom: 'Bottom',
-    wa_save_image: 'Save Image', wa_share_wa: 'Share to WA',
-    post_modal_title: 'Create New Post', post_modal_ph: "What's on your mind today?",
-    post_modal_yt_hint: 'Paste a YouTube link in the text to auto-embed it as a playable video.',
-    post_privacy_label: 'Post privacy:', btn_post_submit: 'Post',
-    sm_unknown_action: 'Unknown action', sm_account_created: 'Account created successfully',
-    sm_note_deleted: 'Entry deleted', sm_note_updated: 'Entry updated', sm_note_saved: 'Entry saved',
-    sm_note_too_long: 'Entry too long (max 5000 characters)', sm_note_empty: 'Entry cannot be empty',
-    sm_note_not_found: 'Entry not found', sm_incomplete_data: 'Incomplete data',
-    sm_content_too_long: 'Content too long (max 280 characters)', sm_content_empty: 'Content cannot be empty',
-    sm_password_min: 'Password must be at least 6 characters', sm_wrong_password: 'Incorrect password',
-    sm_recipient_not_found: 'Recipient not found', sm_sender_not_found: 'Sender not found',
-    sm_msg_too_long: 'Message too long (max 1000 characters)', sm_msg_empty: 'Message cannot be empty',
-    sm_post_created: 'Post created successfully', sm_post_deleted: 'Post deleted', sm_post_not_found: 'Post not found',
-    sm_profile_updated: 'Profile updated', sm_all_fields_required: 'All fields are required', sm_sent: 'Sent',
-    sm_cant_follow_self: 'You cannot follow yourself', sm_cant_msg_self: 'You cannot message yourself',
-    sm_not_allowed: 'Not allowed', sm_user_not_found: 'User not found',
-    sm_user_pass_required: 'Username and password are required', sm_username_required: 'Username is required',
-    sm_username_chars: 'Username may only contain letters, numbers, and underscores', sm_username_min: 'Username must be at least 3 characters',
-    sm_username_taken: 'Username already taken', sm_username_not_found: 'Username not found',
-    sm_login_failed: 'Login failed', sm_register_failed: 'Registration failed',
-    admin_title: 'Admin Panel', admin_total_users: 'Total Users', admin_total_posts: 'Total Posts', admin_total_likes: 'Total Likes',
-    admin_all_posts: 'All Posts', admin_no_posts: 'No posts yet', admin_col_author: 'Author', admin_col_content: 'Content',
-    admin_col_likes: 'Likes', admin_col_time: 'Time', admin_col_action: 'Action', btn_delete: 'Delete',
-    contact_msg_template: 'Hi, I am {username} on Pesaner. I wanted to reach out about your post below: "{content}". I think...',
-    contact_sms_title: 'Send SMS to', contact_wa_title: 'Chat on WhatsApp with', contact_tg_title: 'Chat on Telegram with', contact_email_title: 'Email',
-    register_title: 'Create Account', ph_reg_username: 'username (no spaces)', ph_reg_password: 'At least 6 characters',
-    btn_register: 'Sign Up'
-  }
+  en: {}
 };
 
 // ---- Teks tambahan menu Jurnal (ID/EN) — digabung ke I18N tanpa mengubah kamus asli ----
@@ -3355,7 +3183,7 @@ Object.assign(I18N.en, {
   jr_pdf_closing: 'Write today, smile later.', jr_draft_restored: 'Your last draft was restored ✍️'
 });
 
-let currentLang = localStorage.getItem('pesaner_lang') || 'id';
+let currentLang = 'id'; try { localStorage.setItem('pesaner_lang', 'id'); } catch (e) {}
 
 function t(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.id[key] || key;
@@ -6895,7 +6723,7 @@ function closeRegisterModal() {
 
 
 // ======= WA STATUS MOOD =======
-const PESANER_LOGO = "/apps/pesaner/icons/icon-192.png";
+const PESANER_LOGO = "icons/pesaner-logo.png";
 
 
 
@@ -8877,7 +8705,7 @@ function pickImageSendOptions(file) {
   }
   function hide(id) { var e = document.getElementById(id); if (e) e.classList.add('hidden'); }
   function showInstall(ios) {
-    var el = mkCard('pwa-install', '<img src="/apps/pesaner/icons/icon-192.png" alt="Pesaner"/><div class="tx"><b>' + tx('it') + '</b><p>' + (ios ? tx('ii') : tx('ib')) + '</p></div><div class="act">' +
+    var el = mkCard('pwa-install', '<img src="icons/pesaner-logo.png" alt="Pesaner"/><div class="tx"><b>' + tx('it') + '</b><p>' + (ios ? tx('ii') : tx('ib')) + '</p></div><div class="act">' +
       (ios ? '' : '<button class="go" id="pwa-go">' + tx('go') + '</button>') + '<button class="no" id="pwa-no">' + tx('later') + '</button></div>');
     el.classList.remove('hidden');
     document.getElementById('pwa-no').onclick = function () { ls('pesaner_pwa_install_dismiss', String(Date.now())); hide('pwa-install'); };
@@ -9443,6 +9271,10 @@ html[data-theme=light] #app-main [style*="color:#fff"]:not(.btn-primary):not(.ch
 /* Perf */
 html[data-theme] #chat-messages>*,html[data-theme] #group-messages>*{contain:layout style}
 @media(prefers-reduced-motion:reduce){html[data-theme] *,html[data-theme] *::before,html[data-theme] *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+/* Header atas disembunyikan (elemen tetap ada agar rujukan JS aman) */
+html[data-theme] #app-main>header{display:none!important}
+html[data-theme] #app-main>.pt-14{padding-top:env(safe-area-inset-top,0px)!important}
+html[data-theme] #lang-toggle,html[data-theme] #lang-toggle-login{display:none!important}
 </style>
 <script id="ui-theme-bridge">(function(){var h=document.documentElement;
 window.addEventListener('message',function(ev){if(ev.origin!==window.location.origin||ev.source!==window.parent)return;var d=ev.data;if(!d||d.source!=='andu-os'||d.type!=='theme')return;try{if('easyMode' in d){if(d.easyMode)h.setAttribute('data-easy','1');else h.removeAttribute('data-easy');localStorage.setItem('pesaner_os_ui',JSON.stringify({easy:!!d.easyMode}))}h.setAttribute('data-theme','berry');h.setAttribute('data-accent','berry');h.classList.add('cute-dark')}catch(e){}});
