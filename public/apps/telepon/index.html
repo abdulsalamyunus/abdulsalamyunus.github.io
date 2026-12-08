@@ -64,7 +64,7 @@
     font: 14px/1.5 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
-  body { padding-bottom: 96px; }
+  body { padding-bottom: 132px; }
   .wrap { max-width: 720px; margin: 0 auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
 
   .glass {
@@ -851,21 +851,11 @@
     const btn = document.getElementById('btnTestPush');
     if (btn) { btn.disabled = true; btn.textContent = 'Mengirim…'; }
     try {
-      const res = await fetch(PESANER_API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'notifyWebCall',
-          fromUsername: u.username,
-          toUsername: u.username,
-          callId: 'test_' + Date.now(),
-          callEvent: 'test'
-        }),
-        redirect: 'follow'
-      });
-      const j = await res.json();
+      const j = await sendWebCallSignal(u.username, false, 'test', 'test_' + Date.now());
       if (j && j.pushSent) {
-        showNotice(`Tes Push terkirim ke ${j.webTokenCount || 1} perangkat terdaftar! Periksa banner notifikasi sistem Anda.`, false);
+        showNotice(`✅ Tes Push terkirim ke ${j.webTokenCount || 1} perangkat! Notifikasi sistem akan muncul dalam 1–3 detik.`, false);
+      } else if (j && j.message) {
+        showNotice('Respon server: ' + j.message, true);
       } else {
         showNotice('Token push belum tersimpan di server. Buka Pengaturan → aktifkan Notifikasi Pesan Baru lalu coba lagi.', true);
       }
@@ -929,24 +919,33 @@
   }
 
   async function sendWebCallSignal(toUsername, withVideo, eventType, callId) {
+    const targetClean = String(toUsername || '').trim().toLowerCase().replace(/^@/, '');
+    const fromClean = String(myShortId || resolveOwnShortId() || '').trim().toLowerCase().replace(/^@/, '');
+    if (!targetClean || !fromClean) return { pushSent: false };
+    if (eventType !== 'test' && targetClean === fromClean) return { pushSent: false };
+    const payload = {
+      action: 'notifyWebCall',
+      fromUsername: fromClean,
+      toUsername: targetClean,
+      callId: callId || activeCallId || ('call_' + Date.now()),
+      video: withVideo ? '1' : '0',
+      callEvent: eventType || 'ring'
+    };
     try {
-      const targetClean = String(toUsername || '').trim().toLowerCase().replace(/^@/, '');
-      const fromClean = String(myShortId || resolveOwnShortId() || '').trim().toLowerCase().replace(/^@/, '');
-      if (!targetClean || !fromClean || targetClean === fromClean) return { pushSent: false };
       const res = await fetch(PESANER_API, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'notifyWebCall',
-          fromUsername: fromClean,
-          toUsername: targetClean,
-          callId: callId || activeCallId || ('call_' + Date.now()),
-          video: withVideo ? '1' : '0',
-          callEvent: eventType || 'ring'
-        }),
+        body: JSON.stringify(payload),
         redirect: 'follow'
       });
-      return await res.json().catch(() => ({ pushSent: false }));
+      const j = await res.json().catch(() => null);
+      if (j && j.success) return j;
+    } catch (e) {}
+    // Fallback otomatis via GET jika POST terkena kendala deployment lama
+    try {
+      const q = new URLSearchParams(payload);
+      const res2 = await fetch(PESANER_API + '?' + q.toString(), { redirect: 'follow' });
+      return await res2.json().catch(() => ({ pushSent: false }));
     } catch (e) {
       return { pushSent: false };
     }

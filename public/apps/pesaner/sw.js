@@ -1,14 +1,5 @@
-/* Pesaner + andu OS — Service Worker (v5: Zero-Lag Incoming Call Push + Chat Push)
- * - Cache ringan agar aplikasi Pesaner bisa dibuka cepat/offline
- * - Handler "push" menerima pesan FCM (data-message murni) dari code.gs walau aplikasi DITUTUP:
- *     1) Panggilan Suara/Video Masuk andu OS (type === 'incoming_call'):
- *        - Validasi anti-basi (sentAt <= 50 detik) agar tidak berdering terlambat di Windows/HP
- *        - Siarkan lewat BroadcastChannel('andu-phone-bus-v5') + postMessage ke tab OS
- *        - Klik notifikasi / Terima -> LANGSUNG buka /telepon/?incoming=...&auto=1 (TIDAK PERNAH ke /pesan/)
- *        - Tolak -> kirim sinyal reject langsung ke backend walau aplikasi tertutup
- *     2) Chat personal & grup + Info Gempa BMKG
- * Panggilan API (Google Apps Script) dan semua non-GET TIDAK pernah di-cache. */
-const VERSION = 'pesaner-v5';
+/* Pesaner + andu OS — Service Worker (v5.1: Ultra-Reliable Incoming Call Push + Chat Push) */
+const VERSION = 'pesaner-v5.1';
 const PESANER_API = 'https://script.google.com/macros/s/AKfycbyohmBDHfhqdb7Vc8GXp49q0MXzL8eI0LJSZ9eogoRQmHCqGU95bAEBxpPSUx9MhY02/exec';
 const PHONE_BUS_NAME = 'andu-phone-bus-v5';
 const APP_PATHS = ['/apps/pesaner/', '/apps/pesaner/index.html'];
@@ -93,9 +84,10 @@ self.addEventListener('notificationclick', (event) => {
   const data = event.notification.data || {};
   const action = event.action || '';
 
-  // ===== 1. KLIK NOTIFIKASI PANGGILAN MASUK (andu OS Telepon — ZERO REDIRECT KE /pesan/) =====
+  // ===== 1. KLIK NOTIFIKASI PANGGILAN MASUK (ZERO REDIRECT KE /pesan/) =====
   if (data.type === 'incoming_call' || data.targetRoute === '/telepon/') {
     const caller = String(data.caller || '');
+    const toUsername = String(data.toUsername || '');
     const callerName = String(data.callerName || caller || 'Pengguna andu');
     const callId = String(data.callId || '');
     const isVideo = data.video === '1' || data.video === true;
@@ -104,19 +96,15 @@ self.addEventListener('notificationclick', (event) => {
     event.waitUntil((async () => {
       const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       const osWin = wins.find(c => {
-        try {
-          const p = new URL(c.url).pathname;
-          return p.indexOf('/apps/') === -1;
-        } catch (e) { return false; }
+        try { return new URL(c.url).pathname.indexOf('/apps/') === -1; } catch (e) { return false; }
       }) || wins[0];
 
       // Aksi TOLAK langsung dari notifikasi (bekerja bahkan jika OS sedang tutup!)
       if (action === 'reject') {
-        broadcastPhone({ type: 'andu-call-action', action: 'reject', callId, caller, video: isVideo });
-        if (osWin) {
-          try { osWin.postMessage({ type: 'andu-call-action', action: 'reject', callId, caller, video: isVideo }); } catch (e) {}
-        }
-        if (caller && callId) {
+        const rejMsg = { type: 'andu-call-action', action: 'reject', callId, caller, toUsername, video: isVideo };
+        broadcastPhone(rejMsg);
+        if (osWin) { try { osWin.postMessage(rejMsg); } catch (e) {} }
+        if (caller && toUsername) {
           try {
             await fetch(PESANER_API, {
               method: 'POST',
@@ -124,7 +112,7 @@ self.addEventListener('notificationclick', (event) => {
               body: JSON.stringify({
                 action: 'notifyWebCall',
                 fromUsername: caller,
-                toUsername: data.toUsername || '',
+                toUsername: toUsername,
                 callId: callId,
                 callEvent: 'reject',
                 video: isVideo ? '1' : '0'
@@ -135,11 +123,11 @@ self.addEventListener('notificationclick', (event) => {
         return;
       }
 
-      // Jika notifikasi Panggilan Tak Terjawab atau Tes Push -> buka /telepon/
+      // Notifikasi Tak Terjawab / Tes Push -> langsung buka /telepon/
       if (isMissedOrTest) {
         if (osWin && 'focus' in osWin) {
           await osWin.focus();
-          const msg = { type: 'andu-open-telepon', caller: isMissedOrTest && data.callEvent === 'missed' ? caller : '' };
+          const msg = { type: 'andu-open-telepon', caller: data.callEvent === 'missed' ? caller : '' };
           broadcastPhone(msg);
           try { osWin.postMessage(msg); } catch (e) {}
           return;
@@ -148,24 +136,29 @@ self.addEventListener('notificationclick', (event) => {
         return;
       }
 
-      // Aksi TERIMA atau klik langsung notifikasi panggilan masuk -> LANGSUNG ke /telepon/
+      // Aksi TERIMA atau klik notifikasi panggilan masuk -> LANGSUNG ke /telepon/
       const acceptPayload = {
         type: 'andu-call-action',
         action: 'accept',
         callId,
         caller,
+        toUsername,
         callerName,
         video: isVideo
       };
 
       if (osWin && 'focus' in osWin) {
         await osWin.focus();
+        // Kirim berulang singkat untuk antisipasi tab HP yang baru bangun dari freeze
         broadcastPhone(acceptPayload);
         try { osWin.postMessage(acceptPayload); } catch (e) {}
+        setTimeout(() => {
+          broadcastPhone(acceptPayload);
+          try { osWin.postMessage(acceptPayload); } catch (e) {}
+        }, 450);
         return;
       }
 
-      // Aplikasi benar-benar tertutup (Cold Start di HP / Windows) -> buka langsung /telepon/?incoming=...&auto=1
       const targetUrl = '/telepon/?incoming=' + encodeURIComponent(caller) +
                         '&callId=' + encodeURIComponent(callId) +
                         '&name=' + encodeURIComponent(callerName) +
@@ -203,6 +196,7 @@ self.addEventListener('push', (event) => {
   if (d.type === 'incoming_call') {
     event.waitUntil((async () => {
       const caller = String(d.caller || d.fromUsername || '');
+      const toUsername = String(d.toUsername || '');
       const callerName = String(d.callerName || d.senderName || caller || 'Pengguna andu');
       const callId = String(d.callId || '');
       const isVideo = d.video === '1' || d.video === 'true';
@@ -212,7 +206,7 @@ self.addEventListener('push', (event) => {
       const ageMs = sentAt > 0 ? (Date.now() - sentAt) : 0;
       const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
 
-      // Tes Push Diagnostic dari menu Telepon
+      // Tes Push Diagnostic (SELALU tampilkan walau jendela sedang fokus!)
       if (callEvent === 'test') {
         await self.registration.showNotification('✅ Tes Push Telepon Berhasil!', {
           body: 'Notifikasi panggilan andu OS di perangkat ini aktif & siap menerima telepon.',
@@ -220,16 +214,16 @@ self.addEventListener('push', (event) => {
           renotify: true,
           icon: '/icons/os-192.png',
           badge: '/apps/pesaner/icons/badge-96.png',
-          data: { type: 'incoming_call', targetRoute: '/telepon/', callEvent: 'test', caller }
+          data: { type: 'incoming_call', targetRoute: '/telepon/', callEvent: 'test', caller, toUsername }
         });
         return;
       }
 
-      // Pembatalan panggilan atau push basi (> 50 detik, mis. Windows baru menyala)
+      // Pembatalan panggilan atau push basi (> 50 detik)
       if (callEvent === 'cancel' || (callEvent === 'ring' && ageMs > 50000)) {
         const oldNotifs = await self.registration.getNotifications({ tag: callTag });
         oldNotifs.forEach(item => item.close());
-        const cancelMsg = { type: 'andu-call-push', callEvent: 'cancel', callId, caller, callerName, video: isVideo };
+        const cancelMsg = { type: 'andu-call-push', callEvent: 'cancel', callId, caller, toUsername, callerName, video: isVideo };
         broadcastPhone(cancelMsg);
         wins.forEach(c => { try { c.postMessage(cancelMsg); } catch (e) {} });
 
@@ -240,13 +234,13 @@ self.addEventListener('push', (event) => {
           renotify: true,
           icon: '/icons/os-192.png',
           badge: '/apps/pesaner/icons/badge-96.png',
-          data: { type: 'incoming_call', targetRoute: '/telepon/', caller, callerName, callId, video: isVideo ? '1' : '0', callEvent: 'missed' }
+          data: { type: 'incoming_call', targetRoute: '/telepon/', caller, toUsername, callerName, callId, video: isVideo ? '1' : '0', callEvent: 'missed' }
         });
         return;
       }
 
-      // Panggilan aktif (< 50 detik): siarkan langsung ke semua tab OS via BroadcastChannel + postMessage
-      const ringMsg = { type: 'andu-call-push', callEvent: 'ring', callId, caller, callerName, video: isVideo, sentAt };
+      // Panggilan aktif: siarkan ke semua tab OS via BroadcastChannel + postMessage
+      const ringMsg = { type: 'andu-call-push', callEvent: 'ring', callId, caller, toUsername, callerName, video: isVideo, sentAt };
       broadcastPhone(ringMsg);
       wins.forEach(c => { try { c.postMessage(ringMsg); } catch (e) {} });
 
@@ -272,6 +266,7 @@ self.addEventListener('push', (event) => {
               targetRoute: '/telepon/',
               callId,
               caller,
+              toUsername,
               callerName,
               video: isVideo ? '1' : '0',
               callEvent: 'ring'
