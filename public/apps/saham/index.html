@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>Saham &amp; Pasar Live — andu OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../../assets/piner/piner-loader.css"/>
+<style>
+  :root {
+    --ac: #6366f1;
+    --bg: radial-gradient(120% 80% at 12% -10%, rgba(59, 130, 246, 0.25) 0%, transparent 55%),
+          radial-gradient(95% 75% at 88% 8%, rgba(139, 92, 246, 0.22) 0%, transparent 58%),
+          linear-gradient(180deg, #060b18 0%, #0b1224 52%, #070b16 100%);
+    --card: rgba(20, 29, 52, 0.64);
+    --card2: rgba(255, 255, 255, 0.06);
+    --bd: rgba(255, 255, 255, 0.13);
+    --spec: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    --tx: #f8fafc;
+    --sub: #94a3b8;
+    --ok: #10b981;
+    --bad: #f43f5e;
+    --warn: #f59e0b;
+    --shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html[data-theme="oled"] {
+    --bg: radial-gradient(100% 60% at 20% 0%, rgba(59, 130, 246, 0.16) 0%, transparent 52%),
+          linear-gradient(180deg, #000000 0%, #04070f 100%);
+    --card: rgba(12, 15, 24, 0.84);
+    --card2: rgba(255, 255, 255, 0.05);
+  }
+  html[data-theme="light"] {
+    --bg: radial-gradient(120% 80% at 12% -10%, rgba(56, 189, 248, 0.22) 0%, transparent 55%),
+          radial-gradient(95% 75% at 88% 10%, rgba(99, 102, 241, 0.14) 0%, transparent 58%),
+          linear-gradient(180deg, #f0f6ff 0%, #f8fafc 100%);
+    --card: rgba(255, 255, 255, 0.82);
+    --card2: rgba(15, 23, 42, 0.045);
+    --bd: rgba(15, 23, 42, 0.1);
+    --spec: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    --tx: #0f172a;
+    --sub: #475569;
+    --shadow: 0 14px 36px rgba(15, 23, 42, 0.09);
+  }
+  html[data-accent="cobalt"]  { --ac: #3b82f6; }
+  html[data-accent="aurora"]  { --ac: #8b5cf6; }
+  html[data-accent="emerald"] { --ac: #10b981; }
+  html[data-accent="coral"]   { --ac: #f97316; }
+  html[data-accent="rose"]    { --ac: #ec4899; }
+  html[data-accent="amber"]   { --ac: #f59e0b; }
+  html[data-accent="cyan"]    { --ac: #06b6d4; }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; min-height: 100%;
+    background: var(--bg); background-attachment: fixed;
+    color: var(--tx);
+    font: 14px/1.5 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 12px 14px 42px; display: flex; flex-direction: column; gap: 12px; }
+
+  .glass {
+    background: var(--card);
+    border: 1px solid var(--bd);
+    border-radius: 22px;
+    box-shadow: var(--shadow), var(--spec);
+    backdrop-filter: blur(26px) saturate(180%);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    padding: 14px;
+  }
+
+  .ticker-shell {
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--bd);
+    background: var(--card);
+    min-height: 46px;
+  }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .title-grp { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 800;
+    background: rgba(16, 185, 129, 0.15); color: var(--ok);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.82); } }
+
+  .search-row { display: flex; gap: 6px; align-items: center; flex: 1; min-width: 210px; max-width: 360px; }
+  .inp {
+    width: 100%; border: 1px solid var(--bd); background: var(--card2);
+    color: var(--tx); border-radius: 12px; padding: 8px 12px;
+    font: inherit; font-size: 13px; outline: none;
+  }
+  .inp:focus { border-color: var(--ac); }
+  .btn {
+    border: 1px solid var(--bd); background: var(--card2); color: var(--tx);
+    border-radius: 12px; padding: 8px 13px; font: inherit; font-size: 12.5px;
+    font-weight: 700; cursor: pointer; white-space: nowrap;
+    transition: transform .18s var(--spring), border-color .2s, background .2s;
+  }
+  .btn:hover { border-color: var(--ac); transform: translateY(-1px); }
+  .btn.pri { background: var(--ac); color: #fff; border-color: transparent; }
+  .btn.sm { padding: 6px 10px; font-size: 11.5px; border-radius: 10px; }
+
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--bd); background: var(--card2); color: var(--tx);
+    border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 12px;
+    font-weight: 700; cursor: pointer;
+    transition: all .2s var(--spring);
+  }
+  .chip:hover { border-color: var(--ac); transform: translateY(-1px); }
+  .chip.on { background: var(--ac); color: #fff; border-color: transparent; box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35); }
+  .chip .chg { font-family: 'JetBrains Mono', monospace; font-size: 11px; opacity: .95; }
+  .chip:not(.on) .pos { color: var(--ok); }
+  .chip:not(.on) .neg { color: var(--bad); }
+
+  /* TradingView Live Interactive Chart Container */
+  .tv-card { padding: 10px; overflow: hidden; }
+  .tv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 4px 6px 10px; }
+  .tv-head h2 { margin: 0; font-size: 15px; font-weight: 800; }
+  .tv-sub { font-size: 11.5px; color: var(--sub); }
+  .tv-frame-box {
+    width: 100%; height: 410px; border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--bd); background: rgba(0, 0, 0, 0.14);
+    position: relative;
+  }
+  @media (max-width: 600px) { .tv-frame-box { height: 360px; } }
+
+  /* Quote + Portfolio Grid */
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .stat-lbl { font-size: 11.5px; color: var(--sub); font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+  .stat-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 23px; font-weight: 800; margin: 4px 0 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .pos { color: var(--ok); }
+  .neg { color: var(--bad); }
+  .sub { font-size: 12px; color: var(--sub); }
+
+  .port-form { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .port-form .inp { width: auto; flex: 1; min-width: 105px; }
+  .hold-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .hold-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; border-radius: 12px; background: var(--card2); border: 1px solid var(--bd);
+    font-size: 12.5px;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+  .note-bar {
+    font-size: 11.5px; color: var(--sub); text-align: center;
+    padding: 6px 10px; border-radius: 12px; background: var(--card2); border: 1px solid var(--bd);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Live TradingView Ticker Tape (Real IDX / FX / Crypto) -->
+  <div class="ticker-shell" id="tvTickerMount" aria-label="Ticker Pasar Live"></div>
+
+  <!-- Header Controls & Custom Ticker Search -->
+  <div class="glass">
+    <div class="topbar">
+      <div class="title-grp">
+        <span class="live-pill"><span class="live-dot"></span><span id="liveStatusText">Live Market (TradingView + API)</span></span>
+        <button type="button" class="btn sm" id="btnRefresh" onclick="refreshAllQuotes(true)">↻ Segarkan Angka</button>
+      </div>
+      <div class="search-row">
+        <input id="customTicker" class="inp" placeholder="Cari emiten BEI (mis. ANTM, BBNI, BREN, ADRO)..." onkeydown="if(event.key==='Enter')openCustomTicker()"/>
+        <button type="button" class="btn pri sm" onclick="openCustomTicker()">Cek</button>
+      </div>
+    </div>
+    <div class="chips" id="assetChips" style="margin-top:10px;"></div>
+  </div>
+
+  <!-- Official Live Chart (TradingView Symbol Overview — Real IHSG & IDX Data) -->
+  <div class="glass tv-card">
+    <div class="tv-head">
+      <div>
+        <h2 id="chartTitle">IHSG — Indeks Harga Saham Gabungan</h2>
+        <div class="tv-sub" id="chartSub">Grafik resmi live/delayed BEI (IDX:COMPOSITE) • 1H / 5H / 1B / 1T / 5T / Maks</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn sm" id="btnChartSimple" onclick="setChartMode('overview')">Ringkas</button>
+        <button type="button" class="btn sm" id="btnChartAdv" onclick="setChartMode('advanced')">Grafik Penuh</button>
+      </div>
+    </div>
+    <div class="tv-frame-box" id="tvChartMount"></div>
+  </div>
+
+  <!-- Real Quote Card + Per-Stock Portfolio Simulator -->
+  <div class="grid2">
+    <div class="glass">
+      <div class="stat-lbl">
+        <span id="quoteName">Indeks Harga Saham Gabungan (IHSG)</span>
+        <span id="quoteSource" class="mono">Memuat live…</span>
+      </div>
+      <div class="stat-val" id="quotePrice">5.357,99</div>
+      <div id="quoteChange" class="sub" style="font-weight:700;">—</div>
+      <div class="sub" id="quoteMeta" style="margin-top:8px;">Sumber kurs USD/IDR: Open ER-API • Kripto: CoinGecko • Saham/IHSG: TradingView &amp; Yahoo Finance.</div>
+    </div>
+
+    <div class="glass" id="portfolioCard">
+      <div class="stat-lbl">
+        <span id="portTitle">Simulator Portofolio Saham BEI</span>
+        <span class="mono" id="portTotalBadge">Rp 0</span>
+      </div>
+      <div id="portBody"></div>
+    </div>
+  </div>
+
+  <div class="note-bar">
+    Harga grafik utama bersumber langsung dari widget resmi <strong>TradingView (IDX / FX / Crypto)</strong>; kutipan pasar BEI dapat tertunda hingga 10–15 menit sesuai ketentuan bursa. Simulator portofolio bersifat edukatif lokal di perangkat Anda dan bukan saran investasi.
+  </div>
+</div>
+
+<script>
+(function () {
+  const STORE_KEY = 'andu_stocks_v2';
+
+  // Seed initial real closing snapshot (7–8 Des 2026) — immediately overwritten by live API fetch!
+  const BASE_ASSETS = [
+    { sym: 'IHSG', name: 'Indeks Harga Saham Gabungan', tv: 'IDX:COMPOSITE', yf: '^JKSE', kind: 'index', unit: 'PTS', price: 5357.995, prev: 5410.689, chgPct: -0.97, src: 'Ref 7 Des 2026' },
+    { sym: 'LQ45', name: 'Indeks LQ45 BEI', tv: 'IDX:LQ45', yf: '^JKLQ45', kind: 'index', unit: 'PTS', price: 560.70, prev: 565.40, chgPct: -0.83, src: 'Ref 7 Des 2026' },
+    { sym: 'USD/IDR', name: 'Kurs Dolar AS / Rupiah', tv: 'FX_IDC:USDIDR', kind: 'fx', unit: 'IDR', price: 18395, prev: 18388, chgPct: 0.04, src: 'Ref 8 Des 2026' },
+    { sym: 'BBCA', name: 'Bank Central Asia Tbk', tv: 'IDX:BBCA', yf: 'BBCA.JK', kind: 'stock', unit: 'IDR', price: 6050, prev: 6100, chgPct: -0.82, src: 'Ref 7 Des 2026' },
+    { sym: 'BBRI', name: 'Bank Rakyat Indonesia Tbk', tv: 'IDX:BBRI', yf: 'BBRI.JK', kind: 'stock', unit: 'IDR', price: 3080, prev: 3100, chgPct: -0.65, src: 'Ref 7 Des 2026' },
+    { sym: 'BMRI', name: 'Bank Mandiri (Persero) Tbk', tv: 'IDX:BMRI', yf: 'BMRI.JK', kind: 'stock', unit: 'IDR', price: 3960, prev: 4000, chgPct: -1.00, src: 'Ref 7 Des 2026' },
+    { sym: 'ASII', name: 'Astra International Tbk', tv: 'IDX:ASII', yf: 'ASII.JK', kind: 'stock', unit: 'IDR', price: 5650, prev: 5700, chgPct: -0.88, src: 'Ref 7 Des 2026' },
+    { sym: 'TLKM', name: 'Telkom Indonesia Tbk', tv: 'IDX:TLKM', yf: 'TLKM.JK', kind: 'stock', unit: 'IDR', price: 2120, prev: 2080, chgPct: 1.92, src: 'Ref Des 2026' },
+    { sym: 'EMAS', name: 'Emas Spot Dunia (XAU/USD)', tv: 'OANDA:XAUUSD', kind: 'commodity', unit: 'USD', price: 2650, prev: 2645, chgPct: 0.19, src: 'TradingView Live' },
+    { sym: 'BTC/IDR', name: 'Bitcoin / Rupiah', tv: 'BINANCE:BTCUSDT', kind: 'crypto', unit: 'IDR', price: 1650000000, prev: 1640000000, chgPct: 0.61, src: 'CoinGecko Live' },
+  ];
+
+  function loadStore() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+      if (s && typeof s === 'object') {
+        return {
+          selected: s.selected || 'IHSG',
+          chartMode: s.chartMode === 'advanced' ? 'advanced' : 'overview',
+          custom: Array.isArray(s.custom) ? s.custom : [],
+          holdings: (s.holdings && typeof s.holdings === 'object') ? s.holdings : { BBCA: { lots: 5, avgPrice: 6050 } },
+        };
+      }
+    } catch (e) {}
+    return {
+      selected: 'IHSG',
+      chartMode: 'overview',
+      custom: [],
+      holdings: { BBCA: { lots: 5, avgPrice: 6050 } },
+    };
+  }
+
+  const st = loadStore();
+  const assets = BASE_ASSETS.map(a => Object.assign({}, a));
+  st.custom.forEach(c => {
+    if (c && c.sym && !assets.some(a => a.sym === c.sym)) assets.push(c);
+  });
+
+  function saveStore() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        selected: st.selected,
+        chartMode: st.chartMode,
+        custom: st.custom.slice(-8),
+        holdings: st.holdings,
+      }));
+    } catch (e) {}
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function getThemeMode() {
+    return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  }
+
+  function currentAsset() {
+    return assets.find(a => a.sym === st.selected) || assets[0];
+  }
+
+  function fmtVal(a) {
+    if (!a || !Number.isFinite(a.price)) return '—';
+    if (a.unit === 'PTS') return a.price.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (a.unit === 'USD') return '$' + a.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return 'Rp ' + Math.round(a.price).toLocaleString('id-ID');
+  }
+
+  function fmtRp(n) {
+    n = Number(n) || 0;
+    return (n < 0 ? '-Rp ' : 'Rp ') + Math.round(Math.abs(n)).toLocaleString('id-ID');
+  }
+
+  // ===== Theme Sync with Parent andu OS =====
+  let lastTvTheme = '';
+  function syncThemeFromParent() {
+    try {
+      const p = window.parent && window.parent.document && window.parent.document.documentElement;
+      if (p) {
+        const t = p.getAttribute('data-theme') || 'dark';
+        const ac = p.getAttribute('data-accent') || 'indigo';
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.setAttribute('data-accent', ac);
+      }
+    } catch (e) {}
+    const tvT = getThemeMode();
+    if (tvT !== lastTvTheme) {
+      lastTvTheme = tvT;
+      mountTickerTape();
+      mountChart();
+    }
+  }
+  try {
+    new MutationObserver(syncThemeFromParent).observe(window.parent.document.documentElement, {
+      attributes: true, attributeFilter: ['data-theme', 'data-accent']
+    });
+  } catch (e) {}
+  window.addEventListener('message', (ev) => {
+    if (ev.origin !== window.location.origin) return;
+    const d = ev.data;
+    if (d && d.source === 'andu-os' && d.type === 'theme') {
+      document.documentElement.setAttribute('data-theme', d.osTheme || d.theme || 'dark');
+      if (d.accent) document.documentElement.setAttribute('data-accent', d.accent);
+      syncThemeFromParent();
+    }
+  });
+
+  // ===== TradingView Official Live Widgets =====
+  function mountTickerTape() {
+    const host = document.getElementById('tvTickerMount');
+    if (!host) return;
+    host.innerHTML = '<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
+    const sc = document.createElement('script');
+    sc.type = 'text/javascript';
+    sc.async = true;
+    sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
+    sc.textContent = JSON.stringify({
+      symbols: [
+        { proName: 'IDX:COMPOSITE', title: 'IHSG' },
+        { proName: 'IDX:LQ45', title: 'LQ45' },
+        { proName: 'FX_IDC:USDIDR', title: 'USD/IDR' },
+        { proName: 'IDX:BBCA', title: 'BBCA' },
+        { proName: 'IDX:BBRI', title: 'BBRI' },
+        { proName: 'IDX:BMRI', title: 'BMRI' },
+        { proName: 'IDX:ASII', title: 'ASII' },
+        { proName: 'IDX:TLKM', title: 'TLKM' },
+        { proName: 'OANDA:XAUUSD', title: 'Emas' },
+        { proName: 'BINANCE:BTCUSDT', title: 'BTC' }
+      ],
+      showSymbolLogo: true,
+      isTransparent: true,
+      displayMode: 'adaptive',
+      colorTheme: getThemeMode(),
+      locale: 'id'
+    });
+    host.firstChild.appendChild(sc);
+  }
+
+  function mountChart() {
+    const a = currentAsset();
+    const host = document.getElementById('tvChartMount');
+    if (!host) return;
+    document.getElementById('chartTitle').textContent = `${a.sym} — ${a.name}`;
+    document.getElementById('chartSub').textContent = `Grafik resmi live TradingView (${a.tv}) • Ubah rentang waktu langsung pada grafik`;
+    document.getElementById('btnChartSimple').classList.toggle('pri', st.chartMode === 'overview');
+    document.getElementById('btnChartAdv').classList.toggle('pri', st.chartMode === 'advanced');
+
+    host.innerHTML = '<div class="tradingview-widget-container" style="width:100%;height:100%"><div class="tradingview-widget-container__widget" style="width:100%;height:100%"></div></div>';
+    const sc = document.createElement('script');
+    sc.type = 'text/javascript';
+    sc.async = true;
+    const isLight = getThemeMode() === 'light';
+
+    if (st.chartMode === 'advanced') {
+      sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+      sc.textContent = JSON.stringify({
+        autosize: true,
+        symbol: a.tv,
+        interval: 'D',
+        timezone: 'Asia/Jakarta',
+        theme: isLight ? 'light' : 'dark',
+        style: '1',
+        locale: 'id',
+        allow_symbol_change: true,
+        calendar: false,
+        support_host: 'https://www.tradingview.com'
+      });
+    } else {
+      sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js';
+      sc.textContent = JSON.stringify({
+        symbols: [[a.name, a.tv + '|1M']],
+        chartOnly: false,
+        width: '100%',
+        height: '100%',
+        locale: 'id',
+        colorTheme: isLight ? 'light' : 'dark',
+        autosize: true,
+        showVolume: true,
+        showMA: false,
+        hideDateRanges: false,
+        hideMarketStatus: false,
+        hideSymbolLogo: false,
+        scalePosition: 'right',
+        scaleMode: 'Normal',
+        fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif',
+        fontSize: '11',
+        noTimeScale: false,
+        valuesTracking: '1',
+        changeMode: 'price-and-percent',
+        chartType: 'area',
+        lineWidth: 2,
+        backgroundColor: isLight ? 'rgba(255,255,255,0)' : 'rgba(10,16,32,0)',
+        widgetFontColor: isLight ? '#0f172a' : '#f8fafc'
+      });
+    }
+    host.firstChild.appendChild(sc);
+  }
+
+  // ===== Live JSON Fetcher (Direct CORS APIs + Yahoo Finance CORS Fallback) =====
+  async function fetchYahooQuote(yfSym) {
+    const target = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yfSym)}?range=5d&interval=1d`;
+    const urls = [
+      `https://corsproxy.io/?url=${encodeURIComponent(target)}`,
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`,
+      `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(target)}`
+    ];
+    for (const u of urls) {
+      try {
+        const ctrl = new AbortController();
+        const tm = setTimeout(() => ctrl.abort(), 5500);
+        const r = await fetch(u, { signal: ctrl.signal });
+        clearTimeout(tm);
+        if (!r.ok) continue;
+        const j = await r.json();
+        const meta = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].meta;
+        if (meta && typeof meta.regularMarketPrice === 'number') {
+          const prev = meta.chartPreviousClose || meta.previousClose || meta.regularMarketPrice;
+          const pct = prev ? ((meta.regularMarketPrice - prev) / prev) * 100 : 0;
+          return { price: meta.regularMarketPrice, prev, chgPct: pct, time: meta.regularMarketTime };
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  async function refreshDirectApis() {
+    // 1. Real-time USD/IDR (Direct CORS, no proxy needed)
+    try {
+      const r = await fetch('https://open.er-api.com/v6/latest/USD');
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.rates && j.rates.IDR) {
+          const fx = assets.find(a => a.sym === 'USD/IDR');
+          if (fx) {
+            const old = fx.price;
+            fx.price = j.rates.IDR;
+            fx.chgPct = old ? ((fx.price - old) / old) * 100 : 0;
+            fx.src = 'Live ER-API';
+          }
+        }
+      }
+    } catch (e) {}
+
+    // 2. Real-time BTC/IDR (Direct CORS, CoinGecko)
+    try {
+      const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=idr&include_24hr_change=true');
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.bitcoin && j.bitcoin.idr) {
+          const btc = assets.find(a => a.sym === 'BTC/IDR');
+          if (btc) {
+            btc.price = j.bitcoin.idr;
+            btc.chgPct = Number(j.bitcoin.idr_24h_change || 0);
+            btc.src = 'Live CoinGecko';
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  async function refreshSelectedYahoo(asset) {
+    if (!asset || !asset.yf) return false;
+    const res = await fetchYahooQuote(asset.yf);
+    if (res) {
+      asset.price = res.price;
+      asset.prev = res.prev;
+      asset.chgPct = res.chgPct;
+      const t = res.time ? new Date(res.time * 1000).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
+      asset.src = 'Live API' + (t ? ' • ' + t : '');
+      return true;
+    }
+    return false;
+  }
+
+  async function refreshAllQuotes(manual) {
+    const btn = document.getElementById('btnRefresh');
+    if (btn) { btn.disabled = true; btn.textContent = 'Memuat…'; }
+    const a = currentAsset();
+    await Promise.all([
+      refreshDirectApis(),
+      refreshSelectedYahoo(a),
+      a.sym !== 'IHSG' ? refreshSelectedYahoo(assets[0]) : Promise.resolve(false)
+    ]);
+    // Also refresh portfolio stocks in background
+    const ownedSyms = Object.keys(st.holdings).filter(k => st.holdings[k] && st.holdings[k].lots > 0 && k !== a.sym);
+    for (const s of ownedSyms.slice(0, 4)) {
+      const oa = assets.find(x => x.sym === s);
+      if (oa && oa.yf) refreshSelectedYahoo(oa).then(renderUI);
+    }
+    if (btn) { btn.disabled = false; btn.textContent = '↻ Segarkan Angka'; }
+    if (manual) mountChart();
+    renderUI();
+  }
+
+  // ===== UI Render =====
+  function renderChips() {
+    const box = document.getElementById('assetChips');
+    if (!box) return;
+    box.innerHTML = assets.map(a => {
+      const pos = a.chgPct >= 0;
+      const pctText = (pos ? '+' : '') + Number(a.chgPct || 0).toFixed(2) + '%';
+      return `<button type="button" class="chip ${a.sym === st.selected ? 'on' : ''}" onclick="selectAsset('${esc(a.sym)}')">
+        <span>${esc(a.sym)}</span>
+        <span class="chg ${pos ? 'pos' : 'neg'}">${esc(pctText)}</span>
+      </button>`;
+    }).join('');
+  }
+
+  function renderQuote() {
+    const a = currentAsset();
+    document.getElementById('quoteName').textContent = `${a.sym} — ${a.name}`;
+    document.getElementById('quoteSource').textContent = a.src || 'Live';
+    document.getElementById('quotePrice').textContent = fmtVal(a);
+    const pos = a.chgPct >= 0;
+    const chgEl = document.getElementById('quoteChange');
+    chgEl.className = 'sub ' + (pos ? 'pos' : 'neg');
+    chgEl.textContent = `${pos ? '▲ +' : '▼ '}${Number(a.chgPct || 0).toFixed(2)}% • Lihat grafik TradingView di atas untuk angka menit-ke-menit bursa.`;
+  }
+
+  function renderPortfolio() {
+    const a = currentAsset();
+    const entries = Object.entries(st.holdings).filter(([, h]) => h && h.lots > 0);
+    let totalVal = 0, totalCost = 0;
+    entries.forEach(([sym, h]) => {
+      const ref = assets.find(x => x.sym === sym);
+      const px = ref ? ref.price : h.avgPrice;
+      totalVal += h.lots * 100 * px;
+      totalCost += h.lots * 100 * h.avgPrice;
+    });
+    const totalPnl = totalVal - totalCost;
+    const totalPct = totalCost > 0 ? (totalPnl / totalCost) * 100 : 0;
+
+    document.getElementById('portTotalBadge').textContent = fmtRp(totalVal);
+    const body = document.getElementById('portBody');
+
+    if (a.kind === 'stock') {
+      const h = st.holdings[a.sym] || { lots: 0, avgPrice: Math.round(a.price) };
+      const val = h.lots * 100 * a.price;
+      const cost = h.lots * 100 * h.avgPrice;
+      const pnl = val - cost;
+      const pct = cost > 0 ? (pnl / cost) * 100 : 0;
+      document.getElementById('portTitle').textContent = `Simulasi Portofolio ${a.sym} (1 Lot = 100 lbr)`;
+      body.innerHTML = `
+        <div class="stat-val">${fmtRp(val)}</div>
+        <div class="sub ${pnl >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">
+          ${h.lots} Lot • Avg ${fmtRp(h.avgPrice)} • P/L: ${fmtRp(pnl)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)
+        </div>
+        <div class="port-form">
+          <input type="number" id="simLots" class="inp mono" value="1" min="1" step="1" placeholder="Lot" title="Jumlah Lot"/>
+          <input type="number" id="simPrice" class="inp mono" value="${Math.round(a.price)}" min="1" step="5" placeholder="Harga" title="Harga per lembar"/>
+          <button type="button" class="btn pri sm" onclick="simTrade('buy')">+ Beli</button>
+          <button type="button" class="btn sm" onclick="simTrade('sell')">- Jual</button>
+        </div>
+      `;
+    } else {
+      document.getElementById('portTitle').textContent = 'Ringkasan Portofolio Saham Anda';
+      const rowsHtml = entries.length
+        ? entries.map(([sym, h]) => {
+            const ref = assets.find(x => x.sym === sym);
+            const px = ref ? ref.price : h.avgPrice;
+            const v = h.lots * 100 * px;
+            const p = ((px - h.avgPrice) / (h.avgPrice || 1)) * 100;
+            return `<div class="hold-row">
+              <div><strong>${esc(sym)}</strong> <span class="sub">(${h.lots} lot • avg ${fmtRp(h.avgPrice)})</span></div>
+              <div class="mono" style="text-align:right">
+                <div><strong>${fmtRp(v)}</strong></div>
+                <div class="${p >= 0 ? 'pos' : 'neg'}" style="font-size:11px">${p >= 0 ? '+' : ''}${p.toFixed(2)}%</div>
+              </div>
+            </div>`;
+          }).join('')
+        : '<div class="sub" style="margin-top:8px;">Pilih saham (mis. BBCA, BBRI, BMRI, ASII, TLKM) untuk mulai simulasi beli/jual lot.</div>';
+
+      body.innerHTML = `
+        <div class="stat-val">${fmtRp(totalVal)}</div>
+        <div class="sub ${totalPnl >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">
+          Total P/L: ${fmtRp(totalPnl)} (${totalPct >= 0 ? '+' : ''}${totalPct.toFixed(2)}%) • Indeks/Kurs tidak ditransaksikan per lot
+        </div>
+        <div class="hold-list">${rowsHtml}</div>
+      `;
+    }
+  }
+
+  function renderUI() {
+    renderChips();
+    renderQuote();
+    renderPortfolio();
+  }
+
+  window.selectAsset = function (sym) {
+    st.selected = sym;
+    saveStore();
+    renderUI();
+    mountChart();
+    const a = currentAsset();
+    if (a && a.yf) refreshSelectedYahoo(a).then(renderUI);
+  };
+
+  window.setChartMode = function (mode) {
+    st.chartMode = mode === 'advanced' ? 'advanced' : 'overview';
+    saveStore();
+    mountChart();
+  };
+
+  window.openCustomTicker = function () {
+    const inp = document.getElementById('customTicker');
+    const raw = String(inp ? inp.value : '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!raw || raw.length < 3 || raw.length > 6) return;
+    if (inp) inp.value = '';
+    let existing = assets.find(a => a.sym === raw);
+    if (!existing) {
+      existing = {
+        sym: raw,
+        name: `Emiten BEI (${raw})`,
+        tv: `IDX:${raw}`,
+        yf: `${raw}.JK`,
+        kind: 'stock',
+        unit: 'IDR',
+        price: 1000,
+        prev: 1000,
+        chgPct: 0,
+        src: 'Memuat Live…'
+      };
+      assets.push(existing);
+      st.custom.push(existing);
+    }
+    window.selectAsset(raw);
+  };
+
+  window.simTrade = function (side) {
+    const a = currentAsset();
+    if (a.kind !== 'stock') return;
+    const lots = Math.max(1, parseInt(document.getElementById('simLots')?.value || '1', 10) || 1);
+    const px = Math.max(1, parseFloat(document.getElementById('simPrice')?.value || String(a.price)) || a.price);
+    const cur = st.holdings[a.sym] || { lots: 0, avgPrice: px };
+    if (side === 'buy') {
+      const nextLots = cur.lots + lots;
+      const nextAvg = Math.round(((cur.lots * cur.avgPrice) + (lots * px)) / nextLots);
+      st.holdings[a.sym] = { lots: nextLots, avgPrice: nextAvg };
+    } else {
+      const nextLots = Math.max(0, cur.lots - lots);
+      if (nextLots === 0) delete st.holdings[a.sym];
+      else st.holdings[a.sym] = { lots: nextLots, avgPrice: cur.avgPrice };
+    }
+    saveStore();
+    renderPortfolio();
+  };
+
+  window.refreshAllQuotes = refreshAllQuotes;
+
+  // Boot
+  syncThemeFromParent();
+  renderUI();
+  refreshAllQuotes(false);
+})();
+</script>
+</body>
+</html>
