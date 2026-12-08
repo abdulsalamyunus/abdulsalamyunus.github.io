@@ -20,3 +20,8 @@ Paket ini berisi pembaruan **andu OS v4.0** di atas struktur repositori `abdulsa
 * **Fix Topbar Bocor di Cuaca & Progita**: Menghapus blok `<!-- andu:topbar:mulai --> ... <!-- andu:topbar:selesai -->` (`andu.my.idStudioPesanerMarketPortalBlogNewsProfil`) dari `public/apps/capata/index.html` dan `public/apps/progita/index.html`.
 * **Desain Cuaca Super New OS Edition**: Menambahkan sinkronisasi tema otomatis (Aurora Dark / Obsidian OLED / Crystal Light + 8 warna aksen), latar langit kosmik atmosferik, kartu Liquid Glass ber-specular rim, layout responsif lega di desktop (`max-w-2xl`), serta floating glass pill dock di bagian bawah.
 * **Desain Shell andu OS Super New OS Edition**: Aurora Mesh bergerak halus, Status Bar kaca cair, Dynamic Island v2 bercahaya, 3D specular squircle app icons, VisionOS/macOS Dock dengan magnifikasi hover di desktop, dan tombol jendela traffic-light interaktif.
+
+## Pembaruan v4.2 — Live Real-Time IHSG & Saham BEI (`public/apps/saham/index.html`)
+* **Data Pasar Real-Time / Resmi Bursa**: Mengganti data statis lama (7.384) dengan integrasi langsung **TradingView Official Live Widgets** (`IDX:COMPOSITE` IHSG, `IDX:LQ45`, `IDX:BBCA`, `IDX:BBRI`, `IDX:BMRI`, `IDX:ASII`, `IDX:TLKM`, `FX_IDC:USDIDR`, `OANDA:XAUUSD`, `BINANCE:BTCUSDT`) plus pencarian **semua emiten BEI** (`IDX:<KODE>`).
+* **Live JSON Quote Sync**: Mengambil kurs `USD/IDR` real-time (Open ER-API), `BTC/IDR` real-time (CoinGecko), serta kutipan saham/IHSG dari Yahoo Finance Chart API v8 dengan referensi awal akurat penutupan Desember 2026 (`IHSG 5.357,99`).
+* **Perbaikan Bug Simulator Portofolio**: Portofolio kini disimpan terpisah per kode saham (1 lot = 100 lembar) dan tidak lagi mengalikan indeks IHSG dengan harga rata-rata saham lain.
