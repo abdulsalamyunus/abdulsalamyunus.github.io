@@ -25,3 +25,7 @@ Paket ini berisi pembaruan **andu OS v4.0** di atas struktur repositori `abdulsa
 * **Data Pasar Real-Time / Resmi Bursa**: Mengganti data statis lama (7.384) dengan integrasi langsung **TradingView Official Live Widgets** (`IDX:COMPOSITE` IHSG, `IDX:LQ45`, `IDX:BBCA`, `IDX:BBRI`, `IDX:BMRI`, `IDX:ASII`, `IDX:TLKM`, `FX_IDC:USDIDR`, `OANDA:XAUUSD`, `BINANCE:BTCUSDT`) plus pencarian **semua emiten BEI** (`IDX:<KODE>`).
 * **Live JSON Quote Sync**: Mengambil kurs `USD/IDR` real-time (Open ER-API), `BTC/IDR` real-time (CoinGecko), serta kutipan saham/IHSG dari Yahoo Finance Chart API v8 dengan referensi awal akurat penutupan Desember 2026 (`IHSG 5.357,99`).
 * **Perbaikan Bug Simulator Portofolio**: Portofolio kini disimpan terpisah per kode saham (1 lot = 100 lembar) dan tidak lagi mengalikan indeks IHSG dengan harga rata-rata saham lain.
+
+## Pembaruan v4.2.2 — Fix Browser andu OS (Anti-Blokir DuckDuckGo di Indonesia)
+* **Ganti Mesin Pencari Bawaan ke Google**: Mengganti `duckduckgo.com` (yang terkena `ERR_CONNECTION_REFUSED` oleh ISP/DNS Indonesia) menjadi **Google** secara bawaan, ditambah pemilih cepat **Google / Bing / Wikipedia ID / YouTube** di bawah kotak pencarian.
+* **Rapikan Riwayat & Label**: Menghapus duplikasi kartu `andu.my.id` di bagian *Terakhir Dibuka*, menampilkan label ramah (`Berita ANDU`, `Blog`, `andu.my.id/news`), menambah tombol **Bersihkan Riwayat**, memperbaiki teks `OpenStreetMap` yang terpotong, serta menyesuaikan tampilan **Liquid Glass v4** mengikuti tema & aksen OS.

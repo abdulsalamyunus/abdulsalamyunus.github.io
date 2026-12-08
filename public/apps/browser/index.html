@@ -2,34 +2,113 @@
 <html lang="id"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <meta name="robots" content="noindex, nofollow"/><title>Browser — andu OS</title>
 <link rel="stylesheet" href="/apps/_shared/app.css"/>
+<link rel="stylesheet" href="../../assets/piner/piner-loader.css"/>
 <style>
-html,body{height:100%;overflow:hidden}
+:root{
+  --os-bg:radial-gradient(120% 80% at 18% -10%,rgba(59,130,246,.22) 0%,transparent 55%),
+          radial-gradient(95% 75% at 88% 8%,rgba(139,92,246,.2) 0%,transparent 58%),
+          linear-gradient(180deg,#060b18 0%,#0b1224 55%,#070b16 100%);
+  --os-card:rgba(20,29,52,.66);
+  --os-card2:rgba(255,255,255,.07);
+  --os-bd:rgba(255,255,255,.13);
+  --os-spec:inset 0 1px 0 rgba(255,255,255,.2);
+}
+html[data-theme="oled"]{
+  --os-bg:radial-gradient(100% 60% at 20% 0%,rgba(59,130,246,.14) 0%,transparent 52%),linear-gradient(180deg,#000 0%,#04070f 100%);
+  --os-card:rgba(12,15,24,.88);
+  --os-card2:rgba(255,255,255,.06);
+}
+html[data-theme="light"]{
+  --os-bg:radial-gradient(120% 80% at 15% -10%,rgba(56,189,248,.22) 0%,transparent 55%),linear-gradient(180deg,#f0f6ff 0%,#f8fafc 100%);
+  --os-card:rgba(255,255,255,.84);
+  --os-card2:rgba(15,23,42,.05);
+  --os-bd:rgba(15,23,42,.1);
+  --os-spec:inset 0 1px 0 rgba(255,255,255,.92);
+}
+html[data-accent="cobalt"]{--ac:#3b82f6}
+html[data-accent="aurora"]{--ac:#8b5cf6}
+html[data-accent="emerald"]{--ac:#10b981}
+html[data-accent="coral"]{--ac:#f97316}
+html[data-accent="rose"]{--ac:#ec4899}
+html[data-accent="amber"]{--ac:#f59e0b}
+html[data-accent="cyan"]{--ac:#06b6d4}
+
+html,body{height:100%;overflow:hidden;background:var(--os-bg)}
 .app{display:flex;flex-direction:column;height:100%}
-.bar{display:flex;gap:6px;align-items:center;padding:8px;background:var(--card);border-bottom:1px solid var(--bd)}
-.ib{width:36px;height:36px;border-radius:10px;border:1px solid var(--bd);background:var(--card2);color:var(--tx);font-size:16px;cursor:pointer;flex:none}
+.bar{
+  display:flex;gap:6px;align-items:center;padding:8px 10px;
+  background:var(--os-card);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  border-bottom:1px solid var(--os-bd);box-shadow:var(--os-spec);
+}
+.ib{
+  width:36px;height:36px;border-radius:11px;border:1px solid var(--os-bd);
+  background:var(--os-card2);color:var(--tx);font-size:16px;cursor:pointer;flex:none;
+  display:grid;place-items:center;transition:transform .16s ease,border-color .16s ease;
+}
+.ib:hover:not(:disabled){border-color:var(--ac);transform:translateY(-1px)}
 .ib:disabled{opacity:.35;cursor:default}
-#addr{flex:1;min-width:0;border-radius:999px;padding:9px 14px;font-size:14px}
+#addr{
+  flex:1;min-width:0;border-radius:999px;padding:9px 15px;font-size:13.5px;
+  background:var(--os-card2);border:1px solid var(--os-bd);color:var(--tx);
+}
+#addr:focus{border-color:var(--ac)}
 .prog{height:3px;background:transparent}.prog i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
-.stage{position:relative;flex:1;min-height:0;background:var(--bg)}
+.stage{position:relative;flex:1;min-height:0;background:transparent}
 #fr{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}
-.home{position:absolute;inset:0;overflow:auto;padding:22px 16px 40px}
-.home h1{font-size:22px;margin:0 0 4px;text-align:center}.home p.s{margin:0 0 16px;text-align:center;color:var(--sub);font-size:13px}
-.sb{display:flex;gap:8px;max-width:560px;margin:0 auto 22px}.sb input{flex:1;border-radius:999px;padding:12px 16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;max-width:640px;margin:0 auto 18px}
-.tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:16px;background:var(--card);border:1px solid var(--bd);color:var(--tx);cursor:pointer;font:inherit;font-size:12px;font-weight:700;text-align:center;word-break:break-word}
-.tile .e{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:21px;background:var(--card2)}
-.tile small{color:var(--sub);font-weight:600;font-size:10px}
-.sec{max-width:640px;margin:0 auto 8px;font-size:12px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.05em}
-.block{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:var(--bg)}
+.home{position:absolute;inset:0;overflow:auto;padding:24px 16px 46px}
+.home h1{font-size:23px;font-weight:800;margin:0 0 5px;text-align:center;letter-spacing:-.02em}
+.home p.s{margin:0 0 16px;text-align:center;color:var(--sub);font-size:13px}
+.sb{
+  display:flex;gap:8px;max-width:580px;margin:0 auto 12px;
+  padding:5px;border-radius:999px;background:var(--os-card);border:1px solid var(--os-bd);
+  box-shadow:0 14px 36px rgba(0,0,0,.22),var(--os-spec);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+}
+.sb input{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 14px;font-size:14px;color:var(--tx)}
+.sb button{border-radius:999px;padding:9px 20px}
+.eng-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:580px;margin:0 auto 24px}
+.eng-btn{
+  border:1px solid var(--os-bd);background:var(--os-card2);color:var(--sub);
+  border-radius:999px;padding:5px 12px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;
+  transition:all .18s ease;
+}
+.eng-btn:hover{border-color:var(--ac);color:var(--tx)}
+.eng-btn.on{background:var(--ac);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(99,102,241,.35)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:12px;max-width:720px;margin:0 auto 22px}
+.tile{
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:13px 8px;
+  border-radius:18px;background:var(--os-card);border:1px solid var(--os-bd);
+  box-shadow:0 10px 24px rgba(0,0,0,.18),var(--os-spec);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  color:var(--tx);cursor:pointer;font:inherit;font-size:12px;font-weight:700;text-align:center;
+  transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s ease;
+}
+.tile:hover{transform:translateY(-2px);border-color:var(--ac)}
+.tile .lbl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .e{
+  width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  font-size:20px;background:var(--os-card2);border:1px solid var(--os-bd);
+}
+.tile small{color:var(--sub);font-weight:600;font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sec-row{
+  max-width:720px;margin:0 auto 9px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.sec{font-size:11.5px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.06em}
+.sec-act{border:0;background:transparent;color:var(--ac);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;padding:2px 6px}
+.block{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:var(--os-bg)}
 .block.show{display:flex}.block p{margin:0;color:var(--sub);max-width:380px;font-size:13px}
-.hintbar{display:none;padding:6px 10px;font-size:12px;background:var(--card2);border-top:1px solid var(--bd);color:var(--sub);align-items:center;gap:8px;justify-content:space-between}
+.hintbar{
+  display:none;padding:7px 12px;font-size:12px;background:var(--os-card);
+  border-top:1px solid var(--os-bd);color:var(--sub);align-items:center;gap:8px;justify-content:space-between;
+}
 .hintbar.show{display:flex}
-</style><link rel="stylesheet" href="../../assets/piner/piner-loader.css"></head>
+</style>
+</head>
 <body><div class="app">
  <div class="bar">
   <button class="ib" id="bk" title="Mundur" disabled>‹</button><button class="ib" id="fw" title="Maju" disabled>›</button>
   <button class="ib" id="rl" title="Muat ulang" disabled>⟳</button><button class="ib" id="hm" title="Beranda">⌂</button>
-  <input class="input" id="addr" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Cari atau ketik alamat web"/>
+  <input class="input" id="addr" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Cari di Google atau ketik alamat web"/>
   <button class="ib" id="st" title="Tandai halaman" disabled>☆</button><button class="ib" id="nt" title="Buka di tab baru" disabled>↗</button>
  </div>
  <div class="prog"><i id="pg"></i></div>
@@ -37,12 +116,28 @@ html,body{height:100%;overflow:hidden}
   <iframe id="fr" title="Halaman web" referrerpolicy="no-referrer" allow="fullscreen" loading="eager"></iframe>
   <div class="piner-loading" id="bl" style="position:absolute;inset:0;z-index:3;background:var(--bg);display:none"><span class="piner-loader pl-lg"></span><span>Memuat halaman…</span></div>
   <div class="home" id="home">
-   <h1>Browser andu OS</h1><p class="s">Ketik alamat atau kata kunci. Pencarian dibuka di tab baru; situs yang mengizinkan tampil akan dimuat di sini.</p>
-   <form class="sb" id="sf"><input class="input" id="sq" type="search" placeholder="Cari di DuckDuckGo atau ketik alamat" autocomplete="off"/><button class="btn pri" type="submit">Cari</button></form>
-   <div class="sec">Ekosistem andu</div><div class="grid" id="eco"></div>
-   <div class="sec" id="bmh" style="display:none">Penanda</div><div class="grid" id="bms"></div>
-   <div class="sec">Situs populer (tab baru)</div><div class="grid" id="pop"></div>
-   <div class="sec" id="hih" style="display:none">Terakhir dibuka</div><div class="grid" id="his"></div>
+   <h1>Browser andu OS</h1>
+   <p class="s">Ketik alamat web atau kata kunci pencarian. Situs yang mengizinkan embed akan terbuka langsung di dalam jendela ini.</p>
+   <form class="sb" id="sf">
+    <input class="input" id="sq" type="search" placeholder="Cari di Google atau ketik alamat (mis. andu.my.id)" autocomplete="off"/>
+    <button class="btn pri" type="submit">Cari</button>
+   </form>
+   <div class="eng-row" id="engRow" role="group" aria-label="Pilih mesin pencari"></div>
+
+   <div class="sec-row"><span class="sec">Ekosistem andu</span></div>
+   <div class="grid" id="eco"></div>
+
+   <div class="sec-row" id="bmh" style="display:none"><span class="sec">Penanda</span></div>
+   <div class="grid" id="bms"></div>
+
+   <div class="sec-row"><span class="sec">Situs populer (tab baru)</span></div>
+   <div class="grid" id="pop"></div>
+
+   <div class="sec-row" id="hih" style="display:none">
+    <span class="sec">Terakhir dibuka</span>
+    <button type="button" class="sec-act" id="clearHist">Bersihkan</button>
+   </div>
+   <div class="grid" id="his"></div>
   </div>
   <div class="block" id="blk"><div style="font-size:40px">🚫</div><b id="bt">Situs ini tidak bisa ditampilkan di sini</b><p id="bp"></p><button class="btn pri" id="bo">Buka di tab baru</button></div>
  </div>
@@ -52,62 +147,158 @@ html,body{height:100%;overflow:hidden}
 <script>
 (function(){
  var $=function(i){return document.getElementById(i)},E=AO.esc;
+ // Sync theme + accent from parent andu OS
+ function syncParentLook(){
+  try{
+   var p=window.parent&&window.parent.document&&window.parent.document.documentElement;
+   if(p){
+    document.documentElement.setAttribute('data-theme',p.getAttribute('data-theme')||'dark');
+    document.documentElement.setAttribute('data-accent',p.getAttribute('data-accent')||'indigo');
+   }
+  }catch(e){}
+ }
+ syncParentLook();
+ try{new MutationObserver(syncParentLook).observe(window.parent.document.documentElement,{attributes:true,attributeFilter:['data-theme','data-accent']})}catch(e){}
+ window.addEventListener('message',function(ev){
+  if(ev.origin!==window.location.origin)return;
+  var d=ev.data;
+  if(d&&d.source==='andu-os'&&d.type==='theme'){
+   document.documentElement.setAttribute('data-theme',d.osTheme||d.theme||'dark');
+   if(d.accent)document.documentElement.setAttribute('data-accent',d.accent);
+  }
+ });
+
+ // Search engines accessible in Indonesia (Google default — avoids DuckDuckGo ISP block!)
+ var ENGINES=[
+  {id:'google',label:'🔎 Google',url:'https://www.google.com/search?q='},
+  {id:'bing',label:'🧭 Bing',url:'https://www.bing.com/search?q='},
+  {id:'wiki',label:'📖 Wikipedia ID',url:'https://id.wikipedia.org/w/index.php?search='},
+  {id:'yt',label:'▶️ YouTube',url:'https://www.youtube.com/results?search_query='}
+ ];
+ var ENG_KEY='andu_browser_engine';
+ var curEng=(function(){
+  try{var saved=localStorage.getItem(ENG_KEY);if(ENGINES.some(function(e){return e.id===saved}))return saved}catch(e){}
+  return 'google';
+ })();
+ function getEngine(){return ENGINES.find(function(e){return e.id===curEng})||ENGINES[0]}
+ function renderEngines(){
+  var row=$('engRow');if(!row)return;
+  row.innerHTML=ENGINES.map(function(e){
+   return '<button type="button" class="eng-btn'+(e.id===curEng?' on':'')+'" data-eng="'+e.id+'">'+E(e.label)+'</button>';
+  }).join('');
+  var eng=getEngine();
+  var nm=eng.label.replace(/^[^\s]+\s+/,'');
+  $('sq').placeholder='Cari di '+nm+' atau ketik alamat web (mis. andu.my.id)';
+  $('addr').placeholder='Cari di '+nm+' atau ketik alamat web';
+ }
+
  var ECO=[['📰','Berita ANDU','https://andu.my.id/news/'],['✍️','Blog','https://andu.my.id/blog/'],['👤','Profil','https://andu.my.id/profil/'],['🛍️','Market','https://andu.my.id/market/']];
- var POP=[['🔎','Google','https://www.google.com/'],['▶️','YouTube','https://www.youtube.com/'],['📖','Wikipedia','https://id.wikipedia.org/'],['🌦️','BMKG','https://www.bmkg.go.id/'],['🏛️','Kemenag','https://kemenag.go.id/'],['🗺️','OpenStreetMap','https://www.openstreetmap.org/']];
+ var POP=[['🔎','Google','https://www.google.com/'],['▶️','YouTube','https://www.youtube.com/'],['📖','Wikipedia','https://id.wikipedia.org/'],['🌦️','BMKG','https://www.bmkg.go.id/'],['🏛️','Kemenag','https://kemenag.go.id/'],['🗺️','OSM Peta','https://www.openstreetmap.org/']];
  var NOFRAME=['google.','youtube.com','youtu.be','facebook.com','instagram.com','x.com','twitter.com','tiktok.com','whatsapp.com','linkedin.com','github.com','bing.com','duckduckgo.com','reddit.com','pinterest.','netflix.com','spotify.com','openai.com','chatgpt.com','telegram.org','zoom.us','paypal.com'];
- var hist=[],pos=-1,cur='',timer=null,loadT=null;
+ var hist=[],pos=-1,cur='',loadT=null;
+
  function host(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}}
+ function niceLabel(u,fallback){
+  var eco=ECO.find(function(x){return x[2]===u});if(eco)return eco[1];
+  try{
+   var p=new URL(u),seg=p.pathname.replace(/^\/+|\/+$/g,'');
+   if(seg)return host(u)+'/'+seg.split('/')[0];
+   return host(u);
+  }catch(e){return fallback||host(u)}
+ }
  function blocked(u){var h=host(u);return NOFRAME.some(function(d){return d.slice(-1)==='.'?h.split('.').indexOf(d.slice(0,-1))>-1||h.indexOf(d)===0:(h===d||h.endsWith('.'+d))})}
- function parse(q){q=(q||'').trim();if(!q)return null;
-  if(/^[a-z][a-z0-9+.-]*:/i.test(q)){if(/^https?:\/\//i.test(q)){try{return{url:new URL(q).href}}catch(e){return{err:'Alamat tidak valid.'}}}return{err:'Hanya alamat http:// atau https:// yang didukung.'}}
+ function parse(q){
+  q=(q||'').trim();if(!q)return null;
+  if(/^[a-z][a-z0-9+.-]*:/i.test(q)){
+   if(/^https?:\/\//i.test(q)){try{return{url:new URL(q).href}}catch(e){return{err:'Alamat tidak valid.'}}}
+   return{err:'Hanya alamat http:// atau https:// yang didukung.'};
+  }
   if(!/\s/.test(q)&&/^([\w-]+\.)+[a-z]{2,}(:\d+)?([\/?#].*)?$/i.test(q))return{url:'https://'+q};
-  return{search:q}}
+  return{search:q};
+ }
  function openTab(u){window.open(u,'_blank','noopener,noreferrer')}
- function save(k,v){AO.cacheSet(k,v)} function load(k){return AO.cacheGet(k)||[]}
- function tiles(el,list,tab){el.innerHTML=list.map(function(x,i){return '<button class="tile" data-u="'+E(x[2])+'" data-t="'+(tab?1:0)+'"><span class="e">'+x[0]+'</span>'+E(x[1])+(tab?'<small>↗ tab baru</small>':'')+'</button>'}).join('')}
+ function save(k,v){AO.cacheSet(k,v)}
+ function load(k){return AO.cacheGet(k)||[]}
+ function tiles(el,list,tab){
+  el.innerHTML=list.map(function(x){
+   var sub=tab?'↗ tab baru':(x[3]||'');
+   return '<button class="tile" data-u="'+E(x[2])+'" data-t="'+(tab?1:0)+'" title="'+E(x[2])+'"><span class="e">'+x[0]+'</span><span class="lbl">'+E(x[1])+'</span>'+(sub?'<small>'+E(sub)+'</small>':'')+'</button>';
+  }).join('');
+ }
  function home(){
   clearTimeout(loadT);$('bl').style.display='none';$('fr').style.display='none';$('fr').src='about:blank';$('blk').classList.remove('show');$('hb').classList.remove('show');$('home').style.display='';
-  cur='';$('addr').value='';prog(0);tiles($('eco'),ECO,false);tiles($('pop'),POP,true);
-  var bm=load('andu_browser_bm'),hs=load('andu_browser_hist');
-  $('bmh').style.display=bm.length?'':'none';tiles($('bms'),bm.map(function(b){return['⭐',b.t||host(b.u),b.u]}),false);
-  $('hih').style.display=hs.length?'':'none';tiles($('his'),hs.slice(0,6).map(function(b){return['🕘',b.t||host(b.u),b.u]}),false);
+  cur='';$('addr').value='';prog(0);renderEngines();
+  tiles($('eco'),ECO,false);tiles($('pop'),POP,true);
+  var bm=load('andu_browser_bm'),rawHs=load('andu_browser_hist');
+  // Deduplicate history by normalized URL & show friendly labels
+  var seen={},hs=[];
+  rawHs.forEach(function(b){
+   if(!b||!b.u)return;
+   var key=String(b.u).replace(/\/+$/,'');
+   if(seen[key])return;seen[key]=1;
+   hs.push({u:b.u,t:niceLabel(b.u,b.t)});
+  });
+  $('bmh').style.display=bm.length?'flex':'none';
+  tiles($('bms'),bm.map(function(b){return['⭐',niceLabel(b.u,b.t),b.u,host(b.u)]}),false);
+  $('hih').style.display=hs.length?'flex':'none';
+  tiles($('his'),hs.slice(0,6).map(function(b){return['🕘',b.t,b.u,host(b.u)]}),false);
   btns();
  }
  function prog(p){$('pg').style.width=p+'%';if(p>=100)setTimeout(function(){$('pg').style.width='0'},300)}
- function btns(){$('bk').disabled=pos<=0;$('fw').disabled=pos>=hist.length-1;$('rl').disabled=!cur;$('nt').disabled=!cur;$('st').disabled=!cur;
-  var bm=load('andu_browser_bm');$('st').textContent=cur&&bm.some(function(b){return b.u===cur})?'★':'☆'}
+ function btns(){
+  $('bk').disabled=pos<=0;$('fw').disabled=pos>=hist.length-1;$('rl').disabled=!cur;$('nt').disabled=!cur;$('st').disabled=!cur;
+  var bm=load('andu_browser_bm');$('st').textContent=cur&&bm.some(function(b){return b.u===cur})?'★':'☆';
+ }
  function go(u,push){
   cur=u;$('addr').value=u;$('home').style.display='none';$('hb').classList.remove('show');
-  if(push){hist=hist.slice(0,pos+1);hist.push(u);pos=hist.length-1;
-   var hs=load('andu_browser_hist').filter(function(x){return x.u!==u});hs.unshift({u:u,t:host(u)});save('andu_browser_hist',hs.slice(0,30))}
+  if(push){
+   hist=hist.slice(0,pos+1);hist.push(u);pos=hist.length-1;
+   var key=String(u).replace(/\/+$/,'');
+   var hs=load('andu_browser_hist').filter(function(x){return x&&String(x.u||'').replace(/\/+$/,'')!==key});
+   hs.unshift({u:u,t:niceLabel(u)});save('andu_browser_hist',hs.slice(0,30));
+  }
   btns();
   if(blocked(u)){$('fr').style.display='none';$('fr').src='about:blank';$('bp').textContent=host(u)+' tidak mengizinkan halamannya ditampilkan di dalam jendela lain. Buka di tab baru untuk melihatnya.';$('blk').classList.add('show');prog(0);return}
   $('blk').classList.remove('show');
   var fr=$('fr'),same=false;try{same=new URL(u).origin===location.origin}catch(e){}
-  // halaman dari origin yang sama dengan OS tidak boleh mendapat akses ke penyimpanan OS
   if(same)fr.setAttribute('sandbox','allow-scripts allow-forms allow-popups');
   else fr.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-downloads allow-presentation');
   fr.style.display='block';$('bl').style.display='flex';prog(25);fr.src=u;
   clearTimeout(loadT);loadT=setTimeout(function(){$('bl').style.display='none';$('hb').classList.add('show')},9000);
  }
  $('fr').addEventListener('load',function(){if($('fr').src==='about:blank'||!cur)return;$('bl').style.display='none';prog(100);clearTimeout(loadT);setTimeout(function(){if(cur)$('hb').classList.add('show')},1500)});
- function submit(q){var r=parse(q);if(!r)return;if(r.err){AO.toast(r.err,true);return}
-  if(r.search){openTab('https://duckduckgo.com/?q='+encodeURIComponent(r.search));AO.toast('Pencarian dibuka di tab baru.');return}
-  go(r.url,true)}
+ function submit(q){
+  var r=parse(q);if(!r)return;if(r.err){AO.toast(r.err,true);return}
+  if(r.search){
+   var eng=getEngine();
+   openTab(eng.url+encodeURIComponent(r.search));
+   AO.toast('Pencarian dibuka di tab baru ('+eng.label.replace(/^[^\s]+\s+/,'')+').');
+   return;
+  }
+  go(r.url,true);
+ }
  $('addr').addEventListener('keydown',function(e){if(e.key==='Enter'){submit(this.value);this.blur()}});
  $('addr').addEventListener('focus',function(){this.select()});
  $('sf').onsubmit=function(e){e.preventDefault();submit($('sq').value)};
- document.addEventListener('click',function(e){var t=e.target.closest('.tile');if(!t)return;var u=t.dataset.u;if(t.dataset.t==='1')openTab(u);else go(u,true)});
+ document.addEventListener('click',function(e){
+  var eb=e.target.closest('.eng-btn');
+  if(eb){curEng=eb.dataset.eng;try{localStorage.setItem(ENG_KEY,curEng)}catch(x){}renderEngines();return}
+  var t=e.target.closest('.tile');if(!t)return;
+  var u=t.dataset.u;if(t.dataset.t==='1')openTab(u);else go(u,true);
+ });
+ $('clearHist').onclick=function(){save('andu_browser_hist',[]);AO.toast('Riwayat jelajah dibersihkan.');home()};
  $('bk').onclick=function(){if(pos>0){pos--;go(hist[pos],false)}};
  $('fw').onclick=function(){if(pos<hist.length-1){pos++;go(hist[pos],false)}};
  $('rl').onclick=function(){if(cur){prog(25);$('fr').src=cur}};
  $('hm').onclick=home;
  $('nt').onclick=function(){if(cur)openTab(cur)};$('bo').onclick=$('nt').onclick;$('hbo').onclick=$('nt').onclick;
- $('st').onclick=function(){if(!cur)return;var bm=load('andu_browser_bm'),i=bm.findIndex(function(b){return b.u===cur});
-  if(i>-1){bm.splice(i,1);AO.toast('Penanda dihapus.')}else{bm.unshift({u:cur,t:host(cur)});AO.toast('Halaman ditandai.')}save('andu_browser_bm',bm.slice(0,40));btns()};
- window.__browser={go:go,home:home,state:function(){return{cur:cur,pos:pos,len:hist.length}}};
+ $('st').onclick=function(){
+  if(!cur)return;var bm=load('andu_browser_bm'),i=bm.findIndex(function(b){return b.u===cur});
+  if(i>-1){bm.splice(i,1);AO.toast('Penanda dihapus.')}else{bm.unshift({u:cur,t:niceLabel(cur)});AO.toast('Halaman ditandai.')}
+  save('andu_browser_bm',bm.slice(0,40));btns();
+ };
+ window.__browser={go:go,home:home,state:function(){return{cur:cur,pos:pos,len:hist.length,engine:curEng}}};
  home();
- // buka alamat dari OS: ?u=https://...
  try{var q=new URLSearchParams(location.search).get('u');if(q)submit(q)}catch(e){}
 })();
 </script></body></html>
