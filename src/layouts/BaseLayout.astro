@@ -1291,59 +1291,110 @@ const jsonLd = {
     }
 
 
-    /* ===== Global OS Incoming Call Banner (Visible on Homescreen & Any Open App) ===== */
-    .os-call-banner {
+    /* ===== FULL-SCREEN GLOBAL INCOMING CALL OVERLAY (Tampil di Beranda & Semua Menu OS) ===== */
+    .os-call-overlay {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 14px);
-      left: 50%;
-      transform: translate(-50%, -140%);
-      z-index: 9700;
-      width: min(420px, calc(100% - 24px));
-      padding: 14px 16px;
-      border-radius: 26px;
-      background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(17, 36, 32, 0.94));
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 36px rgba(34, 197, 94, 0.28);
-      backdrop-filter: blur(30px) saturate(200%);
-      -webkit-backdrop-filter: blur(30px) saturate(200%);
-      color: #ffffff;
-      display: flex;
+      inset: 0;
+      z-index: 99999;
+      display: none;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(85% 65% at 50% 18%, rgba(34, 197, 94, 0.28), transparent 65%),
+        radial-gradient(75% 65% at 85% 88%, rgba(99, 102, 241, 0.26), transparent 65%),
+        rgba(3, 7, 18, 0.88);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      color: #ffffff;
     }
-    .os-call-banner.show {
-      transform: translate(-50%, 0);
-      opacity: 1;
-      pointer-events: auto;
+    .os-call-overlay.show {
+      display: flex;
+      animation: osCallFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-    .os-call-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    @keyframes osCallFadeIn {
+      from { opacity: 0; transform: scale(1.03); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .os-call-card {
+      width: min(390px, 100%);
+      border-radius: 34px;
+      padding: 34px 26px 28px;
+      text-align: center;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.72));
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 34px 90px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(30px);
+    }
+    .os-call-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+      margin-bottom: 20px;
+    }
     .os-call-av {
-      width: 46px; height: 46px; border-radius: 50%; flex: none;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      margin: 0 auto 18px;
       background: linear-gradient(135deg, #22c55e, #6366f1);
-      display: grid; place-items: center; font-size: 20px; font-weight: 800; color: #fff;
-      animation: osRingGlow 1.3s infinite;
+      display: grid;
+      place-items: center;
+      font-size: 38px;
+      font-weight: 800;
+      color: #ffffff;
+      animation: osRingGlow 1.45s infinite;
     }
     @keyframes osRingGlow {
-      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6); }
-      70% { box-shadow: 0 0 0 14px rgba(34, 197, 94, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65), 0 0 0 0 rgba(99, 102, 241, 0.45); }
+      70% { box-shadow: 0 0 0 26px rgba(34, 197, 94, 0), 0 0 0 12px rgba(99, 102, 241, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0), 0 0 0 0 rgba(99, 102, 241, 0); }
     }
-    .os-call-meta { min-width: 0; }
-    .os-call-sub { font-size: 11px; font-weight: 700; color: #86efac; }
-    .os-call-name { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .os-call-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+    .os-call-name {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      word-break: break-word;
+    }
+    .os-call-sub {
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.72);
+      margin-bottom: 28px;
+    }
+    .os-call-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
     .os-call-btn {
-      width: 42px; height: 42px; border-radius: 50%; border: 0; cursor: pointer;
-      display: grid; place-items: center; font-size: 17px; font-weight: 800; color: #fff;
-      transition: transform 0.16s ease;
+      border: 0;
+      border-radius: 20px;
+      padding: 15px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
     }
-    .os-call-btn:hover { transform: scale(1.08); }
-    .os-call-btn.rej { background: #ef4444; box-shadow: 0 6px 18px rgba(239, 68, 68, 0.4); }
-    .os-call-btn.acc { background: #22c55e; box-shadow: 0 6px 18px rgba(34, 197, 94, 0.45); }
+    .os-call-btn span.ico { font-size: 22px; line-height: 1; }
+    .os-call-btn:hover { transform: translateY(-2px) scale(1.03); filter: brightness(1.08); }
+    .os-call-btn:active { transform: scale(0.96); }
+    .os-call-btn.rej { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 14px 30px rgba(239, 68, 68, 0.42); }
+    .os-call-btn.acc { background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 14px 30px rgba(34, 197, 94, 0.45); }
 
   </style>
 </head>
@@ -1940,7 +1991,10 @@ const jsonLd = {
 
     // Jika pengguna sudah pernah login di Pesaner, muat di latar belakang supaya badge, notifikasi, dan token push tetap hidup.
 
-    /* ===== Persistent Background Telepon (WebRTC Incoming Call di Semua Layar) ===== */
+    /* ===== Persistent Background Telepon + Full-Screen Incoming Call + FCM SW Bridge (v4.4) ===== */
+    const OS_PHONE_BUS = ('BroadcastChannel' in window) ? new BroadcastChannel('andu-phone-bus-v4') : null;
+    let pendingGlobalCall = null;
+
     function phoneApp() { return ALL_APPS.find(a => a.id === 'phone'); }
     function ensurePhoneLoaded() {
       const pf = document.getElementById('appEmbedPhone');
@@ -1949,21 +2003,23 @@ const jsonLd = {
       if (pf.getAttribute('data-app') !== 'phone') {
         pf.setAttribute('data-app', 'phone');
         pf.title = pa.name;
-        const qCall = location.search.includes('call=') ? location.search : '';
+        const qCall = (location.search.includes('call=') || location.search.includes('incoming=')) ? location.search : '';
         pf.src = `${base}${pa.embedPath}${qCall}`;
       }
       return pf;
     }
     function preloadPhone() {
       const run = () => ensurePhoneLoaded();
-      if (document.readyState === 'complete') setTimeout(run, 800);
-      else window.addEventListener('load', () => setTimeout(run, 800));
+      if (document.readyState === 'complete') setTimeout(run, 500);
+      else window.addEventListener('load', () => setTimeout(run, 500));
     }
     function postToPhone(msg) {
+      const payload = Object.assign({ source: 'andu-os', ts: Date.now() }, msg);
       const pf = document.getElementById('appEmbedPhone');
       if (pf && pf.contentWindow) {
-        try { pf.contentWindow.postMessage(Object.assign({ source: 'andu-os' }, msg), window.location.origin); } catch (e) {}
+        try { pf.contentWindow.postMessage(payload, window.location.origin); } catch (e) {}
       }
+      try { if (OS_PHONE_BUS) OS_PHONE_BUS.postMessage(payload); } catch (e) {}
     }
 
     let osRingAudioCtx = null;
@@ -1979,7 +2035,7 @@ const jsonLd = {
           const now = osRingAudioCtx.currentTime;
           const g = osRingAudioCtx.createGain();
           g.gain.setValueAtTime(0.06, now);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
           g.connect(osRingAudioCtx.destination);
           [587.3, 880].forEach(f => {
             const osc = osRingAudioCtx.createOscillator();
@@ -1987,7 +2043,7 @@ const jsonLd = {
             osc.frequency.setValueAtTime(f, now);
             osc.connect(g);
             osc.start(now);
-            osc.stop(now + 0.34);
+            osc.stop(now + 0.35);
           });
         } catch (e) {}
       };
@@ -1998,44 +2054,44 @@ const jsonLd = {
       if (osRingIv) { clearInterval(osRingIv); osRingIv = null; }
     }
 
-    function showGlobalIncomingCall(caller, isVideo) {
-      const banner = document.getElementById('osCallBanner');
-      if (!banner) return;
-      const cleanCaller = String(caller || 'Pengguna andu');
-      document.getElementById('osCallAv').textContent = cleanCaller.slice(0, 1).toUpperCase();
-      document.getElementById('osCallSub').textContent = isVideo ? 'Panggilan Video Masuk • andu OS' : 'Panggilan Suara Masuk • andu OS';
-      document.getElementById('osCallName').textContent = '@' + cleanCaller;
-      // Show banner on ANY screen (especially if user is NOT currently inside Telepon app)
+    function showGlobalIncomingCall(caller, isVideo, callerName) {
+      const overlay = document.getElementById('osCallOverlay');
+      if (!overlay) return;
+      const cleanCaller = String(caller || 'pengguna').replace(/^@/, '');
+      const display = String(callerName || ('@' + cleanCaller));
+      pendingGlobalCall = { caller: cleanCaller, callerName: display, video: !!isVideo };
+
+      const av = document.getElementById('osCallAv');
+      const pill = document.getElementById('osCallPill');
+      const nm = document.getElementById('osCallName');
+      const sub = document.getElementById('osCallSub');
+      if (av) av.textContent = cleanCaller.slice(0, 1).toUpperCase();
+      if (pill) pill.textContent = isVideo ? '📹 Panggilan Video Masuk • andu OS' : '📞 Panggilan Suara Masuk • andu OS';
+      if (nm) nm.textContent = display;
+      if (sub) sub.textContent = `@${cleanCaller} sedang memanggil Anda…`;
+
+      // Tampilkan Full-Screen Overlay khusus saat penerima berada di Beranda atau menu lain
       if (state.activeApp !== 'phone') {
-        banner.classList.add('show');
+        overlay.classList.add('show');
         startOsRingChime();
       }
       setAppBadge('phone', 1);
-      // Also fire browser system notification if permitted
-      try {
-        if ('Notification' in window && Notification.permission === 'granted') {
-          const n = new Notification(isVideo ? 'Panggilan Video Masuk — andu OS' : 'Panggilan Suara Masuk — andu OS', {
-            body: `Dari @${cleanCaller}. Ketuk untuk menjawab.`,
-            icon: `${base}icons/os-192.png`,
-            tag: 'andu-incoming-call',
-            renotify: true
-          });
-          n.onclick = () => { window.focus(); acceptGlobalPhoneCall(); };
-        }
-      } catch (e) {}
     }
 
     function hideGlobalIncomingCall() {
       stopOsRingChime();
-      const banner = document.getElementById('osCallBanner');
-      if (banner) banner.classList.remove('show');
+      pendingGlobalCall = null;
+      const overlay = document.getElementById('osCallOverlay');
+      if (overlay) overlay.classList.remove('show');
       setAppBadge('phone', 0);
     }
 
     function acceptGlobalPhoneCall() {
+      const info = pendingGlobalCall || {};
       hideGlobalIncomingCall();
+      ensurePhoneLoaded();
       if (state.activeApp !== 'phone') navigateToApp('phone', true);
-      setTimeout(() => postToPhone({ type: 'accept-call' }), 120);
+      setTimeout(() => postToPhone({ type: 'accept-call', caller: info.caller || '', video: !!info.video }), 140);
     }
 
     function rejectGlobalPhoneCall() {
@@ -2044,14 +2100,10 @@ const jsonLd = {
       toastOS('Panggilan ditolak');
     }
 
-    window.addEventListener('message', (ev) => {
-      if (ev.origin !== window.location.origin) return;
-      const pf = document.getElementById('appEmbedPhone');
-      if (!pf || ev.source !== pf.contentWindow) return;
-      const d = ev.data;
+    function handlePhoneEvent(d) {
       if (!d || d.source !== 'andu-phone') return;
       if (d.type === 'incoming-call') {
-        showGlobalIncomingCall(d.caller, !!d.video);
+        showGlobalIncomingCall(d.caller, !!d.video, d.callerName || '');
       } else if (d.type === 'call-ended' || d.type === 'call-connected') {
         hideGlobalIncomingCall();
       } else if (d.type === 'missed-call') {
@@ -2065,8 +2117,19 @@ const jsonLd = {
           bg: 'linear-gradient(135deg,#22c55e,#16a34a)'
         });
       }
-    });
+    }
 
+    // Jalur 1: window postMessage (tidak lagi terblokir jika iframe baru selesai reload)
+    window.addEventListener('message', (ev) => {
+      if (ev.origin !== window.location.origin) return;
+      if (ev.data && ev.data.source === 'andu-phone') handlePhoneEvent(ev.data);
+    });
+    // Jalur 2: BroadcastChannel cadangan real-time
+    if (OS_PHONE_BUS) {
+      OS_PHONE_BUS.onmessage = (ev) => {
+        if (ev.data && ev.data.source === 'andu-phone') handlePhoneEvent(ev.data);
+      };
+    }
     function preloadPesaner() {
       if (!pesanerSession()) return;
       const appObj = messagesApp();
@@ -2256,6 +2319,18 @@ const jsonLd = {
           navigator.serviceWorker.addEventListener('message', (ev) => {
             const m = ev.data;
             if (m && m.type === 'pesaner-open') openPesanerFromNotification(m.data || {}, m.ts);
+            else if (m && m.type === 'andu-call-push') {
+              ensurePhoneLoaded();
+              if (m.callEvent === 'cancel') hideGlobalIncomingCall();
+              else showGlobalIncomingCall(m.caller || '', !!m.video, m.callerName || '');
+            } else if (m && m.type === 'andu-call-action') {
+              ensurePhoneLoaded();
+              if (m.action === 'reject') rejectGlobalPhoneCall();
+              else {
+                pendingGlobalCall = { caller: m.caller || '', callerName: m.callerName || '', video: !!m.video };
+                acceptGlobalPhoneCall();
+              }
+            }
           });
           if (navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages();
         } catch (e) {}
@@ -2530,7 +2605,7 @@ const jsonLd = {
               <div class="settings-group" style="margin-bottom:0;">
                 <div class="settings-group-title">Informasi andu OS</div>
                 <div style="font-size:12.5px;line-height:1.65;color:var(--app-subtext);">
-                  <div><strong style="color:var(--app-text);">OS:</strong> andu OS v4.3.1 Real-Time Call Edition (Astro SSG)</div>
+                  <div><strong style="color:var(--app-text);">OS:</strong> andu OS v4.4 FCM Push + Fullscreen Call Edition (Astro SSG)</div>
                   <div><strong style="color:var(--app-text);">Viewport:</strong> ${window.innerWidth} × ${window.innerHeight} px</div>
                   <div><strong style="color:var(--app-text);">Jaringan:</strong> ${state.netSpeed} Mbps (${state.ping} ms)</div>
                 </div>
@@ -5094,15 +5169,26 @@ const jsonLd = {
       init();
     }
   </script>
-  <!-- Global OS Incoming Call Banner (muncul di layar mana pun saat ada panggilan masuk) -->
-  <div class="os-call-banner" id="osCallBanner" role="alertdialog" aria-live="assertive" aria-label="Panggilan Masuk andu OS">
-    <div class="os-call-left">
+  <!-- Full-Screen Global Incoming Call Overlay (tampil di Beranda & semua menu andu OS) -->
+  <div class="os-call-overlay" id="osCallOverlay" role="alertdialog" aria-modal="true" aria-live="assertive" aria-label="Panggilan Masuk andu OS">
+    <div class="os-call-card">
+      <div class="os-call-pill" id="osCallPill">📞 Panggilan Suara Masuk</div>
       <div class="os-call-av" id="osCallAv">📞</div>
-      <div class="os-call-meta">
-        <div class="os-call-sub" id="osCallSub">Panggilan Masuk • andu OS</div>
-        <div class="os-call-name" id="osCallName">@pengguna</div>
+      <h2 class="os-call-name" id="osCallName">@pengguna</h2>
+      <div class="os-call-sub" id="osCallSub">Sedang memanggil Anda di andu OS…</div>
+      <div class="os-call-actions">
+        <button type="button" class="os-call-btn rej" onclick="rejectGlobalPhoneCall()">
+          <span class="ico">✕</span>
+          <span>Tolak</span>
+        </button>
+        <button type="button" class="os-call-btn acc" onclick="acceptGlobalPhoneCall()">
+          <span class="ico">✓</span>
+          <span>Terima</span>
+        </button>
       </div>
     </div>
+  </div>
+</div>
     <div class="os-call-actions">
       <button type="button" class="os-call-btn rej" onclick="rejectGlobalPhoneCall()" title="Tolak Panggilan" aria-label="Tolak Panggilan">✕</button>
       <button type="button" class="os-call-btn acc" onclick="acceptGlobalPhoneCall()" title="Terima Panggilan" aria-label="Terima Panggilan">✓</button>
