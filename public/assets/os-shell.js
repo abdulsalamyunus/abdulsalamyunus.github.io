@@ -24,11 +24,6 @@
       { id: 5, name: 'Pastel Dream', cls: 'wp-5' }
     ];
 
-    const SAMPLE_INCOMING_NOTIFS = [
-      { app: 'Kalender', appId: 'calendar', title: 'Pengingat Jadwal • 10:00', msg: 'Design System Review & UI Polish dimulai dalam 15 menit.', icon: 'calendar', bg: 'linear-gradient(135deg,#ef4444,#dc2626)' },
-      { app: 'andu AI', appId: 'ai', title: 'Ringkasan Harian Siap', msg: 'Semua halaman aplikasi sudah terindeks dengan sitemap.xml.', icon: 'bot', bg: 'linear-gradient(135deg,#8b5cf6,#4f46e5)' },
-      { app: 'Keamanan', appId: 'security', title: 'Pemindaian Sistem Selesai', msg: 'Tidak ditemukan ancaman. Firewall andu OS aktif.', icon: 'shield-check', bg: 'linear-gradient(135deg,#059669,#065f46)' }
-    ];
 
     const state = {
       viewMode: 'desktop',
@@ -261,7 +256,6 @@
         if (isMedia) mountMedia(appId);
         if (appId === 'clock') clkTick();
         if (appId === 'music') { updateMusicAppDynamic(); layoutYtHost(); startYtLayoutLoop(); }
-        if (appId === 'stocks') { setTimeout(drawActiveStockChart, 30); }
       }
       layoutYtHost();
     }
@@ -868,11 +862,13 @@
       applyAppView(appId);
       document.getElementById('appBackdrop').classList.add('open');
       document.getElementById('appWindow').classList.add('open');
+      document.body.classList.add('app-open');
       layoutYtHost(); if (appId === 'music') startYtLayoutLoop();
       refreshIcons();
     }
 
     function goHome() {
+      document.body.classList.remove('app-open');
       const extCleanup = document.getElementById('appEmbedExt');
       if (extCleanup && extCleanup.getAttribute('data-app') !== 'store') {
         setTimeout(() => {
@@ -1043,10 +1039,10 @@
               </div>
 
               <div class="settings-group" style="margin-bottom:0">
-                <div class="settings-group-title">Konektivitas &amp; Daya</div>
-                <div class="setting-row"><span style="font-size:13.5px;">Wi-Fi 6E (andu_5G)</span><button class="toggle-switch ${state.wifi?'on':''}" onclick="toggleSystemState('wifi');navigateToApp('settings',false)"></button></div>
-                <div class="setting-row"><span style="font-size:13.5px;">Jaringan Seluler 5G+</span><button class="toggle-switch ${state.cellular?'on':''}" onclick="toggleSystemState('cellular');navigateToApp('settings',false)"></button></div>
-                
+                <div class="settings-group-title">Status Perangkat Asli</div>
+                <div class="setting-row"><span style="font-size:13.5px;">Jaringan</span><strong style="font-size:13px;font-family:'JetBrains Mono',monospace;">${escapeHTML(state.netLabel || 'Online')} (${escapeHTML(state.netSpeedText || 'Online')})</strong></div>
+                <div class="setting-row"><span style="font-size:13.5px;">Daya Perangkat</span><strong style="font-size:13px;font-family:'JetBrains Mono',monospace;">${typeof state.batteryLevel === 'number' ? `${state.batteryLevel}% • ${state.charging ? 'Mengisi' : 'Baterai'}` : 'Daya AC / Perangkat'}</strong></div>
+                <div class="setting-row"><span style="font-size:13.5px;">Mode Fokus (Senyap)</span><button class="toggle-switch ${state.dnd?'on':''}" onclick="toggleSystemState('dnd');navigateToApp('settings',false)"></button></div>
               </div>
             </div>
             <div>
@@ -1070,7 +1066,7 @@
               <div class="settings-group" style="margin-bottom:0;">
                 <div class="settings-group-title">Informasi andu OS</div>
                 <div style="font-size:12.5px;line-height:1.65;color:var(--app-subtext);">
-                  <div><strong style="color:var(--app-text);">OS:</strong> andu OS v5.1 Ultra Real-Time Call Edition (Astro SSG)</div>
+                  <div><strong style="color:var(--app-text);">OS:</strong> andu OS v6.0.1 Real Telemetry & Ultra-Lite Edition (Astro SSG)</div>
                   <div><strong style="color:var(--app-text);">Viewport:</strong> ${window.innerWidth} × ${window.innerHeight} px</div>
                   <div><strong style="color:var(--app-text);">Jaringan:</strong> ${state.netSpeed} Mbps (${state.ping} ms)</div>
                 </div>
@@ -1084,28 +1080,8 @@
         toolHTML = renderMusicAppHTML();
       } else if (appId === 'ai') {
         toolHTML = renderAnduAiHTML();
-      } else if (appId === 'stocks') {
-        toolHTML = renderStocksHTML();
       } else if (appId === 'security') {
         toolHTML = renderSecurityHTML();
-      } else if (appId === 'phone') {
-        toolHTML = renderPhoneHTML();
-      } else if (false) {
-        toolHTML = `
-          <div style="max-width:380px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:14px;">
-            <div style="text-align:center;padding:6px 0;">
-              <div id="dialNumber" style="font-size:28px;font-weight:700;letter-spacing:0.04em;min-height:38px;font-family:'JetBrains Mono',monospace;">0812-8890-2026</div>
-              <div style="font-size:11.5px;color:var(--accent);">andu VoLTE HD</div>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
-              ${['1','2','3','4','5','6','7','8','9','*','0','#'].map(d => `<button class="calc-btn" style="height:48px;border-radius:16px;" onclick="appendDial('${d}')">${d}</button>`).join('')}
-            </div>
-            <div style="display:flex;justify-content:center;gap:16px;">
-              <button class="btn-primary" style="background:#22c55e;width:54px;height:54px;border-radius:50%;" onclick="startCall()"><i data-lucide="phone" size="20"></i></button>
-              <button class="calc-btn fn" style="width:54px;height:54px;border-radius:50%;" onclick="clearDial()"><i data-lucide="delete" size="18"></i></button>
-            </div>
-          </div>
-        `;
       } else {
         toolHTML = `
           <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:10px 0;">
@@ -1221,8 +1197,12 @@
       if (batTxt) {
         batTxt.textContent = (typeof state.batteryLevel === 'number') ? `${state.batteryLevel}%` : 'AC';
       }
-      const chgIc = document.getElementById('sbChargeIcon');
-      if (chgIc) chgIc.style.display = state.charging ? 'inline-block' : 'none';
+      const batFill = document.getElementById('batteryFill');
+      if (batFill) {
+        batFill.style.width = (typeof state.batteryLevel === 'number') ? `${state.batteryLevel}%` : '100%';
+      }
+      const batIc = document.getElementById('batteryIcon');
+      if (batIc) batIc.classList.toggle('charging', !!state.charging);
 
       const telNet = document.getElementById('telNet');
       const telBat = document.getElementById('telBat');
@@ -1256,6 +1236,13 @@
         }
       } catch (e) {}
       setTimeout(updateSystemIndicatorsUI, 120);
+    }
+
+    function toggleSystemState(k) {
+      state[k] = !state[k];
+      const pill = document.getElementById('pillFocus');
+      if (pill && k === 'dnd') pill.classList.toggle('active', state.dnd);
+      updateSystemIndicatorsUI();
     }
 
 
@@ -1307,7 +1294,7 @@
 
     function dismissNotification(id, e) {
       if (e) e.stopPropagation();
-      state.notifications = state.notifications.filter(n => n.id !== id);
+      state.notifications = state.notifications.filter(n => n.id !== id); persistNotifs();
       renderNotifications();
     }
 
@@ -1335,13 +1322,13 @@
               <button class="nd-dismiss" onclick="dismissNotification(${n.id}, event)" title="Hapus"><i data-lucide="x" size="14"></i></button>
             </div>
           `).join('')
-        : '<div style="text-align:center;padding:24px;opacity:0.55;font-size:12.5px">Tidak ada notifikasi baru di andu OS.</div>';
+        : '<div style="text-align:center;padding:24px;opacity:0.55;font-size:12.5px">Belum ada notifikasi — pesan &amp; panggilan nyata akan muncul di sini.</div>';
       refreshIcons();
     }
 
     function openNotifTarget(appId, notifId) {
       const t = state.notifications.find(n => n.id === notifId);
-      if (t) t.unread = false;
+      if (t) { t.unread = false; persistNotifs(); }
       renderNotifications();
       toggleNotifDrawer(false);
       if (appId) navigateToApp(appId, true);
@@ -3054,9 +3041,6 @@
       if (b) b.textContent = `${v}%`;
     }
 
-    function appendDial(d) { const el = document.getElementById('dialNumber'); if (!el) return; if (el.textContent.startsWith('Memanggil')) el.textContent = ''; el.textContent += d; }
-    function clearDial() { const el = document.getElementById('dialNumber'); if (el) el.textContent = el.textContent.slice(0, -1); }
-    function startCall() { const el = document.getElementById('dialNumber'); if (el && el.textContent) el.textContent = `Memanggil ${el.textContent}...`; }
 
 
     /* ===== andu OS v4.0 Next-Gen Engine (AI, Stocks, Security, Phone, Spotlight, Piner, Appearance) ===== */
@@ -3090,6 +3074,7 @@
       },
     ];
     state.vaultItems = JSON.parse(localStorage.getItem('andu_vault_v1') || '[]') || [];
+    state.generatedPw = '';
 
     function saveV4Prefs() {
       try {
@@ -3155,8 +3140,8 @@
         osVersion: '4.0.0',
         prefs: { theme: state.theme, accent: state.accent, easyMode: state.easyMode, wallpaperIndex: state.wallpaperIndex },
         notes: state.notes,
-        contacts: state.contacts,
-        stocks: state.stocksWatch,
+        contacts: JSON.parse(localStorage.getItem('andu_contacts_v1') || '[]'),
+        stocks: JSON.parse(localStorage.getItem('andu_stocks_v2') || 'null'),
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -3180,8 +3165,7 @@
             localStorage.setItem('andu_notes', JSON.stringify(state.notes));
           }
           if (parsed.contacts && Array.isArray(parsed.contacts)) {
-            state.contacts = parsed.contacts;
-            localStorage.setItem('andu_contacts_v1', JSON.stringify(state.contacts));
+            localStorage.setItem('andu_contacts_v1', JSON.stringify(parsed.contacts));
           }
           if (parsed.prefs) {
             if (parsed.prefs.theme) state.theme = parsed.prefs.theme;
@@ -3313,45 +3297,154 @@
       });
     }
 
-
-
-
-    // Telepon Full Completed (Dialer + Kontak + Panggilan Nyata)
-    function renderPhoneHTML() {
-      const curNum = document.getElementById('dialNumber')?.textContent || '0812-8890-2026';
-      const digitsOnly = curNum.replace(/\D+/g, '');
-      const waNum = digitsOnly.startsWith('0') ? '62' + digitsOnly.slice(1) : digitsOnly;
+    // andu AI Full Completed
+    function renderAnduAiHTML() {
+      const listHtml = state.aiMessages.map((m) => {
+        const actHtml = (m.actions && m.actions.length)
+          ? `<div class="v4-msg-actions">${m.actions.map((a) =>
+              a.appId
+                ? `<button type="button" class="v4-pill-btn" onclick="navigateToApp('${escapeHTML(a.appId)}', true)">${escapeHTML(a.label)}</button>`
+                : `<button type="button" class="v4-pill-btn" onclick="sendAnduAiPrompt(${escapeHTML(JSON.stringify(a.prompt || a.label))})">${escapeHTML(a.label)}</button>`
+            ).join('')}</div>`
+          : '';
+        return `<div class="v4-msg ${m.role}"><div>${escapeHTML(m.text)}</div>${actHtml}</div>`;
+      }).join('');
       return `
-        <div style="max-width:460px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:14px;">
-          <div style="text-align:center;padding:6px 0;">
-            <div id="dialNumber" style="font-size:28px;font-weight:700;letter-spacing:0.04em;min-height:38px;font-family:'JetBrains Mono',monospace;">${escapeHTML(curNum)}</div>
-            <div style="font-size:11.5px;color:var(--accent);">andu VoLTE HD • Siap Panggil</div>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
-            ${['1','2','3','4','5','6','7','8','9','*','0','#'].map(d => `<button class="calc-btn" style="height:48px;border-radius:16px;" onclick="appendDial('${d}')">${d}</button>`).join('')}
-          </div>
-          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-            <button class="btn-primary" style="background:#22c55e;border-radius:999px;padding:10px 18px;" onclick="startCall()">Panggil (VoLTE)</button>
-            <a class="v4-pill-btn" href="tel:${escapeHTML(digitsOnly)}" style="text-decoration:none;padding:10px 14px;">tel: HP</a>
-            <a class="v4-pill-btn" href="https://wa.me/${escapeHTML(waNum)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;padding:10px 14px;">WhatsApp</a>
-            <button class="calc-btn fn" style="width:46px;height:46px;border-radius:50%;" onclick="clearDial()"><i data-lucide="delete" size="18"></i></button>
-          </div>
-          <div class="settings-group" style="margin-bottom:0">
-            <div class="settings-group-title">Kontak Cepat (${state.contacts.length})</div>
-            <div style="display:flex;gap:6px;margin-bottom:8px;">
-              <input type="text" id="v4ContactName" class="notes-input" style="margin-bottom:0;flex:1" placeholder="Nama kontak" />
-              <input type="tel" id="v4ContactPhone" class="notes-input" style="margin-bottom:0;flex:1" placeholder="08xx..." />
-              <button type="button" class="btn-primary" style="padding:7px 12px;font-size:12px;" onclick="addPhoneContact()">+ Simpan</button>
-            </div>
-            ${state.contacts.map((c) => `
-              <div class="setting-row">
-                <div><strong>${escapeHTML(c.name)}</strong><div style="font-size:11.5px;color:var(--app-subtext);font-family:'JetBrains Mono',monospace">${escapeHTML(c.phone)}</div></div>
-                <button type="button" class="v4-pill-btn" onclick="pickContactToDial(${escapeHTML(JSON.stringify(c.phone))})">Pilih Nomor</button>
-              </div>
-            `).join('')}
+        <div class="v4-app-box">
+          <div class="v4-chat-log" id="v4AiChatLog">${listHtml}</div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="v4AiInput" class="notes-input" style="margin-bottom:0;flex:1" placeholder="Tanya andu AI (contoh: ringkas hariku, catat: ..., hitung 50000*12)..." onkeydown="if(event.key==='Enter')sendAnduAiPrompt()" />
+            <button type="button" class="btn-primary" onclick="sendAnduAiPrompt()">Kirim</button>
+            <button type="button" class="v4-pill-btn" onclick="clearAnduAiChat()" title="Bersihkan Riwayat">Reset</button>
           </div>
         </div>
       `;
+    }
+    function sendAnduAiPrompt(forcedText) {
+      const inp = document.getElementById('v4AiInput');
+      const text = String(forcedText !== undefined ? forcedText : (inp ? inp.value : '')).trim();
+      if (!text) return;
+      if (inp && forcedText === undefined) inp.value = '';
+      state.aiMessages.push({ id: 'u-' + Date.now(), role: 'user', text, time: 'Baru saja' });
+
+      const low = text.toLowerCase();
+      let reply = '';
+      let actions = [];
+      if (low.includes('mode mudah')) {
+        state.easyMode = !low.includes('matikan');
+        saveV4Prefs();
+        reply = state.easyMode ? 'Mode Mudah (Easy Mode) telah diaktifkan.' : 'Mode Mudah dinonaktifkan.';
+      } else if (low.includes('tema terang')) {
+        applyTheme('light');
+        reply = 'Tema OS diubah ke Crystal Light.';
+      } else if (low.includes('tema oled')) {
+        applyTheme('oled');
+        reply = 'Tema OS diubah ke Obsidian OLED.';
+      } else if (low.includes('tema gelap')) {
+        applyTheme('dark');
+        reply = 'Tema OS diubah ke Aurora Dark.';
+      } else if (/^(?:catat|buat catatan)[:\s]+/i.test(text)) {
+        const body = text.replace(/^(?:catat|buat catatan)[:\s]+/i, '').trim();
+        state.notes.unshift({ id: Date.now(), title: 'Catatan andu AI', body, date: 'Baru saja' });
+        try { localStorage.setItem('andu_notes', JSON.stringify(state.notes)); } catch (e) {}
+        reply = `Catatan tersimpan: "${body}"`;
+        actions = [{ label: 'Buka Catatan', appId: 'notes' }];
+      } else if (/^(?:hitung|berapa)\s+/i.test(text) || /^[0-9+\-*/().%\s]+$/.test(text)) {
+        const expr = text.replace(/^(?:hitung|berapa)\s+/i, '');
+        const val = calcEvalNum(expr.replace(/\*/g, '×').replace(/\//g, '÷'));
+        reply = Number.isFinite(val) ? `Hasil ${expr} = ${val.toLocaleString('id-ID')}.` : 'Ekspresi belum dapat dihitung.';
+        actions = [{ label: 'Buka Kalkulator', appId: 'calculator' }];
+      } else {
+        const noteCount = Array.isArray(state.notes) ? state.notes.length : 0;
+        const contactCount = (function(){ try { const c = JSON.parse(localStorage.getItem('andu_contacts_v1') || '[]'); return Array.isArray(c) ? c.length : 0; } catch(e){ return 0; } })();
+        reply = `Ringkasan workspace lokal Anda: ${noteCount} catatan tersimpan, ${contactCount} kontak di Telepon, tema aktif ${state.theme.toUpperCase()}, dan ${ALL_APPS.length} aplikasi siap dipakai.`;
+        actions = [
+          { label: 'Ringkas hariku', prompt: 'ringkas hariku' },
+          { label: 'Buka Kalender', appId: 'calendar' },
+          { label: 'Buka Keamanan', appId: 'security' },
+        ];
+      }
+
+      state.aiMessages.push({ id: 'a-' + (Date.now() + 1), role: 'assistant', text: reply, time: 'Baru saja', actions });
+      try { localStorage.setItem('andu_ai_chats_v1', JSON.stringify(state.aiMessages.slice(-50))); } catch (e) {}
+      if (state.activeApp === 'ai') navigateToApp('ai', false);
+    }
+    function clearAnduAiChat() {
+      state.aiMessages = state.aiMessages.slice(0, 1);
+      try { localStorage.setItem('andu_ai_chats_v1', JSON.stringify(state.aiMessages)); } catch (e) {}
+      if (state.activeApp === 'ai') navigateToApp('ai', false);
+    }
+
+    // Keamanan & Privasi Full Completed
+    function renderSecurityHTML() {
+      const keysCount = typeof localStorage !== 'undefined' ? localStorage.length : 0;
+      const isHttps = location.protocol === 'https:' || location.hostname === 'localhost';
+      return `
+        <div class="v4-app-box">
+          <div class="v4-grid-2">
+            <div class="v4-stat-card">
+              <small>Status Protokol &amp; Koneksi</small>
+              <strong>${isHttps ? 'HTTPS Aman ✓' : 'Koneksi Lokal'}</strong>
+              <span style="font-size:12px;color:var(--app-subtext);">Origin: ${escapeHTML(location.host)}</span>
+            </div>
+            <div class="v4-stat-card">
+              <small>Penyimpanan Perangkat (localStorage)</small>
+              <strong>${keysCount} Kunci Aktif</strong>
+              <span style="font-size:12px;color:var(--app-subtext);">Data pribadi tetap berada di perangkat</span>
+            </div>
+          </div>
+          <div class="settings-group" style="margin-bottom:0">
+            <div class="settings-group-title">Generator Sandi Kriptografis</div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input type="text" readonly class="notes-input" style="margin-bottom:0;flex:1;font-family:'JetBrains Mono',monospace" value="${escapeHTML(state.generatedPw || 'Klik Buat Sandi untuk menghasilkan sandi acak')}" />
+              <button type="button" class="btn-primary" style="padding:8px 14px;font-size:12px;" onclick="makeSecurityPassword()">Buat Sandi</button>
+              <button type="button" class="v4-pill-btn" onclick="copySecurityPassword()">Salin</button>
+            </div>
+          </div>
+          <div class="settings-group" style="margin-bottom:0">
+            <div class="settings-group-title">Catatan Brankas Lokal (${state.vaultItems.length})</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="text" id="v4VaultLabel" class="notes-input" style="margin-bottom:0;flex:1" placeholder="Label rahasia (mis. Kode Cadangan)" />
+              <input type="password" id="v4VaultSecret" class="notes-input" style="margin-bottom:0;flex:1" placeholder="Isi rahasia / PIN / catatan" />
+              <button type="button" class="btn-primary" style="padding:8px 14px;font-size:12px;" onclick="addVaultSecret()">Simpan</button>
+            </div>
+            <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+              ${state.vaultItems.length ? state.vaultItems.map((v, i) => `
+                <div class="setting-row">
+                  <div><strong>${escapeHTML(v.label)}</strong><div style="font-size:11.5px;color:var(--app-subtext);font-family:'JetBrains Mono',monospace">${escapeHTML(v.encoded)}</div></div>
+                  <button type="button" class="v4-pill-btn" onclick="removeVaultSecret(${i})">Hapus</button>
+                </div>
+              `).join('') : '<div style="font-size:12px;color:var(--app-subtext);">Belum ada catatan rahasia di brankas.</div>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function makeSecurityPassword() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*';
+      const arr = new Uint32Array(16);
+      crypto.getRandomValues(arr);
+      state.generatedPw = Array.from(arr, (n) => chars[n % chars.length]).join('');
+      if (state.activeApp === 'security') navigateToApp('security', false);
+    }
+    function copySecurityPassword() {
+      if (!state.generatedPw) makeSecurityPassword();
+      try { navigator.clipboard && navigator.clipboard.writeText(state.generatedPw); toastOS('Sandi disalin ke clipboard'); } catch (e) { toastOS('Sandi siap disalin'); }
+    }
+    function addVaultSecret() {
+      const lbl = (document.getElementById('v4VaultLabel')?.value || '').trim();
+      const sec = (document.getElementById('v4VaultSecret')?.value || '').trim();
+      if (!lbl || !sec) { toastOS('Isi label dan catatan rahasia dulu'); return; }
+      const encoded = btoa(unescape(encodeURIComponent(sec))).split('').reverse().join('');
+      state.vaultItems.unshift({ id: 'v-' + Date.now(), label: lbl, encoded, createdAt: 'Baru saja' });
+      try { localStorage.setItem('andu_vault_v1', JSON.stringify(state.vaultItems)); } catch (e) {}
+      toastOS('Catatan disimpan di brankas lokal');
+      if (state.activeApp === 'security') navigateToApp('security', false);
+    }
+    function removeVaultSecret(idx) {
+      state.vaultItems.splice(idx, 1);
+      try { localStorage.setItem('andu_vault_v1', JSON.stringify(state.vaultItems)); } catch (e) {}
+      if (state.activeApp === 'security') navigateToApp('security', false);
     }
 
     function escapeHTML(s) {
@@ -3375,7 +3468,7 @@
       clearCustomWallpaper,
       toggleNotifDrawer,
       toggleSystemState,
-      triggerSampleNotification,
+      toggleFullscreenOS,
       clearAllNotifications,
       dismissNotification,
       openNotifTarget,
@@ -3412,17 +3505,15 @@
       deleteNote,
       toggleTheme,
       setBrightness,
-      appendDial,
-      clearDial,
-      startCall,
       openMusicApp, stopMusic, musicSeek, musicAdd, musicRemove, musicMove, musicShuffle, musicClear, musicSync, musicToggleAuto,
       musicAddFiles, eqPickFile, eqCapToggle, eqTogglePower, eqPreset, eqReset, eqBand, eqSl, eqRvbMode, eqEchoMode, eqSetViz, eqExport,
       openPesanerProfile, closePesanerProfile, confirmLogout, installApp, enableNotifications, pwaCardGo, dismissPwaCard,
       applyTheme, setAccentColor, toggleEasyMode, exportOsBackup, importOsBackup,
       openPinerOnboarding, stepPinerOnboarding, completePinerOnboarding,
       toggleSpotlight, runSpotlightQuery, renderSpotlightResults,
-      sendAnduAiPrompt, clearAnduAiChat, selectStockAsset, simBuyLot, simSellLot,
-      makeSecurityPassword, copySecurityPassword, addVaultSecret, removeVaultSecret, pickContactToDial, addPhoneContact, acceptGlobalPhoneCall, rejectGlobalPhoneCall, quickReplyAndRejectCall, toggleFullscreenOS
+      sendAnduAiPrompt, clearAnduAiChat,
+      makeSecurityPassword, copySecurityPassword, addVaultSecret, removeVaultSecret,
+      acceptGlobalPhoneCall, rejectGlobalPhoneCall, quickReplyAndRejectCall
     });
 
     if (document.readyState === 'loading') {

@@ -654,8 +654,8 @@
       if (Array.isArray(raw)) {
         const cleanedKey = 'andu_contacts_cleaned_v6';
         const isOldSeed = raw.length === 3 &&
-          ['c1', 'ct-1'].includes(String(raw[0]?.id || '')) &&
-          /Dina Larasati/i.test(String(raw[0]?.name || ''));
+          ['c1', 'ct-1'].includes(String(raw[0] && raw[0].id || '')) &&
+          raw[0] && String(raw[0].phone || '').replace(/\D+/g, '') === '081288902026';
         if (isOldSeed && !localStorage.getItem(cleanedKey)) {
           localStorage.setItem(cleanedKey, '1');
           localStorage.setItem(CONTACTS_KEY, '[]');

@@ -1,7 +1,7 @@
 {
   "name": "andu-os-astro",
   "type": "module",
-  "version": "6.0.0",
+  "version": "6.0.1",
   "description": "andu OS v4.0 Next-Gen Edition — Liquid Glass Web OS built with Astro SSG for GitHub Pages (os.andu.my.id)",
   "scripts": {
     "dev": "astro dev",

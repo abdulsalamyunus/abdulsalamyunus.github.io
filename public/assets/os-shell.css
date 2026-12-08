@@ -1170,8 +1170,8 @@
       box-shadow:
         0 34px 90px rgba(0, 0, 0, 0.62),
         inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
-      backdrop-filter: blur(34px) saturate(190%) !important;
-      -webkit-backdrop-filter: blur(34px) saturate(190%) !important;
+      backdrop-filter: blur(22px) saturate(175%) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
       transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, width 0.3s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
     .app-header {
@@ -1212,8 +1212,8 @@
 
     /* Notification & Control Center Glass */
     .notif-drawer {
-      backdrop-filter: blur(36px) saturate(195%) !important;
-      -webkit-backdrop-filter: blur(36px) saturate(195%) !important;
+      backdrop-filter: blur(22px) saturate(175%) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
       border: 1px solid rgba(255, 255, 255, 0.18) !important;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
       border-radius: 26px !important;
@@ -1360,10 +1360,9 @@
     }
 
   
-
+/* v6.0.1 GPU Containment & Smart Pause */
 .glass-card, .app-window, .notif-drawer, .dock-bar { contain: layout style paint; }
-.app-window.open ~ .phone-screen .wallpaper-layer::before,
-.app-window.open .wallpaper-layer::before { animation-play-state: paused !important; }
+body.app-open .wallpaper-layer::before { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   .wallpaper-layer::before, .wallpaper-layer::after, .os-call-av, .app-icon, .app-window { animation: none !important; transition: none !important; }
 }

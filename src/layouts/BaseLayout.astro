@@ -163,7 +163,7 @@ const jsonLd = {
                 <div class="battery-icon" id="batteryIcon"><div class="battery-fill" id="batteryFill"></div><span class="bolt-icon">⚡</span></div>
               </div>
             </div>
-            <button class="notif-bell-btn" onclick="toggleNotifDrawer()" title="Pusat Notifikasi"><i data-lucide="bell" size="15"></i><span class="notif-count-badge" id="notifBadge">4</span></button>
+            <button class="notif-bell-btn" onclick="toggleNotifDrawer()" title="Pusat Notifikasi"><i data-lucide="bell" size="15"></i><span class="notif-count-badge hidden" id="notifBadge">0</span></button>
           </div>
         </div>
 
@@ -366,7 +366,7 @@ const jsonLd = {
 
   
   <script id="anduBootData" type="application/json" set:html={JSON.stringify({ ALL_APPS, base, initialAppId })}></script>
-  <script defer src={`${base}assets/os-shell.js`}></script>
+  <script is:inline defer src={`${base}assets/os-shell.js`}></script>
 
   <!-- Full-Screen Global Incoming Call Overlay (tampil di Beranda & semua menu andu OS) -->
   <div class="os-call-overlay" id="osCallOverlay" role="alertdialog" aria-modal="true" aria-live="assertive" aria-label="Panggilan Masuk andu OS">
@@ -390,13 +390,7 @@ const jsonLd = {
       </button>
     </div>
   </div>
-</div>
-    <div class="os-call-actions">
-      <button type="button" class="os-call-btn rej" onclick="rejectGlobalPhoneCall()" title="Tolak Panggilan" aria-label="Tolak Panggilan">✕</button>
-      <button type="button" class="os-call-btn acc" onclick="acceptGlobalPhoneCall()" title="Terima Panggilan" aria-label="Terima Panggilan">✓</button>
-    </div>
-  </div>
-  <SpotlightSearch />
+<SpotlightSearch />
   <PinerOnboarding base={base} />
   <SeoAppGuide base={base} appMeta={appMeta} />
 </body>
