@@ -14,13 +14,13 @@
   :root {
     --ac: #22c55e;
     --ac2: #6366f1;
-    --bg: radial-gradient(120% 80% at 15% -10%, rgba(34, 197, 94, 0.22) 0%, transparent 55%),
-          radial-gradient(95% 75% at 88% 8%, rgba(99, 102, 241, 0.2) 0%, transparent 58%),
+    --bg: radial-gradient(120% 80% at 15% -10%, rgba(34, 197, 94, 0.24) 0%, transparent 55%),
+          radial-gradient(95% 75% at 88% 8%, rgba(99, 102, 241, 0.22) 0%, transparent 58%),
           linear-gradient(180deg, #060b18 0%, #0b1224 55%, #070b16 100%);
     --card: rgba(20, 29, 52, 0.68);
     --card2: rgba(255, 255, 255, 0.07);
-    --bd: rgba(255, 255, 255, 0.13);
-    --spec: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    --bd: rgba(255, 255, 255, 0.14);
+    --spec: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     --tx: #f8fafc;
     --sub: #94a3b8;
     --ok: #22c55e;
@@ -30,7 +30,7 @@
     --spring: cubic-bezier(0.22, 1, 0.36, 1);
   }
   html[data-theme="oled"] {
-    --bg: radial-gradient(100% 60% at 20% 0%, rgba(34, 197, 94, 0.14) 0%, transparent 52%),
+    --bg: radial-gradient(100% 60% at 20% 0%, rgba(34, 197, 94, 0.15) 0%, transparent 52%),
           linear-gradient(180deg, #000000 0%, #04070f 100%);
     --card: rgba(12, 15, 24, 0.9);
     --card2: rgba(255, 255, 255, 0.06);
@@ -53,6 +53,8 @@
   html[data-accent="rose"]    { --ac2: #ec4899; }
   html[data-accent="amber"]   { --ac2: #f59e0b; }
   html[data-accent="cyan"]    { --ac2: #06b6d4; }
+  html[data-easy="1"] { font-size: 16px; }
+  html[data-easy="1"] .kbtn { height: 64px; }
 
   * { box-sizing: border-box; }
   html, body {
@@ -62,8 +64,8 @@
     font: 14px/1.5 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
-  body { padding-bottom: 92px; }
-  .wrap { max-width: 680px; margin: 0 auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
+  body { padding-bottom: 96px; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
 
   .glass {
     background: var(--card);
@@ -72,41 +74,41 @@
     box-shadow: var(--shadow), var(--spec);
     backdrop-filter: blur(26px) saturate(180%);
     -webkit-backdrop-filter: blur(26px) saturate(180%);
-    padding: 14px;
+    padding: 15px;
   }
 
   .id-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    padding: 10px 14px; border-radius: 18px;
+    padding: 11px 14px; border-radius: 20px;
     background: var(--card); border: 1px solid var(--bd); box-shadow: var(--spec);
   }
   .id-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .dot-online { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
-  .dot-offline { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+  .dot-online { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+  .dot-offline { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); }
   .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
 
   .btn {
     border: 1px solid var(--bd); background: var(--card2); color: var(--tx);
-    border-radius: 12px; padding: 8px 13px; font: inherit; font-size: 12.5px;
+    border-radius: 13px; padding: 9px 14px; font: inherit; font-size: 12.5px;
     font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex;
-    align-items: center; justify-content: center; gap: 6px;
+    align-items: center; justify-content: center; gap: 6px; min-height: 38px;
     transition: transform .18s var(--spring), border-color .2s, background .2s;
   }
   .btn:hover:not(:disabled) { border-color: var(--ac); transform: translateY(-1px); }
   .btn:disabled { opacity: .45; cursor: default; }
-  .btn.pri { background: var(--ok); color: #fff; border-color: transparent; box-shadow: 0 8px 22px rgba(34, 197, 94, 0.32); }
+  .btn.pri { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border-color: transparent; box-shadow: 0 8px 22px rgba(34, 197, 94, 0.34); }
   .btn.sec { background: var(--ac2); color: #fff; border-color: transparent; }
-  .btn.bad { background: var(--bad); color: #fff; border-color: transparent; }
-  .btn.sm { padding: 6px 10px; font-size: 11.5px; border-radius: 10px; }
+  .btn.bad { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; border-color: transparent; }
+  .btn.sm { padding: 6px 10px; font-size: 11.5px; border-radius: 10px; min-height: 32px; }
 
   .inp {
     width: 100%; border: 1px solid var(--bd); background: var(--card2);
-    color: var(--tx); border-radius: 12px; padding: 9px 12px;
+    color: var(--tx); border-radius: 13px; padding: 10px 13px;
     font: inherit; font-size: 13.5px; outline: none;
   }
   .inp:focus { border-color: var(--ac); }
 
-  /* Status Banner for Call Feedback (Rejected / Busy / Offline / Unanswered) */
+  /* Status Banner */
   .call-notice {
     display: none; align-items: center; justify-content: space-between; gap: 10px;
     padding: 11px 14px; border-radius: 16px; font-size: 13px; font-weight: 700;
@@ -127,7 +129,6 @@
     outline: none; padding: 4px 8px;
   }
   .dial-sub { font-size: 12px; color: var(--ok); font-weight: 700; min-height: 18px; }
-
   .keypad {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
     max-width: 360px; margin: 8px auto 14px;
@@ -146,42 +147,51 @@
 
   .action-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; }
 
-  /* Voice Call Stage (Liquid Glass — shown for Voice calls) */
+  /* Voice Call Stage + Live Audio Visualizer */
   .voice-stage {
     display: none; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 26px 16px 18px; border-radius: 20px;
-    background: radial-gradient(90% 80% at 50% 15%, rgba(34, 197, 94, 0.22), transparent 65%),
-                radial-gradient(80% 70% at 85% 90%, rgba(99, 102, 241, 0.2), transparent 65%),
-                rgba(4, 9, 22, 0.55);
+    text-align: center; padding: 24px 16px 18px; border-radius: 22px;
+    background: radial-gradient(90% 80% at 50% 15%, rgba(34, 197, 94, 0.24), transparent 65%),
+                radial-gradient(80% 70% at 85% 90%, rgba(99, 102, 241, 0.22), transparent 65%),
+                rgba(4, 9, 22, 0.6);
     border: 1px solid var(--bd);
   }
   .voice-stage.show { display: flex; }
   .voice-av {
-    width: 78px; height: 78px; border-radius: 50%;
+    width: 82px; height: 82px; border-radius: 50%;
     background: linear-gradient(135deg, var(--ok), var(--ac2));
-    color: #fff; font-size: 30px; font-weight: 800;
+    color: #fff; font-size: 32px; font-weight: 800;
     display: grid; place-items: center; margin-bottom: 12px;
     box-shadow: 0 12px 30px rgba(34, 197, 94, 0.35);
   }
   .voice-av.ringing { animation: ringPulse 1.5s infinite; }
-  .voice-name { font-size: 20px; font-weight: 800; margin: 0 0 4px; }
+  .voice-name { font-size: 21px; font-weight: 800; margin: 0 0 6px; }
   .voice-badge {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
     background: var(--card2); border: 1px solid var(--bd); color: var(--ok);
   }
   .voice-badge.wait { color: var(--warn); }
+  .viz-bars {
+    display: flex; align-items: flex-end; justify-content: center; gap: 4px;
+    height: 22px; margin-top: 12px;
+  }
+  .viz-bars span {
+    width: 4px; height: 6px; border-radius: 999px;
+    background: linear-gradient(180deg, #86efac, #22c55e);
+    transition: height 0.08s ease;
+  }
 
-  /* Video Stage (shown ONLY for Video calls) */
+  /* Video Call Stage */
   .video-stage {
-    position: relative; width: 100%; aspect-ratio: 16/10; min-height: 220px;
+    position: relative; width: 100%; aspect-ratio: 16/10; min-height: 230px;
     border-radius: 20px; overflow: hidden; background: #030712;
     border: 1px solid var(--bd); display: none;
   }
   .video-stage.show { display: block; }
   #remoteVideo { width: 100%; height: 100%; object-fit: cover; }
   #localVideo {
-    position: absolute; right: 12px; bottom: 12px; width: 118px; aspect-ratio: 4/3;
+    position: absolute; right: 12px; bottom: 12px; width: 120px; aspect-ratio: 4/3;
     border-radius: 14px; object-fit: cover; border: 2px solid rgba(255, 255, 255, 0.35);
     background: #0f172a; transform: scaleX(-1);
   }
@@ -193,25 +203,45 @@
     color: #fff; font-size: 12px; font-weight: 700;
   }
 
-  /* Incoming Call Modal (inside Telepon app) */
+  /* Incoming Call Modal inside Telepon */
   .ring-modal {
     position: fixed; inset: 0; z-index: 90;
-    background: rgba(2, 6, 23, 0.84); backdrop-filter: blur(18px);
+    background: rgba(2, 6, 23, 0.86); backdrop-filter: blur(20px);
     display: none; align-items: center; justify-content: center; padding: 18px;
   }
   .ring-modal.show { display: flex; }
   .ring-card {
-    width: 100%; max-width: 360px; border-radius: 28px; padding: 24px 20px;
+    width: 100%; max-width: 370px; border-radius: 30px; padding: 26px 20px;
     background: var(--card); border: 1px solid var(--bd); text-align: center;
     box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6), var(--spec);
   }
   .ring-avatar {
-    width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 12px;
+    width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 12px;
     background: linear-gradient(135deg, var(--ok), var(--ac2));
-    display: grid; place-items: center; font-size: 30px; color: #fff;
+    display: grid; place-items: center; font-size: 32px; color: #fff;
     animation: ringPulse 1.4s infinite;
   }
   @keyframes ringPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.55); } 70% { box-shadow: 0 0 0 22px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
+
+  /* Readiness Card (Newbie-Friendly Windows 11 + HP Push Status) */
+  .ready-card {
+    margin-top: 12px; padding: 12px 14px; border-radius: 18px;
+    background: var(--card2); border: 1px solid var(--bd);
+  }
+  .ready-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px; margin-top: 8px;
+  }
+  .ready-pill {
+    padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,0.16);
+    border: 1px solid var(--bd); font-size: 12px;
+  }
+  .ready-pill b { display: block; font-size: 12.5px; margin-top: 2px; }
+  .win-guide {
+    margin-top: 10px; padding: 10px 12px; border-radius: 14px;
+    background: rgba(99, 102, 241, 0.14); border: 1px solid rgba(99, 102, 241, 0.34);
+    font-size: 12px; line-height: 1.55;
+  }
 
   .list-item {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -262,11 +292,11 @@
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
       <button type="button" class="btn sm" onclick="copyMyCallId()">Salin ID</button>
-      <button type="button" class="btn sm sec" onclick="shareCallLink()">Bagikan Link Panggilan</button>
+      <button type="button" class="btn sm sec" onclick="shareCallLink()">Bagikan Link</button>
     </div>
   </div>
 
-  <!-- Clear Feedback Notice (Rejected / Busy / Offline / Unanswered) -->
+  <!-- Clear Feedback Notice -->
   <div class="call-notice" id="callNotice" role="status" aria-live="polite">
     <span id="callNoticeText">—</span>
     <button type="button" class="btn sm" onclick="hideNotice()">Tutup</button>
@@ -274,14 +304,15 @@
 
   <!-- Active WebRTC Call Card -->
   <div class="glass" id="activeCallCard" style="display:none;">
-    <!-- Voice-Only Liquid Glass Stage -->
     <div class="voice-stage" id="voiceStage">
       <div class="voice-av ringing" id="voiceAvatar">📞</div>
       <h3 class="voice-name" id="voicePeerName">@lawan</h3>
       <div class="voice-badge wait" id="voiceStatusBadge">Menghubungi…</div>
+      <div class="viz-bars" id="voiceViz" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
     </div>
 
-    <!-- Video Call Stage -->
     <div class="video-stage" id="videoStage">
       <video id="remoteVideo" autoplay playsinline></video>
       <video id="localVideo" autoplay muted playsinline></video>
@@ -295,6 +326,7 @@
     <div class="action-row" style="margin-top:12px;">
       <button type="button" class="btn" id="btnMute" onclick="toggleMute()">🎙️ Mute</button>
       <button type="button" class="btn" id="btnCam" onclick="toggleCamera()" style="display:none;">📷 Kamera</button>
+      <button type="button" class="btn" id="btnFlip" onclick="flipCamera()" style="display:none;">🔄 Balik</button>
       <button type="button" class="btn bad" onclick="endWebRtcCall()">📵 Akhiri Panggilan</button>
     </div>
   </div>
@@ -329,21 +361,33 @@
     </div>
   </section>
 
-  <!-- TAB 2: REAL WEBRTC VOICE & VIDEO CALLS -->
+  <!-- TAB 2: REAL WEBRTC VOICE & VIDEO CALLS + SEARCH + READINESS DIAGNOSTIC -->
   <section class="glass tab-pane" id="pane-webrtc">
-    <h2 style="margin:0 0 4px;font-size:16px;font-weight:800;">Panggilan Suara &amp; Video andu (WebRTC Real-Time)</h2>
+    <h2 style="margin:0 0 4px;font-size:16px;font-weight:800;">Telepon Suara &amp; Video andu (Gratis &amp; Real-Time)</h2>
     <p class="sub" style="margin:0 0 12px;">
-      100% gratis &amp; real-time. Penerima akan langsung mendapat popup panggilan di layar utama <strong>andu OS</strong> (tanpa harus membuka menu Telepon dulu), dan timer baru berjalan setelah diangkat.
+      Cari nama/username pengguna Pesaner atau ketik ID Telepon tujuan. Klik notifikasi langsung masuk ke layar Telepon ini, dan timer baru berjalan setelah diangkat.
     </p>
-    <div style="display:flex;flex-direction:column;gap:10px;">
-      <input id="peerTargetInput" class="inp mono" placeholder="Masukkan ID / username Pesaner tujuan (mis. andu atau tamu-4821)"/>
-      <div class="action-row" style="justify-content:flex-start;">
-        <button type="button" class="btn pri" id="btnStartVoice" onclick="startWebRtcCall(false)">🎙️ Panggilan Suara HD</button>
-        <button type="button" class="btn sec" id="btnStartVideo" onclick="startWebRtcCall(true)">📹 Panggilan Video HD</button>
+
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;gap:6px;">
+        <input id="peerTargetInput" class="inp mono" placeholder="Ketik username / nama Pesaner (min. 3 huruf untuk cari)…" oninput="searchPesanerCallUsers(this.value)"/>
+        <button type="button" class="btn pri" onclick="startWebRtcCall(false)">🎙️ Suara</button>
+        <button type="button" class="btn sec" onclick="startWebRtcCall(true)">📹 Video</button>
       </div>
+      <div id="userSearchBox"></div>
     </div>
-    <div class="sub" style="margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--bd);">
-      💡 <strong>Pastikan kedua perangkat sama-sama membuka <code>os.andu.my.id</code></strong> (di halaman mana pun: Beranda, Pesan, Cuaca, dll.). ID Telepon aktif otomatis dari akun Pesaner atau ID tamu.
+
+    <!-- Newbie-Friendly Call & Push Readiness Diagnostic -->
+    <div class="ready-card" id="readinessCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <strong style="font-size:13px;">🛡️ Status Kesiapan Panggilan &amp; Push Notif</strong>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn sm" onclick="checkCallReadiness()">Periksa Ulang</button>
+          <button type="button" class="btn sm sec" id="btnTestPush" onclick="triggerSelfTestPush()">🔔 Tes Push Notif</button>
+        </div>
+      </div>
+      <div class="ready-grid" id="readinessGrid"></div>
+      <div id="windowsPushGuide"></div>
     </div>
   </section>
 
@@ -359,7 +403,7 @@
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
       <input id="cName" class="inp" style="flex:1;min-width:130px" placeholder="Nama lengkap"/>
       <input id="cPhone" class="inp mono" style="flex:1;min-width:130px" placeholder="Nomor HP (08xx...)"/>
-      <input id="cPeer" class="inp mono" style="flex:1;min-width:120px" placeholder="ID andu (opsional)"/>
+      <input id="cPeer" class="inp mono" style="flex:1;min-width:120px" placeholder="Username andu"/>
       <button type="button" class="btn pri sm" onclick="saveNewContact()">+ Simpan</button>
     </div>
     <input id="cSearch" class="inp" placeholder="Cari nama atau nomor kontak…" oninput="renderContacts()"/>
@@ -376,12 +420,12 @@
   </section>
 </div>
 
-<!-- Incoming WebRTC Call Modal (visible when Telepon app is open) -->
+<!-- Incoming Call Modal inside Telepon -->
 <div class="ring-modal" id="ringModal" role="dialog" aria-modal="true">
   <div class="ring-card">
     <div class="ring-avatar">📞</div>
     <div class="sub" id="ringTypeLabel">Panggilan Masuk andu OS</div>
-    <h3 id="ringCallerName" style="margin:4px 0 16px;font-size:20px;">—</h3>
+    <h3 id="ringCallerName" style="margin:4px 0 16px;font-size:21px;">—</h3>
     <div class="action-row">
       <button type="button" class="btn pri" onclick="acceptIncomingCall()">✓ Terima</button>
       <button type="button" class="btn bad" onclick="rejectIncomingCall()">✕ Tolak</button>
@@ -402,7 +446,10 @@
   const CONTACTS_KEY = 'andu_contacts_v1';
   const LOGS_KEY = 'andu_call_logs_v1';
   const GUEST_ID_KEY = 'andu_phone_guest_id_v2';
-  const PEER_PREFIX = 'anduos_v4_';
+  const PEER_PREFIX = 'anduos_v5_';
+  const PESANER_API = 'https://script.google.com/macros/s/AKfycbyohmBDHfhqdb7Vc8GXp49q0MXzL8eI0LJSZ9eogoRQmHCqGU95bAEBxpPSUx9MhY02/exec';
+  const PHONE_BUS_NAME = 'andu-phone-bus-v5';
+  const phoneBus = ('BroadcastChannel' in window) ? new BroadcastChannel(PHONE_BUS_NAME) : null;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -414,9 +461,6 @@
     document.body.appendChild(t);
     setTimeout(() => t.remove(), 3000);
   }
-  const PESANER_API = 'https://script.google.com/macros/s/AKfycbyohmBDHfhqdb7Vc8GXp49q0MXzL8eI0LJSZ9eogoRQmHCqGU95bAEBxpPSUx9MhY02/exec';
-  const phoneBus = ('BroadcastChannel' in window) ? new BroadcastChannel('andu-phone-bus-v4') : null;
-
   function notifyParent(payload) {
     const msg = Object.assign({ source: 'andu-phone', ts: Date.now() }, payload);
     try {
@@ -424,34 +468,7 @@
         window.parent.postMessage(msg, window.location.origin);
       }
     } catch (e) {}
-    try {
-      if (phoneBus) phoneBus.postMessage(msg);
-    } catch (e) {}
-  }
-
-  async function sendWebCallPush(toUsername, withVideo, eventType) {
-    try {
-      const targetClean = String(toUsername || '').trim().toLowerCase().replace(/^@/, '');
-      const fromClean = String(myShortId || resolveOwnShortId() || '').trim().toLowerCase().replace(/^@/, '');
-      if (!targetClean || !fromClean || targetClean === fromClean) return false;
-      const body = JSON.stringify({
-        action: 'notifyWebCall',
-        fromUsername: fromClean,
-        toUsername: targetClean,
-        video: withVideo ? '1' : '0',
-        callEvent: eventType || 'ring'
-      });
-      const res = await fetch(PESANER_API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body,
-        redirect: 'follow'
-      });
-      const j = await res.json().catch(() => null);
-      return !!(j && j.success && j.pushSent);
-    } catch (e) {
-      return false;
-    }
+    try { if (phoneBus) phoneBus.postMessage(msg); } catch (e) {}
   }
   function showNotice(text, isErr) {
     const el = document.getElementById('callNotice');
@@ -465,24 +482,25 @@
     if (el) el.className = 'call-notice';
   };
 
-  // ===== Sync Theme & Accent from Parent OS =====
+  // ===== Theme & Easy Mode Sync =====
   function syncParentTheme() {
     try {
       const p = window.parent && window.parent.document && window.parent.document.documentElement;
       if (p) {
         document.documentElement.setAttribute('data-theme', p.getAttribute('data-theme') || 'dark');
         document.documentElement.setAttribute('data-accent', p.getAttribute('data-accent') || 'indigo');
+        document.documentElement.setAttribute('data-easy', p.getAttribute('data-easy') || '0');
       }
     } catch (e) {}
   }
   syncParentTheme();
   try {
     new MutationObserver(syncParentTheme).observe(window.parent.document.documentElement, {
-      attributes: true, attributeFilter: ['data-theme', 'data-accent']
+      attributes: true, attributeFilter: ['data-theme', 'data-accent', 'data-easy']
     });
   } catch (e) {}
 
-  // ===== Audio Synthesizer (DTMF, Ringback Tuuut, Incoming Ringtone, End/Reject Beep) =====
+  // ===== Audio Synthesizer (DTMF, Ringback, Ringtone, Reject) + Live Visualizer =====
   const DTMF = {
     '1': [697, 1209], '2': [697, 1336], '3': [697, 1477],
     '4': [770, 1209], '5': [770, 1336], '6': [770, 1477],
@@ -526,9 +544,7 @@
     playTone([425, 450], 0.75, 0.04);
     ringbackIv = setInterval(() => playTone([425, 450], 0.75, 0.04), 2800);
   }
-  function stopRingback() {
-    if (ringbackIv) { clearInterval(ringbackIv); ringbackIv = null; }
-  }
+  function stopRingback() { if (ringbackIv) { clearInterval(ringbackIv); ringbackIv = null; } }
 
   let ringtoneIv = null;
   function startRingtone() {
@@ -541,13 +557,39 @@
     chime();
     ringtoneIv = setInterval(chime, 2400);
   }
-  function stopRingtone() {
-    if (ringtoneIv) { clearInterval(ringtoneIv); ringtoneIv = null; }
-  }
+  function stopRingtone() { if (ringtoneIv) { clearInterval(ringtoneIv); ringtoneIv = null; } }
   function playRejectBeep() {
     playTone([480, 620], 0.18, 0.06);
     setTimeout(() => playTone([480, 620], 0.18, 0.06), 240);
     setTimeout(() => playTone([480, 620], 0.22, 0.06), 480);
+  }
+
+  let vizRaf = 0;
+  function startVoiceVisualizer(stream) {
+    stopVoiceVisualizer();
+    const ctx = getAudioCtx();
+    const bars = document.querySelectorAll('#voiceViz span');
+    if (!ctx || !stream || !bars.length) return;
+    try {
+      const src = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 32;
+      src.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const loop = () => {
+        analyser.getByteFrequencyData(data);
+        bars.forEach((b, idx) => {
+          const val = data[idx + 1] || 0;
+          b.style.height = Math.max(5, Math.min(22, Math.round((val / 255) * 22))) + 'px';
+        });
+        vizRaf = requestAnimationFrame(loop);
+      };
+      loop();
+    } catch (e) {}
+  }
+  function stopVoiceVisualizer() {
+    if (vizRaf) { cancelAnimationFrame(vizRaf); vizRaf = 0; }
+    document.querySelectorAll('#voiceViz span').forEach(b => { b.style.height = '6px'; });
   }
 
   // ===== Dialer & Dynamic Links =====
@@ -579,7 +621,7 @@
     window.syncDialLinks();
   };
 
-  // ===== Contacts & Call Logs =====
+  // ===== Contacts, Call Logs & Live Pesaner User Search =====
   function loadContacts() {
     try {
       const a = JSON.parse(localStorage.getItem(CONTACTS_KEY) || 'null');
@@ -613,16 +655,48 @@
     renderLogs();
   };
 
+  let searchTm = 0;
+  window.searchPesanerCallUsers = function (raw) {
+    clearTimeout(searchTm);
+    const box = document.getElementById('userSearchBox');
+    const q = String(raw || '').trim().replace(/^@/, '');
+    if (!box) return;
+    if (q.length < 3) { box.innerHTML = ''; return; }
+    searchTm = setTimeout(async () => {
+      try {
+        const u = new URLSearchParams({ action: 'searchUsers', query: q, excludeUsername: myShortId || '' });
+        const res = await fetch(PESANER_API + '?' + u.toString(), { redirect: 'follow' });
+        const j = await res.json();
+        if (!j || !j.success || !Array.isArray(j.users) || !j.users.length) {
+          box.innerHTML = '';
+          return;
+        }
+        box.innerHTML = j.users.slice(0, 5).map(usr => `
+          <div class="list-item">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <div class="av">${esc((usr.name || usr.username).slice(0, 1).toUpperCase())}</div>
+              <div>
+                <strong>${esc(usr.name || usr.username)}</strong>
+                <div class="sub mono">@${esc(usr.username)}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button type="button" class="btn sm pri" onclick="quickCallPeer('${esc(usr.username)}', false)">🎙️ Suara</button>
+              <button type="button" class="btn sm sec" onclick="quickCallPeer('${esc(usr.username)}', true)">📹 Video</button>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {}
+    }, 320);
+  };
+
   window.renderContacts = function () {
     const list = loadContacts();
     const q = (document.getElementById('cSearch')?.value || '').trim().toLowerCase();
     const filtered = q ? list.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q) || (c.peerId || '').toLowerCase().includes(q)) : list;
     document.getElementById('contactCount').textContent = String(list.length);
     const box = document.getElementById('contactList');
-    if (!filtered.length) {
-      box.innerHTML = '<div class="sub" style="text-align:center;padding:18px;">Belum ada kontak yang cocok.</div>';
-      return;
-    }
+    if (!filtered.length) { box.innerHTML = '<div class="sub" style="text-align:center;padding:18px;">Belum ada kontak yang cocok.</div>'; return; }
     box.innerHTML = filtered.map(c => {
       const tel = cleanDigits(c.phone), wa = waDigits(c.phone);
       return `<div class="list-item">
@@ -634,7 +708,7 @@
           </div>
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
-          ${c.peerId ? `<button type="button" class="btn sm pri" onclick="quickCallPeer('${esc(c.peerId)}')">Call andu</button>` : ''}
+          ${c.peerId ? `<button type="button" class="btn sm pri" onclick="quickCallPeer('${esc(c.peerId)}', false)">Call andu</button>` : ''}
           <a class="btn sm" href="tel:${esc(tel)}" onclick="logCall('Perangkat (tel:)', '${esc(c.phone)}')">tel:</a>
           <a class="btn sm" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener noreferrer" onclick="logCall('WhatsApp', '${esc(c.phone)}')">WA</a>
           <button type="button" class="btn sm" onclick="dialFromContact('${esc(c.phone)}')">Dial</button>
@@ -648,7 +722,7 @@
     const name = (document.getElementById('cName')?.value || '').trim();
     const phone = (document.getElementById('cPhone')?.value || '').trim();
     const peerId = (document.getElementById('cPeer')?.value || '').trim().replace(/^@/, '');
-    if (!name || (!phone && !peerId)) { toast('Isi nama dan nomor HP / ID andu'); return; }
+    if (!name || (!phone && !peerId)) { toast('Isi nama dan nomor HP / username andu'); return; }
     const list = loadContacts();
     list.unshift({ id: 'c-' + Date.now(), name, phone: phone || '-', peerId });
     saveContacts(list);
@@ -697,28 +771,121 @@
     if (!logs.length) { box.innerHTML = '<div class="sub" style="text-align:center;padding:18px;">Belum ada riwayat panggilan.</div>'; return; }
     box.innerHTML = logs.map(l => `<div class="list-item">
       <div><strong>${esc(l.name)}</strong><div class="sub mono">${esc(l.channel)} • ${esc(l.time)}</div></div>
-      <button type="button" class="btn sm" onclick="${l.target.startsWith('@') ? `quickCallPeer('${esc(l.target.slice(1))}')` : `dialFromContact('${esc(l.target)}')`}">Panggil Lagi</button>
+      <button type="button" class="btn sm" onclick="${l.target.startsWith('@') ? `quickCallPeer('${esc(l.target.slice(1))}', false)` : `dialFromContact('${esc(l.target)}')`}">Panggil Lagi</button>
     </div>`).join('');
   }
   window.clearLogs = function () { try { localStorage.removeItem(LOGS_KEY); } catch (e) {} renderLogs(); toast('Riwayat dibersihkan'); };
   window.switchTab = function (tab) {
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + tab));
     document.querySelectorAll('.nbtn').forEach(b => b.classList.toggle('on', b.dataset.pane === tab));
+    if (tab === 'webrtc') window.checkCallReadiness();
   };
 
   // ===========================================================================
-  // REAL-TIME DUAL-CHANNEL WEBRTC ENGINE (DataConnection Signaling + MediaCall)
-  // Fixes:
-  //   1. Timer ONLY starts after receiver accepts AND media connects!
-  //   2. Receiver gets instant popup on ANY OS screen via persistent background iframe + parent postMessage!
-  //   3. Receiver reject / busy / caller cancel / offline instantly notifies other side!
+  // CALL READINESS DIAGNOSTIC (Windows 11 + Android + iOS Newbie-Friendly)
+  // ===========================================================================
+  window.checkCallReadiness = async function () {
+    const grid = document.getElementById('readinessGrid');
+    const winGuide = document.getElementById('windowsPushGuide');
+    if (!grid || !winGuide) return;
+
+    const ua = navigator.userAgent || '';
+    const isWin = /Windows/i.test(ua);
+    const isEdge = /Edg\//i.test(ua);
+    const notifPerm = ('Notification' in window) ? Notification.permission : 'unsupported';
+    const userObj = (function () { try { return JSON.parse(localStorage.getItem('pesaner_user') || 'null'); } catch (e) { return null; } })();
+    let swOk = false;
+    try {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        swOk = regs.some(r => r.active && r.scope.includes('/apps/pesaner/'));
+      }
+    } catch (e) {}
+
+    grid.innerHTML = `
+      <div class="ready-pill">
+        <span class="sub">Akun Pesaner</span>
+        <b>${userObj && userObj.username ? '✅ @' + esc(userObj.username) : '⚠️ Mode Tamu (Login di Pengaturan)'}</b>
+      </div>
+      <div class="ready-pill">
+        <span class="sub">Izin Push Notif</span>
+        <b>${notifPerm === 'granted' ? '✅ Aktif (Granted)' : (notifPerm === 'denied' ? '❌ Diblokir Browser' : '⚠️ Belum Diizinkan')}</b>
+      </div>
+      <div class="ready-pill">
+        <span class="sub">Service Worker Push</span>
+        <b>${swOk ? '✅ Terdaftar (v5)' : '⏳ Menunggu Pesaner SW'}</b>
+      </div>
+      <div class="ready-pill">
+        <span class="sub">Jaringan Telepon</span>
+        <b>${myPeerId ? '✅ Online Siap Terima' : '⏳ Menghubungkan…'}</b>
+      </div>
+    `;
+
+    if (isWin) {
+      const sysUrl = isEdge ? 'edge://settings/system' : 'chrome://settings/system';
+      winGuide.innerHTML = `
+        <div class="win-guide">
+          <strong>🪟 Agar Push Notif Telepon Tetap Muncul di Windows 11 Saat Aplikasi Ditutup:</strong>
+          <ol style="margin:6px 0 6px 18px;padding:0;">
+            <li>Buka pengaturan browser <code class="mono">${sysUrl}</code> lalu aktifkan <strong>"Continue running background apps when ${isEdge ? 'Microsoft Edge' : 'Google Chrome'} is closed"</strong>.</li>
+            <li>Pastikan di <strong>Windows Settings → System → Notifications</strong>, notifikasi untuk browser &amp; <strong>andu OS</strong> berstatus <strong>ON</strong> (dan mode <em>Do Not Disturb</em> mati).</li>
+          </ol>
+          <button type="button" class="btn sm" onclick="copyText('${sysUrl}')">Salin ${sysUrl}</button>
+        </div>
+      `;
+    } else {
+      winGuide.innerHTML = '';
+    }
+  };
+
+  window.copyText = function (txt) {
+    try { navigator.clipboard.writeText(txt); toast('Disalin: ' + txt); } catch (e) { toast(txt); }
+  };
+
+  window.triggerSelfTestPush = async function () {
+    const u = (function () { try { return JSON.parse(localStorage.getItem('pesaner_user') || 'null'); } catch (e) { return null; } })();
+    if (!u || !u.username) {
+      toast('Masuk akun Pesaner di Pengaturan dulu agar token perangkat terdaftar');
+      return;
+    }
+    const btn = document.getElementById('btnTestPush');
+    if (btn) { btn.disabled = true; btn.textContent = 'Mengirim…'; }
+    try {
+      const res = await fetch(PESANER_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'notifyWebCall',
+          fromUsername: u.username,
+          toUsername: u.username,
+          callId: 'test_' + Date.now(),
+          callEvent: 'test'
+        }),
+        redirect: 'follow'
+      });
+      const j = await res.json();
+      if (j && j.pushSent) {
+        showNotice(`Tes Push terkirim ke ${j.webTokenCount || 1} perangkat terdaftar! Periksa banner notifikasi sistem Anda.`, false);
+      } else {
+        showNotice('Token push belum tersimpan di server. Buka Pengaturan → aktifkan Notifikasi Pesan Baru lalu coba lagi.', true);
+      }
+    } catch (e) {
+      showNotice('Gagal menghubungi server push. Pastikan code.gs v5 sudah di-deploy.', true);
+    }
+    if (btn) { btn.disabled = false; btn.textContent = '🔔 Tes Push Notif'; }
+  };
+
+  // ===========================================================================
+  // REAL-TIME DUAL-CHANNEL WEBRTC ENGINE (v5.0)
   // ===========================================================================
   let peer = null;
   let myPeerId = '';
   let myShortId = '';
   let callState = 'idle'; // 'idle' | 'calling' | 'ringing_in' | 'connected'
   let callWithVideo = false;
+  let facingMode = 'user';
   let currentPeerLabel = '';
+  let activeCallId = '';
   let localStream = null;
   let activeMediaCall = null;
   let incomingMediaCall = null;
@@ -728,16 +895,14 @@
   let unansweredTm = null;
   let connectTm = null;
   let retryIv = null;
+  let cachePollIv = null;
   let pushSentForCall = false;
-  let activeTargetFull = '';
   let callSec = 0;
 
   function resolveOwnShortId() {
     try {
       const u = JSON.parse(localStorage.getItem('pesaner_user') || 'null');
-      if (u && u.username) {
-        return String(u.username).toLowerCase().replace(/[^a-z0-9_-]/g, '');
-      }
+      if (u && u.username) return String(u.username).toLowerCase().replace(/[^a-z0-9_-]/g, '');
     } catch (e) {}
     let g = '';
     try { g = localStorage.getItem(GUEST_ID_KEY) || ''; } catch (e) {}
@@ -763,6 +928,30 @@
     }
   }
 
+  async function sendWebCallSignal(toUsername, withVideo, eventType, callId) {
+    try {
+      const targetClean = String(toUsername || '').trim().toLowerCase().replace(/^@/, '');
+      const fromClean = String(myShortId || resolveOwnShortId() || '').trim().toLowerCase().replace(/^@/, '');
+      if (!targetClean || !fromClean || targetClean === fromClean) return { pushSent: false };
+      const res = await fetch(PESANER_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'notifyWebCall',
+          fromUsername: fromClean,
+          toUsername: targetClean,
+          callId: callId || activeCallId || ('call_' + Date.now()),
+          video: withVideo ? '1' : '0',
+          callEvent: eventType || 'ring'
+        }),
+        redirect: 'follow'
+      });
+      return await res.json().catch(() => ({ pushSent: false }));
+    } catch (e) {
+      return { pushSent: false };
+    }
+  }
+
   function setCallHudUI(statusText, isConnected) {
     const badge = document.getElementById('voiceStatusBadge');
     const av = document.getElementById('voiceAvatar');
@@ -779,12 +968,14 @@
   }
 
   function startConnectedTimer() {
-    if (timerIv) return; // already running
+    if (timerIv) return;
     callState = 'connected';
     stopRingback();
     stopRingtone();
     clearTimeout(unansweredTm);
     clearTimeout(connectTm);
+    clearInterval(retryIv); retryIv = null;
+    clearInterval(cachePollIv); cachePollIv = null;
     callSec = 0;
 
     const tick = () => {
@@ -793,11 +984,12 @@
       const tStr = `${mm}:${ss}`;
       document.getElementById('callTimer').textContent = tStr;
       setCallHudUI(`Terhubung • ${tStr}`, true);
+      notifyParent({ type: 'call-tick', peer: currentPeerLabel, timer: tStr });
       callSec++;
     };
     tick();
     timerIv = setInterval(tick, 1000);
-    notifyParent({ type: 'call-connected', peer: currentPeerLabel });
+    notifyParent({ type: 'call-connected', peer: currentPeerLabel, timer: '00:00' });
   }
 
   function showActiveCallCard(peerShort, withVideo, initialStatus) {
@@ -809,6 +1001,7 @@
     document.getElementById('voiceStage').classList.toggle('show', !withVideo);
     document.getElementById('videoStage').classList.toggle('show', !!withVideo);
     document.getElementById('btnCam').style.display = withVideo ? '' : 'none';
+    document.getElementById('btnFlip').style.display = withVideo ? '' : 'none';
     document.getElementById('btnMute').textContent = '🎙️ Mute';
     document.getElementById('btnCam').textContent = '📷 Kamera';
     setCallHudUI(initialStatus, false);
@@ -817,13 +1010,15 @@
   function cleanupAllCallState(noticeMsg, isErr) {
     stopRingback();
     stopRingtone();
+    stopVoiceVisualizer();
     clearInterval(timerIv); timerIv = null;
     clearTimeout(unansweredTm); unansweredTm = null;
     clearTimeout(connectTm); connectTm = null;
     clearInterval(retryIv); retryIv = null;
-    pushSentForCall = false;
-    activeTargetFull = '';
+    clearInterval(cachePollIv); cachePollIv = null;
     pendingAccept = false;
+    pushSentForCall = false;
+    activeCallId = '';
     callState = 'idle';
 
     if (localStream) {
@@ -859,7 +1054,7 @@
         ra.srcObject = remoteStream;
         ra.play().catch(() => {});
       }
-      // ONLY start timer once remote stream actually arrives!
+      if (!callWithVideo) startVoiceVisualizer(remoteStream);
       startConnectedTimer();
     });
     call.on('close', () => {
@@ -874,6 +1069,21 @@
     });
   }
 
+  function triggerIncomingRing(from, isVid, callId, callerName) {
+    if (callState !== 'idle') return;
+    callState = 'ringing_in';
+    callWithVideo = !!isVid;
+    currentPeerLabel = String(from || '').replace(/^@/, '');
+    activeCallId = String(callId || ('call_' + Date.now()));
+    const disp = callerName || ('@' + currentPeerLabel);
+
+    document.getElementById('ringTypeLabel').textContent = callWithVideo ? 'Panggilan Video Masuk • andu OS' : 'Panggilan Suara Masuk • andu OS';
+    document.getElementById('ringCallerName').textContent = disp;
+    document.getElementById('ringModal').classList.add('show');
+    startRingtone();
+    notifyParent({ type: 'incoming-call', caller: currentPeerLabel, callerName: disp, video: callWithVideo, callId: activeCallId });
+  }
+
   function bindSignalConn(conn, isCaller) {
     sigConn = conn;
     conn.on('data', (msg) => {
@@ -882,20 +1092,15 @@
       const from = msg.from || toShortId(conn.peer);
 
       if (sig === 'ring' && !isCaller) {
-        if (callState !== 'idle') {
+        if (callState !== 'idle' && activeCallId && msg.callId && activeCallId !== msg.callId) {
           try { conn.send({ sig: 'busy', from: myShortId }); } catch (e) {}
           setTimeout(() => { try { conn.close(); } catch (e) {} }, 150);
           return;
         }
-        callState = 'ringing_in';
-        callWithVideo = !!msg.video;
-        currentPeerLabel = from;
         try { conn.send({ sig: 'ringing', from: myShortId }); } catch (e) {}
-        document.getElementById('ringTypeLabel').textContent = callWithVideo ? 'Panggilan Video Masuk • andu OS' : 'Panggilan Suara Masuk • andu OS';
-        document.getElementById('ringCallerName').textContent = '@' + from;
-        document.getElementById('ringModal').classList.add('show');
-        startRingtone();
-        notifyParent({ type: 'incoming-call', caller: from, video: callWithVideo });
+        if (callState === 'idle') {
+          triggerIncomingRing(from, !!msg.video, msg.callId || '', msg.callerName || '');
+        }
       }
       else if (sig === 'ringing' && isCaller && callState === 'calling') {
         clearTimeout(connectTm);
@@ -947,7 +1152,7 @@
 
   function initPeer(forceRebuild) {
     if (typeof window.Peer !== 'function') {
-      setTimeout(() => initPeer(forceRebuild), 350);
+      setTimeout(() => initPeer(forceRebuild), 300);
       return;
     }
     const desiredShort = resolveOwnShortId();
@@ -965,7 +1170,8 @@
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
           { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' }
+          { urls: 'stun:stun2.l.google.com:19302' },
+          { urls: 'stun:stun3.l.google.com:19302' }
         ]
       }
     });
@@ -976,6 +1182,7 @@
       document.getElementById('myCallId').textContent = myShortId;
       document.getElementById('rtcDot').className = 'dot-online';
       notifyParent({ type: 'phone-ready', callId: myShortId });
+      window.checkCallReadiness();
     });
 
     peer.on('error', (err) => {
@@ -984,7 +1191,6 @@
           if (pushSentForCall) {
             setCallHudUI(`Push terkirim ke @${currentPeerLabel} — menunggu dibuka…`, false);
           } else {
-            // Beri waktu singkat untuk hasil FCM push sebelum memutuskan offline
             setTimeout(() => {
               if (callState === 'calling' && (!sigConn || !sigConn.open) && !pushSentForCall) {
                 playRejectBeep();
@@ -1013,12 +1219,8 @@
       }
     });
 
-    // Incoming DataConnection Signaling
-    peer.on('connection', (conn) => {
-      bindSignalConn(conn, false);
-    });
+    peer.on('connection', (conn) => bindSignalConn(conn, false));
 
-    // Incoming MediaConnection (pairs with the signaling connection)
     peer.on('call', (call) => {
       if (callState === 'connected' || callState === 'calling') {
         try { call.close(); } catch (e) {}
@@ -1027,6 +1229,7 @@
       incomingMediaCall = call;
       const from = (call.metadata && call.metadata.from) || toShortId(call.peer);
       const isVid = !!(call.metadata && call.metadata.video);
+      const cid = (call.metadata && call.metadata.callId) || '';
 
       if (pendingAccept && localStream) {
         pendingAccept = false;
@@ -1034,17 +1237,8 @@
         bindMediaStream(call);
         return;
       }
-
-      // Fallback if MediaConnection arrived slightly before DataConnection
       if (callState === 'idle') {
-        callState = 'ringing_in';
-        callWithVideo = isVid;
-        currentPeerLabel = from;
-        document.getElementById('ringTypeLabel').textContent = isVid ? 'Panggilan Video Masuk • andu OS' : 'Panggilan Suara Masuk • andu OS';
-        document.getElementById('ringCallerName').textContent = '@' + from;
-        document.getElementById('ringModal').classList.add('show');
-        startRingtone();
-        notifyParent({ type: 'incoming-call', caller: from, video: isVid });
+        triggerIncomingRing(from, isVid, cid, '');
       }
     });
   }
@@ -1054,15 +1248,19 @@
     const rawTarget = document.getElementById('peerTargetInput')?.value || '';
     const targetFull = toFullPeerId(rawTarget);
     const targetShort = toShortId(targetFull);
-    if (!targetFull) { toast('Masukkan ID atau username tujuan'); return; }
+    if (!targetFull) { toast('Masukkan username atau ID tujuan'); return; }
     if (!peer || !myPeerId) { toast('Jaringan Telepon andu belum siap'); return; }
-    if (targetFull === myPeerId) { toast('Tidak dapat memanggil ID sendiri'); return; }
+    if (targetFull === myPeerId) { toast('Tidak dapat memanggil akun sendiri'); return; }
 
     window.hideNotice();
+    facingMode = 'user';
     try {
-      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!withVideo });
+      localStream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: withVideo ? { facingMode: 'user' } : false
+      });
     } catch (e) {
-      showNotice('Izin mikrofon/kamera ditolak peramban.', true);
+      showNotice('Izin mikrofon/kamera ditolak peramban. Klik ikon gembok di bilah alamat untuk mengizinkan.', true);
       return;
     }
 
@@ -1070,7 +1268,7 @@
     if (lv && withVideo) lv.srcObject = localStream;
 
     callState = 'calling';
-    activeTargetFull = targetFull;
+    activeCallId = 'call_' + Date.now() + '_' + Math.floor(100 + Math.random() * 899);
     pushSentForCall = false;
     showActiveCallCard(targetShort, withVideo, `Menghubungi @${targetShort}…`);
     startRingback();
@@ -1080,38 +1278,51 @@
       if (callState !== 'calling' || (sigConn && sigConn.open)) return;
       const conn = peer.connect(targetFull, {
         reliable: true,
-        metadata: { kind: 'andu-call-sig', from: myShortId, video: !!withVideo }
+        metadata: { kind: 'andu-call-sig', from: myShortId, callId: activeCallId, video: !!withVideo }
       });
       bindSignalConn(conn, true);
       conn.on('open', () => {
         clearTimeout(connectTm);
         clearInterval(retryIv); retryIv = null;
         if (callState !== 'calling') return;
-        sendSig({ sig: 'ring', from: myShortId, video: !!withVideo });
+        sendSig({ sig: 'ring', from: myShortId, callId: activeCallId, video: !!withVideo });
         const mediaCall = peer.call(targetFull, localStream, {
-          metadata: { video: !!withVideo, from: myShortId }
+          metadata: { video: !!withVideo, from: myShortId, callId: activeCallId }
         });
         bindMediaStream(mediaCall);
       });
     };
 
-    // 1. Kirim sinyal WebRTC langsung + paralel kirim FCM Push Notification via Pesaner backend!
     attemptPeerConnect();
-    sendWebCallPush(targetShort, withVideo, 'ring').then((sent) => {
+    sendWebCallSignal(targetShort, withVideo, 'ring', activeCallId).then((res) => {
       if (callState !== 'calling') return;
-      if (sent) {
+      if (res && res.pushSent) {
         pushSentForCall = true;
         if (!sigConn || !sigConn.open) {
-          setCallHudUI(`Notifikasi dikirim ke @${targetShort}…`, false);
+          setCallHudUI(`Notifikasi dering dikirim ke @${targetShort}…`, false);
         }
         clearTimeout(connectTm);
-        // Ulangi sambungan PeerJS tiap 3 detik agar begitu penerima buka notifikasi langsung nyambung!
         clearInterval(retryIv);
-        retryIv = setInterval(attemptPeerConnect, 3000);
+        retryIv = setInterval(attemptPeerConnect, 2800);
       }
     });
 
-    // Jika tidak ada push terkirim & belum tersambung dalam 11 detik -> offline
+    // Polling CacheService tiap 2.5 detik agar penolakan dari tombol Push Notif langsung terdeteksi!
+    clearInterval(cachePollIv);
+    cachePollIv = setInterval(async () => {
+      if (callState !== 'calling') { clearInterval(cachePollIv); return; }
+      try {
+        const u = new URLSearchParams({ action: 'getPendingCall', username: targetShort });
+        const r = await fetch(PESANER_API + '?' + u.toString(), { redirect: 'follow' });
+        const j = await r.json();
+        if (j && j.success && j.call && j.call.callId === activeCallId && j.call.status === 'rejected') {
+          playRejectBeep();
+          window.logCall('Ditolak Penerima', '@' + targetShort);
+          cleanupAllCallState(`Panggilan ditolak oleh @${targetShort}`, true);
+        }
+      } catch (e) {}
+    }, 2500);
+
     connectTm = setTimeout(() => {
       if (callState === 'calling' && (!sigConn || !sigConn.open) && !pushSentForCall) {
         playRejectBeep();
@@ -1119,11 +1330,10 @@
       }
     }, 11000);
 
-    // Batas tunggu tidak dijawab 45 detik (kirim sinyal cancel ke PeerJS & FCM Push)
     unansweredTm = setTimeout(() => {
       if (callState === 'calling') {
         sendSig({ sig: 'cancelled', from: myShortId });
-        if (pushSentForCall) sendWebCallPush(targetShort, withVideo, 'cancel');
+        if (pushSentForCall) sendWebCallSignal(targetShort, withVideo, 'cancel', activeCallId);
         playRejectBeep();
         cleanupAllCallState(`Tidak dijawab oleh @${targetShort}`, true);
       }
@@ -1140,6 +1350,7 @@
       localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!callWithVideo });
     } catch (e) {
       sendSig({ sig: 'rejected', from: myShortId });
+      sendWebCallSignal(currentPeerLabel, callWithVideo, 'reject', activeCallId);
       cleanupAllCallState('Gagal mengakses mikrofon/kamera perangkat Anda', true);
       return;
     }
@@ -1148,6 +1359,7 @@
     if (lv && callWithVideo) lv.srcObject = localStream;
 
     sendSig({ sig: 'accepted', from: myShortId });
+    sendWebCallSignal(currentPeerLabel, callWithVideo, 'accept', activeCallId);
     showActiveCallCard(currentPeerLabel, callWithVideo, `Menyambungkan @${currentPeerLabel}…`);
     window.logCall(callWithVideo ? 'andu Video Masuk' : 'andu Suara Masuk', '@' + currentPeerLabel);
     window.switchTab('webrtc');
@@ -1164,15 +1376,22 @@
 
   window.rejectIncomingCall = function () {
     if (callState !== 'ringing_in') return;
+    const caller = currentPeerLabel;
+    const cid = activeCallId;
+    const isVid = callWithVideo;
     sendSig({ sig: 'rejected', from: myShortId });
-    window.logCall('Ditolak', '@' + currentPeerLabel);
-    cleanupAllCallState(`Anda menolak panggilan dari @${currentPeerLabel}`, false);
+    sendWebCallSignal(caller, isVid, 'reject', cid);
+    window.logCall('Ditolak', '@' + caller);
+    cleanupAllCallState(`Anda menolak panggilan dari @${caller}`, false);
   };
 
   window.endWebRtcCall = function () {
     if (callState === 'calling') {
+      const target = currentPeerLabel;
+      const cid = activeCallId;
+      const isVid = callWithVideo;
       sendSig({ sig: 'cancelled', from: myShortId });
-      if (pushSentForCall && currentPeerLabel) sendWebCallPush(currentPeerLabel, callWithVideo, 'cancel');
+      if (pushSentForCall && target) sendWebCallSignal(target, isVid, 'cancel', cid);
       cleanupAllCallState('Panggilan dibatalkan', false);
     } else if (callState === 'connected') {
       sendSig({ sig: 'ended', from: myShortId });
@@ -1194,10 +1413,30 @@
     track.enabled = !track.enabled;
     document.getElementById('btnCam').textContent = track.enabled ? '📷 Kamera' : '🚫 Kamera Mati';
   };
-  window.quickCallPeer = function (peerId) {
+  window.flipCamera = async function () {
+    if (!localStream || !callWithVideo) return;
+    facingMode = facingMode === 'user' ? 'environment' : 'user';
+    try {
+      const newStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode } });
+      const newTrack = newStream.getVideoTracks()[0];
+      const oldTrack = localStream.getVideoTracks()[0];
+      if (oldTrack) { localStream.removeTrack(oldTrack); oldTrack.stop(); }
+      localStream.addTrack(newTrack);
+      const lv = document.getElementById('localVideo');
+      if (lv) lv.srcObject = localStream;
+      if (activeMediaCall && activeMediaCall.peerConnection) {
+        const sender = activeMediaCall.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+        if (sender) sender.replaceTrack(newTrack);
+      }
+    } catch (e) {
+      toast('Kamera kedua tidak tersedia');
+    }
+  };
+
+  window.quickCallPeer = function (peerId, withVid) {
     document.getElementById('peerTargetInput').value = peerId;
     window.switchTab('webrtc');
-    window.startWebRtcCall(false);
+    window.startWebRtcCall(!!withVid);
   };
   window.copyMyCallId = function () {
     const shortId = myShortId || resolveOwnShortId();
@@ -1213,76 +1452,71 @@
     }
   };
 
-  // Listen for commands from Parent andu OS (Global Incoming Banner Accept/Reject + Theme + Session)
-  window.addEventListener('message', (ev) => {
-    if (ev.origin !== window.location.origin) return;
-    const d = ev.data;
-    if (!d || d.source !== 'andu-os') return;
+  function handleAutoIncomingFromPush(caller, isVideo, callId, callerName) {
+    if (!caller) return;
+    document.getElementById('peerTargetInput').value = caller;
+    window.switchTab('webrtc');
+    if (callState === 'ringing_in') {
+      window.acceptIncomingCall();
+      return;
+    }
+    // Tampilkan status langsung dan tunggu panggilan PeerJS masuk (max ~5 detik), atau callback otomatis
+    triggerIncomingRing(caller, !!isVideo, callId || '', callerName || caller);
+    window.acceptIncomingCall();
+  }
+
+  function handleParentMsg(d) {
+    if (!d) return;
     if (d.type === 'theme') {
       document.documentElement.setAttribute('data-theme', d.osTheme || d.theme || 'dark');
       if (d.accent) document.documentElement.setAttribute('data-accent', d.accent);
+      if (d.easyMode !== undefined) document.documentElement.setAttribute('data-easy', d.easyMode ? '1' : '0');
     } else if (d.type === 'accept-call') {
       if (callState === 'ringing_in') window.acceptIncomingCall();
-      else if (d.caller) handleAutoIncomingFromPush(d.caller, !!d.video);
+      else if (d.caller) handleAutoIncomingFromPush(d.caller, !!d.video, d.callId || '', d.callerName || '');
     } else if (d.type === 'reject-call') {
-      window.rejectIncomingCall();
+      if (callState === 'ringing_in') window.rejectIncomingCall();
+      else if (d.caller) sendWebCallSignal(d.caller, !!d.video, 'reject', d.callId || '');
+    } else if (d.type === 'andu-call-push') {
+      if (d.callEvent === 'cancel') {
+        if (callState === 'ringing_in') cleanupAllCallState(`Panggilan tak terjawab dari @${d.caller || ''}`, false);
+      } else if (d.caller && callState === 'idle') {
+        triggerIncomingRing(d.caller, !!d.video, d.callId || '', d.callerName || '');
+      }
     } else if (d.type === 'session-changed') {
       if (callState === 'idle') initPeer(true);
     } else if (d.type === 'set-call-target' && d.target) {
       document.getElementById('peerTargetInput').value = d.target;
       window.switchTab('webrtc');
     }
+  }
+
+  window.addEventListener('message', (ev) => {
+    if (ev.origin !== window.location.origin) return;
+    if (ev.data && (ev.data.source === 'andu-os' || ev.data.source === 'andu-sw')) handleParentMsg(ev.data);
   });
+  if (phoneBus) {
+    phoneBus.onmessage = (ev) => {
+      if (ev.data && (ev.data.source === 'andu-os' || ev.data.source === 'andu-sw')) handleParentMsg(ev.data);
+    };
+  }
 
   // Boot
   window.syncDialLinks();
   renderContacts();
   renderLogs();
   initPeer(false);
-
-  function handleAutoIncomingFromPush(caller, isVideo) {
-    if (!caller) return;
-    document.getElementById('peerTargetInput').value = caller;
-    window.switchTab('webrtc');
-    // Tunggu sebentar jika panggilan PeerJS sedang masuk; jika sudah siap langsung terima,
-    // atau panggil balik otomatis bila pemanggil sudah menunggu reconnect.
-    let tries = 0;
-    const waitIv = setInterval(() => {
-      tries++;
-      if (callState === 'ringing_in') {
-        clearInterval(waitIv);
-        window.acceptIncomingCall();
-      } else if (callState === 'connected') {
-        clearInterval(waitIv);
-      } else if (tries >= 14 && myPeerId && callState === 'idle') {
-        clearInterval(waitIv);
-        window.startWebRtcCall(!!isVideo);
-      }
-    }, 350);
-  }
-
-  if (phoneBus) {
-    phoneBus.onmessage = (ev) => {
-      const d = ev.data;
-      if (!d || d.source !== 'andu-os') return;
-      if (d.type === 'accept-call') {
-        if (callState === 'ringing_in') window.acceptIncomingCall();
-        else if (d.caller) handleAutoIncomingFromPush(d.caller, !!d.video);
-      } else if (d.type === 'reject-call') {
-        window.rejectIncomingCall();
-      } else if (d.type === 'session-changed') {
-        if (callState === 'idle') initPeer(true);
-      }
-    };
-  }
+  window.checkCallReadiness();
 
   try {
     const q = new URLSearchParams(location.search);
     const targetParam = q.get('call');
     const incParam = q.get('incoming');
     const isVid = q.get('video') === '1';
+    const cId = q.get('callId') || '';
+    const cName = q.get('name') || '';
     if (incParam && q.get('auto') === '1') {
-      handleAutoIncomingFromPush(incParam, isVid);
+      handleAutoIncomingFromPush(incParam, isVid, cId, cName);
     } else if (targetParam) {
       document.getElementById('peerTargetInput').value = targetParam;
       window.switchTab('webrtc');

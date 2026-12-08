@@ -1396,6 +1396,40 @@ const jsonLd = {
     .os-call-btn.rej { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 14px 30px rgba(239, 68, 68, 0.42); }
     .os-call-btn.acc { background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 14px 30px rgba(34, 197, 94, 0.45); }
 
+
+    /* ===== Dynamic Island Active Call Pill (Multitasking Tanpa Memutus Panggilan) ===== */
+    .dynamic-island.in-call {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.94), rgba(15, 23, 42, 0.94)) !important;
+      border-color: rgba(34, 197, 94, 0.55) !important;
+      box-shadow: 0 12px 32px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+    }
+    .dynamic-island.in-call .di-mini-art {
+      background: #22c55e !important;
+      color: #fff !important;
+    }
+    .dynamic-island.in-call .di-mini-track {
+      color: #86efac !important;
+      font-weight: 800;
+    }
+    .os-call-quick-msg {
+      margin-top: 12px;
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.88);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .os-call-quick-msg:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+
   </style>
 </head>
 <body>
@@ -1991,9 +2025,11 @@ const jsonLd = {
 
     // Jika pengguna sudah pernah login di Pesaner, muat di latar belakang supaya badge, notifikasi, dan token push tetap hidup.
 
-    /* ===== Persistent Background Telepon + Full-Screen Incoming Call + FCM SW Bridge (v4.4) ===== */
-    const OS_PHONE_BUS = ('BroadcastChannel' in window) ? new BroadcastChannel('andu-phone-bus-v4') : null;
+    /* ===== Persistent Background Telepon + Full-Screen Incoming Call + Dynamic Island Call Pill (v5.0) ===== */
+    const OS_PHONE_BUS = ('BroadcastChannel' in window) ? new BroadcastChannel('andu-phone-bus-v5') : null;
     let pendingGlobalCall = null;
+    let activeOsCallInfo = null;
+    let musicPausedByCall = false;
 
     function phoneApp() { return ALL_APPS.find(a => a.id === 'phone'); }
     function ensurePhoneLoaded() {
@@ -2010,8 +2046,9 @@ const jsonLd = {
     }
     function preloadPhone() {
       const run = () => ensurePhoneLoaded();
-      if (document.readyState === 'complete') setTimeout(run, 500);
-      else window.addEventListener('load', () => setTimeout(run, 500));
+      if (document.readyState === 'complete') setTimeout(run, 250);
+      else window.addEventListener('load', () => setTimeout(run, 250));
+      setTimeout(checkPendingCallOnBoot, 600);
     }
     function postToPhone(msg) {
       const payload = Object.assign({ source: 'andu-os', ts: Date.now() }, msg);
@@ -2020,6 +2057,28 @@ const jsonLd = {
         try { pf.contentWindow.postMessage(payload, window.location.origin); } catch (e) {}
       }
       try { if (OS_PHONE_BUS) OS_PHONE_BUS.postMessage(payload); } catch (e) {}
+    }
+
+    // Cek panggilan aktif saat andu OS baru dibuka (Cold Start dari Push Notif HP/Windows)
+    async function checkPendingCallOnBoot() {
+      const u = pesanerSession();
+      if (!u || !u.username) return;
+      try {
+        const res = await pesanerApi('getPendingCall', { username: u.username });
+        if (res && res.success && res.call && res.call.status === 'ringing') {
+          const c = res.call;
+          ensurePhoneLoaded();
+          showGlobalIncomingCall(c.caller, !!c.video, c.callerName || c.caller, c.callId || '');
+          postToPhone({
+            type: 'andu-call-push',
+            callEvent: 'ring',
+            callId: c.callId || '',
+            caller: c.caller || '',
+            callerName: c.callerName || c.caller || '',
+            video: !!c.video
+          });
+        }
+      } catch (e) {}
     }
 
     let osRingAudioCtx = null;
@@ -2054,12 +2113,34 @@ const jsonLd = {
       if (osRingIv) { clearInterval(osRingIv); osRingIv = null; }
     }
 
-    function showGlobalIncomingCall(caller, isVideo, callerName) {
+    function updateDynamicIslandCallState(info) {
+      activeOsCallInfo = info || null;
+      const di = document.getElementById('dynamicIsland');
+      const diMini = document.getElementById('diMiniTrack');
+      const diWave = document.getElementById('diWave');
+      if (!di || !diMini) return;
+      if (activeOsCallInfo) {
+        di.classList.add('in-call');
+        diMini.textContent = `📞 @${activeOsCallInfo.peer} • ${activeOsCallInfo.timer || 'Aktif'}`;
+        if (diWave) diWave.classList.add('playing');
+      } else {
+        di.classList.remove('in-call');
+        if (typeof updateMusicUI === 'function') updateMusicUI();
+      }
+    }
+
+    function showGlobalIncomingCall(caller, isVideo, callerName, callId) {
       const overlay = document.getElementById('osCallOverlay');
       if (!overlay) return;
       const cleanCaller = String(caller || 'pengguna').replace(/^@/, '');
       const display = String(callerName || ('@' + cleanCaller));
-      pendingGlobalCall = { caller: cleanCaller, callerName: display, video: !!isVideo };
+      pendingGlobalCall = { caller: cleanCaller, callerName: display, video: !!isVideo, callId: String(callId || '') };
+
+      // Jeda musik OS otomatis saat ada panggilan masuk
+      if (state.isPlaying && typeof playerPause === 'function') {
+        musicPausedByCall = true;
+        playerPause();
+      }
 
       const av = document.getElementById('osCallAv');
       const pill = document.getElementById('osCallPill');
@@ -2070,7 +2151,7 @@ const jsonLd = {
       if (nm) nm.textContent = display;
       if (sub) sub.textContent = `@${cleanCaller} sedang memanggil Anda…`;
 
-      // Tampilkan Full-Screen Overlay khusus saat penerima berada di Beranda atau menu lain
+      // Tampilkan Full-Screen Overlay khusus di Beranda & semua menu selain Telepon
       if (state.activeApp !== 'phone') {
         overlay.classList.add('show');
         startOsRingChime();
@@ -2091,23 +2172,63 @@ const jsonLd = {
       hideGlobalIncomingCall();
       ensurePhoneLoaded();
       if (state.activeApp !== 'phone') navigateToApp('phone', true);
-      setTimeout(() => postToPhone({ type: 'accept-call', caller: info.caller || '', video: !!info.video }), 140);
+      setTimeout(() => {
+        postToPhone({
+          type: 'accept-call',
+          caller: info.caller || '',
+          callerName: info.callerName || '',
+          callId: info.callId || '',
+          video: !!info.video
+        });
+      }, 150);
     }
 
     function rejectGlobalPhoneCall() {
+      const info = pendingGlobalCall || {};
       hideGlobalIncomingCall();
-      postToPhone({ type: 'reject-call' });
+      postToPhone({ type: 'reject-call', caller: info.caller || '', callId: info.callId || '' });
       toastOS('Panggilan ditolak');
+      if (musicPausedByCall && typeof playerPlay === 'function') {
+        musicPausedByCall = false;
+        playerPlay();
+      }
+    }
+
+    function quickReplyAndRejectCall() {
+      const info = pendingGlobalCall || {};
+      rejectGlobalPhoneCall();
+      const me = pesanerSession();
+      if (me && me.username && info.caller) {
+        pesanerApi('sendMessage', {
+          fromUsername: me.username,
+          toUsername: info.caller,
+          content: 'Maaf sedang sibuk, nanti saya hubungi kembali ya.',
+          type: 'text'
+        }).then(() => toastOS(`Pesan singkat terkirim ke @${info.caller}`)).catch(() => {});
+      }
     }
 
     function handlePhoneEvent(d) {
       if (!d || d.source !== 'andu-phone') return;
       if (d.type === 'incoming-call') {
-        showGlobalIncomingCall(d.caller, !!d.video, d.callerName || '');
-      } else if (d.type === 'call-ended' || d.type === 'call-connected') {
+        showGlobalIncomingCall(d.caller, !!d.video, d.callerName || '', d.callId || '');
+      } else if (d.type === 'call-connected') {
         hideGlobalIncomingCall();
+        updateDynamicIslandCallState({ peer: d.peer || 'Teman', timer: d.timer || '00:00' });
+      } else if (d.type === 'call-tick') {
+        if (activeOsCallInfo) {
+          updateDynamicIslandCallState({ peer: d.peer || activeOsCallInfo.peer, timer: d.timer || '00:00' });
+        }
+      } else if (d.type === 'call-ended') {
+        hideGlobalIncomingCall();
+        updateDynamicIslandCallState(null);
+        if (musicPausedByCall && typeof playerPlay === 'function') {
+          musicPausedByCall = false;
+          playerPlay();
+        }
       } else if (d.type === 'missed-call') {
         hideGlobalIncomingCall();
+        updateDynamicIslandCallState(null);
         pushNotification({
           app: 'Telepon',
           appId: 'phone',
@@ -2119,15 +2240,35 @@ const jsonLd = {
       }
     }
 
-    // Jalur 1: window postMessage (tidak lagi terblokir jika iframe baru selesai reload)
+    // Jalur 1: window postMessage
     window.addEventListener('message', (ev) => {
       if (ev.origin !== window.location.origin) return;
       if (ev.data && ev.data.source === 'andu-phone') handlePhoneEvent(ev.data);
     });
-    // Jalur 2: BroadcastChannel cadangan real-time
+    // Jalur 2: BroadcastChannel lintas-scope (dari SW pesaner-v5 maupun iframe Telepon)
     if (OS_PHONE_BUS) {
       OS_PHONE_BUS.onmessage = (ev) => {
-        if (ev.data && ev.data.source === 'andu-phone') handlePhoneEvent(ev.data);
+        const d = ev.data;
+        if (!d) return;
+        if (d.source === 'andu-phone') {
+          handlePhoneEvent(d);
+        } else if (d.source === 'andu-sw') {
+          ensurePhoneLoaded();
+          if (d.type === 'andu-call-push') {
+            if (d.callEvent === 'cancel') hideGlobalIncomingCall();
+            else showGlobalIncomingCall(d.caller || '', !!d.video, d.callerName || '', d.callId || '');
+            postToPhone(d);
+          } else if (d.type === 'andu-call-action') {
+            if (d.action === 'reject') rejectGlobalPhoneCall();
+            else {
+              pendingGlobalCall = { caller: d.caller || '', callerName: d.callerName || '', callId: d.callId || '', video: !!d.video };
+              acceptGlobalPhoneCall();
+            }
+          } else if (d.type === 'andu-open-telepon') {
+            if (state.activeApp !== 'phone') navigateToApp('phone', true);
+            if (d.caller) setTimeout(() => postToPhone({ type: 'set-call-target', target: d.caller }), 260);
+          }
+        }
       };
     }
     function preloadPesaner() {
@@ -2203,7 +2344,39 @@ const jsonLd = {
     function handleLaunchParams() {
       try {
         const q = new URLSearchParams(location.search);
+        // PRIORITAS 1: Panggilan masuk atau tautan panggilan Telepon (JANGAN PERNAH buka Pesan!)
+        const incCaller = q.get('incoming');
+        const dialCall = q.get('call');
+        if (incCaller) {
+          const isVid = q.get('video') === '1';
+          const cName = q.get('name') || incCaller;
+          const cId = q.get('callId') || '';
+          const autoAcc = q.get('auto') === '1';
+          history.replaceState(null, '', `${base}telepon/`);
+          if (state.activeApp !== 'phone') navigateToApp('phone', false);
+          ensurePhoneLoaded();
+          if (autoAcc) {
+            setTimeout(() => postToPhone({ type: 'accept-call', caller: incCaller, callerName: cName, callId: cId, video: isVid }), 220);
+          } else {
+            showGlobalIncomingCall(incCaller, isVid, cName, cId);
+          }
+          return;
+        }
+        if (dialCall) {
+          history.replaceState(null, '', `${base}telepon/`);
+          if (state.activeApp !== 'phone') navigateToApp('phone', false);
+          ensurePhoneLoaded();
+          setTimeout(() => postToPhone({ type: 'set-call-target', target: dialCall }), 260);
+          return;
+        }
+
+        // PRIORITAS 2: Notifikasi Chat Pesaner
         if (!q.get('pwa') && !q.get('ck')) return;
+        if (q.get('pwa') === 'telepon') {
+          history.replaceState(null, '', `${base}telepon/`);
+          if (state.activeApp !== 'phone') navigateToApp('phone', true);
+          return;
+        }
         const data = { tab: q.get('pwa') || 'chat', chatKey: q.get('ck') || '', chatType: q.get('ct') || 'personal', chatName: q.get('cn') || '' };
         history.replaceState(null, '', location.pathname);
         openPesanerFromNotification(data, Date.now());
@@ -2322,14 +2495,18 @@ const jsonLd = {
             else if (m && m.type === 'andu-call-push') {
               ensurePhoneLoaded();
               if (m.callEvent === 'cancel') hideGlobalIncomingCall();
-              else showGlobalIncomingCall(m.caller || '', !!m.video, m.callerName || '');
+              else showGlobalIncomingCall(m.caller || '', !!m.video, m.callerName || '', m.callId || '');
+              postToPhone(m);
             } else if (m && m.type === 'andu-call-action') {
               ensurePhoneLoaded();
               if (m.action === 'reject') rejectGlobalPhoneCall();
               else {
-                pendingGlobalCall = { caller: m.caller || '', callerName: m.callerName || '', video: !!m.video };
+                pendingGlobalCall = { caller: m.caller || '', callerName: m.callerName || '', callId: m.callId || '', video: !!m.video };
                 acceptGlobalPhoneCall();
               }
+            } else if (m && m.type === 'andu-open-telepon') {
+              if (state.activeApp !== 'phone') navigateToApp('phone', true);
+              if (m.caller) setTimeout(() => postToPhone({ type: 'set-call-target', target: m.caller }), 260);
             }
           });
           if (navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages();
@@ -2605,7 +2782,7 @@ const jsonLd = {
               <div class="settings-group" style="margin-bottom:0;">
                 <div class="settings-group-title">Informasi andu OS</div>
                 <div style="font-size:12.5px;line-height:1.65;color:var(--app-subtext);">
-                  <div><strong style="color:var(--app-text);">OS:</strong> andu OS v4.4 FCM Push + Fullscreen Call Edition (Astro SSG)</div>
+                  <div><strong style="color:var(--app-text);">OS:</strong> andu OS v5.0 Ultra Real-Time Call Edition (Astro SSG)</div>
                   <div><strong style="color:var(--app-text);">Viewport:</strong> ${window.innerWidth} × ${window.innerHeight} px</div>
                   <div><strong style="color:var(--app-text);">Jaringan:</strong> ${state.netSpeed} Mbps (${state.ping} ms)</div>
                 </div>
@@ -2909,7 +3086,7 @@ const jsonLd = {
       });
     }
 
-    function toggleDynamicIsland() { document.getElementById('dynamicIsland').classList.add('expanded'); }
+    function toggleDynamicIsland() { if (activeOsCallInfo && state.activeApp !== 'phone') { navigateToApp('phone', true); return; } document.getElementById('dynamicIsland').classList.add('expanded'); }
     function closeDynamicIsland() { document.getElementById('dynamicIsland').classList.remove('expanded'); }
 
     /* ===== Musik: playlist dari postingan #musik di Feed Pesaner, diputar lewat YouTube =====
@@ -5160,7 +5337,7 @@ const jsonLd = {
       openPinerOnboarding, stepPinerOnboarding, completePinerOnboarding,
       toggleSpotlight, runSpotlightQuery, renderSpotlightResults,
       sendAnduAiPrompt, clearAnduAiChat, selectStockAsset, simBuyLot, simSellLot,
-      makeSecurityPassword, copySecurityPassword, addVaultSecret, removeVaultSecret, pickContactToDial, addPhoneContact, acceptGlobalPhoneCall, rejectGlobalPhoneCall
+      makeSecurityPassword, copySecurityPassword, addVaultSecret, removeVaultSecret, pickContactToDial, addPhoneContact, acceptGlobalPhoneCall, rejectGlobalPhoneCall, quickReplyAndRejectCall
     });
 
     if (document.readyState === 'loading') {
@@ -5186,6 +5363,9 @@ const jsonLd = {
           <span>Terima</span>
         </button>
       </div>
+      <button type="button" class="os-call-quick-msg" onclick="quickReplyAndRejectCall()">
+        💬 Tolak &amp; Kirim Pesan Singkat ("Sedang sibuk")
+      </button>
     </div>
   </div>
 </div>

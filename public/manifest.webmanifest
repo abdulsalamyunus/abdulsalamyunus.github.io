@@ -42,6 +42,18 @@
   ],
   "shortcuts": [
     {
+      "name": "Telepon",
+      "short_name": "Telepon",
+      "url": "/telepon/",
+      "icons": [
+        {
+          "src": "/icons/os-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "Pesan",
       "short_name": "Pesan",
       "url": "/pesan/",
@@ -65,5 +77,11 @@
         }
       ]
     }
-  ]
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  }
 }
