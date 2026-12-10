@@ -3465,6 +3465,7 @@ async function handleLogin() {
     if (res.success) {
       currentUser = res.user;
       localStorage.setItem('pesaner_user', JSON.stringify(currentUser));
+      document.documentElement.classList.add('has-session');
       initApp();
     } else {
       showLoginError(translateServerMsg(res.message) || t('sm_login_failed'));
@@ -3542,9 +3543,26 @@ if (PESANER_EMBED) {
     if (!d || d.source !== 'andu-os') return;
     try {
       if (d.type === 'open' && (d.tab === 'chat' || d.tab === 'profile')) {
-        document.documentElement.setAttribute('data-ctx', d.ctx === 'settings' ? 'settings' : 'pesan'); if (typeof currentUser === 'undefined' || !currentUser) return;
+        document.documentElement.setAttribute('data-ctx', d.ctx === 'settings' ? 'settings' : 'pesan');
+        // Pastikan sesi & kelas has-session sinkron jika login baru saja terjadi
+        if (typeof currentUser === 'undefined' || !currentUser) {
+          const saved = localStorage.getItem('pesaner_user');
+          if (saved) {
+            try { currentUser = JSON.parse(saved); } catch (e) {}
+            if (currentUser && typeof initApp === 'function') initApp();
+          }
+        }
+        if (typeof currentUser === 'undefined' || !currentUser) {
+          document.documentElement.classList.remove('has-session');
+          return;
+        }
+        document.documentElement.classList.add('has-session');
         if (d.tab === 'profile' && d.ctx === 'settings' && typeof goToOwnProfile === 'function') goToOwnProfile();
         else if (typeof switchTab === 'function') switchTab(d.tab);
+      } else if (d.type === 'share-media' && Array.isArray(d.files) && d.files.length) {
+        if (typeof window.pesanerReceiveSharedMedia === 'function') {
+          window.pesanerReceiveSharedMedia(d.files);
+        }
       } else if (d.type === 'logout' && typeof currentUser !== 'undefined' && currentUser && typeof handleLogout === 'function') {
         handleLogout();
       } else if (d.type === 'pwa-state' && typeof window.pwaOsState === 'function') {
@@ -3555,6 +3573,131 @@ if (PESANER_EMBED) {
     } catch (e) {}
   });
 }
+
+// ======= TERIMA FOTO & VIDEO DARI KAMERA & GALERI andu OS =======
+(function initOsMediaShareReceiver() {
+  let pendingFiles = [];
+  let previewUrl = null;
+
+  function toFileList(items) {
+    return items.map((item, i) => {
+      if (item instanceof File) return item;
+      const blob = item.blob || item;
+      const type = item.type || (blob && blob.type) || 'image/jpeg';
+      const ext = type.startsWith('video/') ? (type.includes('mp4') ? 'mp4' : 'webm') : 'jpg';
+      const name = item.name || ('IMG_' + Date.now() + '_' + i + '.' + ext);
+      return new File([blob], name, { type });
+    });
+  }
+
+  function findActiveMediaInput(isVideo) {
+    // Cek apakah ruang chat personal atau grup sedang terbuka
+    const personalEl = document.getElementById('chat-thread-view');
+    const groupEl = document.getElementById('group-thread-view');
+    const personalOpen = personalEl && !personalEl.classList.contains('hidden');
+    const groupOpen = groupEl && !groupEl.classList.contains('hidden');
+
+    if (groupOpen) {
+      return isVideo
+        ? document.querySelector('#group-file-video, #group-attach-menu input[type="file"][accept*="video"], #group-thread-view input[type="file"][accept*="video"], #group-thread-view input[type="file"]')
+        : document.querySelector('#group-file-image, #group-attach-menu input[type="file"][accept*="image"], #group-file-img, #group-thread-view input[type="file"]');
+    }
+    if (personalOpen) {
+      return isVideo
+        ? document.querySelector('#chat-file-video, #chat-attach-menu input[type="file"][accept*="video"], #chat-thread-view input[type="file"][accept*="video"], #chat-thread-view input[type="file"]')
+        : document.querySelector('#chat-file-image, #chat-attach-menu input[type="file"][accept*="image"], #chat-file-img, #chat-thread-view input[type="file"]');
+    }
+    return null;
+  }
+
+  function injectFilesToInput(input, files) {
+    if (!input || !files.length) return false;
+    try {
+      const dt = new DataTransfer();
+      // Jika input tidak multiple, kirim media pertama dulu
+      const list = input.multiple ? files : [files[0]];
+      list.forEach(f => dt.items.add(f));
+      input.files = dt.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function clearPendingBar() {
+    if (previewUrl) { try { URL.revokeObjectURL(previewUrl); } catch (e) {} previewUrl = null; }
+    const old = document.getElementById('os-share-bar');
+    if (old) old.remove();
+  }
+
+  function showPendingBar() {
+    clearPendingBar();
+    if (!pendingFiles.length) return;
+    const first = pendingFiles[0];
+    const isVid = first && first.type && first.type.startsWith('video/');
+    let thumbHtml = '';
+    if (isVid) {
+      thumbHtml = '<div style="width:40px;height:40px;border-radius:10px;background:rgba(59,130,246,.28);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none">🎬</div>';
+    } else {
+      previewUrl = URL.createObjectURL(first);
+      thumbHtml = '<img src="' + previewUrl + '" style="width:40px;height:40px;object-fit:cover;border-radius:10px;flex:none"/>';
+    }
+    const label = isVid ? 'video' : 'foto';
+    const bar = document.createElement('div');
+    bar.id = 'os-share-bar';
+    bar.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:rgba(15,23,42,.92);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 28px rgba(0,0,0,.35);max-width:calc(100vw - 24px);';
+    bar.innerHTML =
+      thumbHtml +
+      '<div style="font-size:12.5px;line-height:1.3;min-width:0"><b>' + pendingFiles.length + ' ' + label + ' siap dikirim</b><div style="opacity:.8;font-size:11.5px">Buka chat atau grup tujuan untuk melampirkan</div></div>' +
+      '<button type="button" id="os-share-cancel" style="border:0;background:rgba(255,255,255,.14);color:#fff;width:28px;height:28px;border-radius:999px;font-weight:800;cursor:pointer;flex:none">✕</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('#os-share-cancel').onclick = function () {
+      pendingFiles = [];
+      clearPendingBar();
+    };
+  }
+
+  function tryAttachPending() {
+    if (!pendingFiles.length) return;
+    if (typeof currentUser === 'undefined' || !currentUser) return;
+    const isVideo = !!(pendingFiles[0] && pendingFiles[0].type && pendingFiles[0].type.startsWith('video/'));
+    const input = findActiveMediaInput(isVideo);
+    if (input && injectFilesToInput(input, pendingFiles)) {
+      pendingFiles = [];
+      clearPendingBar();
+    }
+  }
+
+  window.pesanerReceiveSharedMedia = function (rawFiles) {
+    pendingFiles = toFileList(rawFiles);
+    if (!pendingFiles.length) return;
+    if (typeof currentUser === 'undefined' || !currentUser) {
+      const saved = localStorage.getItem('pesaner_user');
+      if (saved) {
+        try { currentUser = JSON.parse(saved); } catch (e) {}
+        if (currentUser && typeof initApp === 'function') initApp();
+      }
+    }
+    if (typeof currentUser === 'undefined' || !currentUser) {
+      if (typeof showToast === 'function') showToast('Masuk dulu ke Pesaner untuk mengirim foto');
+      pesanerPostToOS({ type: 'open-profile', username: '' });
+      return;
+    }
+    document.documentElement.classList.add('has-session');
+    if (typeof switchTab === 'function') switchTab('chat');
+    setTimeout(function () {
+      tryAttachPending();
+      if (pendingFiles.length) showPendingBar();
+    }, 180);
+  };
+
+  // Otomatis tempelkan begitu pengguna mengetuk salah satu ruang chat/grup
+  const mo = new MutationObserver(function () {
+    if (pendingFiles.length) tryAttachPending();
+  });
+  mo.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['class'] });
+})();
 
 function handleLogout() {
   if (window.Mon) Mon.logout();
@@ -3579,6 +3722,7 @@ function _initAppOrig() {
   const saved = localStorage.getItem('pesaner_user');
   if (saved) { try { currentUser = JSON.parse(saved); } catch (e) { currentUser = null; localStorage.removeItem('pesaner_user'); } }
   if (!currentUser) { document.documentElement.classList.remove('has-session'); return; }
+  document.documentElement.classList.add('has-session');
 
   document.getElementById('app-login').style.display = 'none';
   document.getElementById('app-main').style.display = 'block';

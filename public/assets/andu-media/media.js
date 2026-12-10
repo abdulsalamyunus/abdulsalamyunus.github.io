@@ -61,6 +61,7 @@
     download: '<path d="M12 4v11M7.5 11L12 15.5 16.5 11M5 19.5h14"/>',
     upload: '<path d="M12 16V5M7.5 9L12 4.5 16.5 9M5 19.5h14"/>',
     share: '<circle cx="6" cy="12" r="2.2"/><circle cx="17.5" cy="6" r="2.2"/><circle cx="17.5" cy="18" r="2.2"/><path d="M8 11l7.5-4M8 13l7.5 4"/>',
+    send: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
     info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/>',
     edit: '<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>',
     flash: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
@@ -561,7 +562,13 @@
 .am-tab.on{background:#fff;color:#000}
 .am-tab.sep{margin-left:6px}
 .am-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.am-thumb{width:48px;height:48px;border-radius:13px;background:#1b2030 center/cover no-repeat;border:2px solid rgba(255,255,255,.55);cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;padding:0;overflow:hidden}
+.am-left,.am-right{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.am-right{justify-content:flex-end}
+.am-thumb{width:48px;height:48px;flex:none;border-radius:13px;background:#1b2030 center/cover no-repeat;border:2px solid rgba(255,255,255,.55);cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;padding:0;overflow:hidden}
+.am-quick-send{display:none;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;border:1px solid rgba(96,165,250,.55);background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px rgba(37,99,235,.4);transition:transform .14s,opacity .18s}
+.am-quick-send.show{display:inline-flex}
+.am-quick-send:active{transform:scale(.94)}
+@media (max-width:400px){.am-quick-send span{display:none}.am-quick-send{padding:9px}}
 .am-round{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .am-shutter{width:70px;height:70px;border-radius:50%;border:4px solid #fff;background:transparent;padding:4px;cursor:pointer;display:flex}
 .am-shutter i{flex:1;border-radius:50%;background:#fff;transition:transform .12s,border-radius .2s,background .2s}
@@ -734,9 +741,14 @@
     <button class="am-tab" data-act="tab" data-v="settings">${ic('sliders', 15)} Setelan</button>
   </div>
   <div class="am-row">
-    <button class="am-thumb" data-act="gallery" id="amThumb" title="Buka Galeri" aria-label="Buka Galeri">${ic('image', 20)}</button>
+    <div class="am-left">
+      <button class="am-thumb" data-act="gallery" id="amThumb" title="Buka Galeri" aria-label="Buka Galeri">${ic('image', 20)}</button>
+      <button class="am-quick-send" data-act="sendpesan" id="amQuickSend" title="Kirim hasil terakhir ke Pesan" aria-label="Kirim ke Pesan">${ic('send', 15)}<span>Kirim ke Pesan</span></button>
+    </div>
     <button class="am-shutter" data-act="snap" id="amShutter" aria-label="Ambil foto"><i></i></button>
-    <button class="am-round" data-act="switch" title="Ganti kamera" aria-label="Ganti kamera">${ic('flip', 22)}</button>
+    <div class="am-right">
+      <button class="am-round" data-act="switch" title="Ganti kamera" aria-label="Ganti kamera">${ic('flip', 22)}</button>
+    </div>
   </div>
 </div>
 <input type="file" accept="image/*" capture="environment" id="amFile" hidden>
@@ -749,7 +761,7 @@
     const C = {
       alive: true, stream: null, track: null, audio: null, facing: prefs.facing, devId: null, devs: [], hasTorch: false, mir: false,
       vw: 0, vh: 0, fw: 0, fh: 0, raf: 0, lastT: 0, pvMax: 720, ms: 0, useCv: null, stampSec: 0, tab: null, fthumbs: {},
-      busy: false, counting: false, cancel: false, rec: null, recTimer: 0, thumbUrl: null, rt: 0, torchOn: false
+      busy: false, counting: false, cancel: false, rec: null, recTimer: 0, thumbUrl: null, lastRec: null, rt: 0, torchOn: false
     };
     C.stage = q('#amStage'); C.frame = q('#amFrame'); C.video = q('#amVideo'); C.fx = q('#amFx'); C.stampCv = q('#amStampCv');
     const TAB_TITLE = { filter: 'Filter warna', beauty: 'Percantik wajah', stamp: 'Stempel waktu', settings: 'Setelan kamera' };
@@ -928,10 +940,13 @@
     async function updateThumb(rec) {
       const r = rec || (await mLatest());
       if (!C.alive) return;
+      C.lastRec = r || null;
       const b = q('#amThumb');
       if (C.thumbUrl) { URL.revokeObjectURL(C.thumbUrl); C.thumbUrl = null; }
       if (r && r.thumb) { C.thumbUrl = URL.createObjectURL(r.thumb); b.style.backgroundImage = `url(${C.thumbUrl})`; b.innerHTML = ''; }
       else { b.style.backgroundImage = ''; b.innerHTML = ic('image', 20); }
+      const qs = q('#amQuickSend');
+      if (qs) qs.classList.toggle('show', !!(r && host().shareToPesaner));
     }
     async function snap() {
       if (C.counting) { C.cancel = true; return; }
@@ -1104,6 +1119,20 @@ ${sel('Kualitas foto', 'quality', [['sd', 'Hemat (maks. 1280 px)'], ['hd', 'Ting
         case 'snap': snap(); break;
         case 'switch': switchCam(); break;
         case 'gallery': (host().navigate || (() => {}))('gallery'); break;
+        case 'sendpesan':
+          if (C.lastRec && C.lastRec.blob) {
+            const r = C.lastRec;
+            const file = new File(
+              [r.blob],
+              r.name || `IMG_${r.created || Date.now()}.${r.kind === 'video' ? 'webm' : 'jpg'}`,
+              { type: r.mime || (r.blob && r.blob.type) || 'image/jpeg' }
+            );
+            if (host().shareToPesaner) host().shareToPesaner([file]);
+            else shareRecs([r]);
+          } else {
+            toast('Ambil foto atau video terlebih dahulu');
+          }
+          break;
         case 'tab': openTab(v); break;
         case 'closesheet': closeSheet(); break;
         case 'mode':
@@ -1191,13 +1220,65 @@ ${sel('Kualitas foto', 'quality', [['sd', 'Hemat (maks. 1280 px)'], ['hd', 'Ting
     c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
     return toBlob(c, 'image/jpeg', 0.86);
   }
-  async function shareRecs(recs) {
-    const files = recs.map((r) => new File([r.blob], r.name, { type: r.mime }));
+  async function nativeShareFiles(files) {
     if (navigator.canShare && navigator.canShare({ files })) {
-      try { await navigator.share({ files, title: 'andu OS' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.share({ files, title: 'andu OS' }); return true; }
+      catch (e) { if (e && e.name === 'AbortError') return true; }
     }
-    recs.forEach((r) => downloadBlob(r.blob, r.name));
-    toast('Berbagi langsung tidak didukung — berkas diunduh');
+    return false;
+  }
+
+  async function shareRecs(recs) {
+    if (!recs || !recs.length) return;
+    const files = recs.map((r, i) => new File(
+      [r.blob],
+      r.name || `IMG_${r.created || Date.now()}_${i}.${r.kind === 'video' ? 'webm' : 'jpg'}`,
+      { type: r.mime || (r.blob && r.blob.type) || 'image/jpeg' }
+    ));
+
+    // Jika berjalan di dalam andu OS dengan dukungan shareToPesaner, tampilkan pilihan tujuan
+    if (W.AnduHost && typeof W.AnduHost.shareToPesaner === 'function') {
+      const old = document.getElementById('amShareSheet');
+      if (old) old.remove();
+
+      const sheet = document.createElement('div');
+      sheet.id = 'amShareSheet';
+      sheet.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;padding:16px;';
+      sheet.innerHTML = `
+        <div style="width:100%;max-width:360px;background:rgba(24,26,34,.96);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5);font-family:inherit;">
+          <div style="font-weight:700;font-size:15px;text-align:center;margin-bottom:12px;">Bagikan ${files.length} Media</div>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <button type="button" data-sh="pesaner" style="padding:12px 14px;border:0;border-radius:14px;background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;font-weight:700;font-size:14px;cursor:pointer;">💬 Kirim ke Pesan (Pesaner)</button>
+            <button type="button" data-sh="native" style="padding:11px 14px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(255,255,255,.08);color:#fff;font-weight:600;font-size:13.5px;cursor:pointer;">📤 Bagikan ke Aplikasi Lain (Sistem)</button>
+            <button type="button" data-sh="close" style="padding:9px;border:0;border-radius:12px;background:transparent;color:#94a3b8;font-size:13px;cursor:pointer;">Batal</button>
+          </div>
+        </div>`;
+
+      sheet.addEventListener('click', async (ev) => {
+        if (ev.target === sheet) { sheet.remove(); return; }
+        const btn = ev.target.closest('[data-sh]');
+        if (!btn) return;
+        const actSh = btn.dataset.sh;
+        sheet.remove();
+        if (actSh === 'pesaner') {
+          W.AnduHost.shareToPesaner(files);
+        } else if (actSh === 'native') {
+          const ok = await nativeShareFiles(files);
+          if (!ok) {
+            recs.forEach((r) => downloadBlob(r.blob, r.name));
+            toast('Berbagi sistem tidak didukung — berkas diunduh');
+          }
+        }
+      });
+      document.body.appendChild(sheet);
+      return;
+    }
+
+    const ok = await nativeShareFiles(files);
+    if (!ok) {
+      recs.forEach((r) => downloadBlob(r.blob, r.name));
+      toast('Berbagi langsung tidak didukung — berkas diunduh');
+    }
   }
   function filterThumbs(src, sw, sh) {
     const S = 64, c = makeCanvas(S, S), x = c.getContext('2d', { willReadFrequently: true }), out = {}, cr = cropRect(sw, sh, 1);
