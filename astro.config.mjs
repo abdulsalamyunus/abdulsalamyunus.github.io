@@ -1,10 +1,10 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://os.andu.my.id',
-  base: process.env.BASE_PATH || '/',
+  site: 'https://os.andu.my.id',
   output: 'static',
+  trailingSlash: 'ignore',
   build: {
-    format: 'directory',
-  },
+    assets: '_astro'
+  }
 });
