@@ -115,6 +115,7 @@
         initCapataWeather,
         initPwa,
         handleLaunchParams,
+        initDrive,
         maybeShowPinerOnboarding,
         refreshIcons
       ].forEach(fn => { try { fn(); } catch (err) { console.error('[andu OS]', fn.name, err); } });
@@ -845,10 +846,29 @@
         : i.notif === 'unsupported' ? (i.ios && !i.standalone ? 'iPhone/iPad: pasang ke Layar Utama dulu' : 'Tidak didukung peramban ini')
         : 'Terima pesan baru walau OS ditutup';
       const nBtn = (i.notif === 'default' && s) ? `<button class="btn-primary" style="${btn}" onclick="enableNotifications()">Aktifkan</button>` : (i.notif === 'granted' ? '<span style="font-size:12px;color:#34d399;font-weight:700;">Aktif ✓</span>' : '');
+      const dr = driveStatus();
+      let driveRows;
+      if (!dr.configured) {
+        driveRows = `<div class="setting-row"><div><div style="font-weight:600;font-size:13.5px;">Google Drive</div><div style="${sub}">Belum dikonfigurasi (Client ID Google belum diisi).</div></div></div>`;
+      } else if (!dr.connected) {
+        driveRows = `<div class="setting-row"><div><div style="font-weight:600;font-size:13.5px;">Google Drive</div><div style="${sub}">Simpan foto &amp; video Kamera/Galeri ke Drive Anda sendiri. andu OS hanya bisa melihat berkas yang ia buat.</div></div><button class="btn-primary" style="${btn}" onclick="driveConnect()">Hubungkan</button></div>`;
+      } else {
+        const bits = [dr.email ? escapeHTML(dr.email) : 'Terhubung', `${dr.backed} berkas tercadang`];
+        if (dr.pending) bits.push(`${dr.pending} menunggu`);
+        driveRows = `
+          <div class="setting-row"><div><div style="font-weight:600;font-size:13.5px;">Google Drive</div><div style="${sub}">${bits.join(' · ')}</div>${dr.error ? `<div style="${sub}color:#f87171;">${escapeHTML(dr.error)}</div>` : ''}</div>${dr.needsReconnect ? `<button class="btn-primary" style="${btn}" onclick="driveReconnect()">Sambungkan ulang</button>` : '<span style="font-size:12px;color:#34d399;font-weight:700;">Terhubung ✓</span>'}</div>
+          <div class="setting-row"><div><div style="font-weight:600;font-size:13.5px;">Cadangkan otomatis</div><div style="${sub}">Foto &amp; video baru langsung diunggah (butuh internet)</div></div><button class="btn-primary" style="${btn}${dr.auto ? '' : 'background:var(--app-card-hover);'}" onclick="driveToggleAuto()">${dr.auto ? 'Aktif' : 'Mati'}</button></div>
+          <div class="setting-row"><div><div style="font-weight:600;font-size:13.5px;">Cadangkan sekarang</div><div style="${sub}">${dr.backing ? 'Sedang mencadangkan…' : 'Unggah item Galeri yang belum ada di Drive'}</div></div><button class="btn-primary" style="${btn}" onclick="driveBackupAll()">Mulai</button></div>
+          <div class="setting-row"><span style="font-size:13.5px;color:#f87171;">Putuskan Google Drive</span><button class="btn-primary" style="${btn}background:var(--app-card-hover);color:#f87171;" onclick="driveDisconnect()">Putuskan</button></div>`;
+      }
       return `
         <div class="settings-group">
           <div class="settings-group-title">Akun Pesaner</div>
           ${acct}
+        </div>
+        <div class="settings-group">
+          <div class="settings-group-title">Cadangan Kamera &amp; Galeri</div>
+          ${driveRows}
         </div>
         <div class="settings-group">
           <div class="settings-group-title">Aplikasi &amp; Notifikasi</div>
@@ -2523,6 +2543,57 @@
     }
     function pickWallpaperFromGallery() { window.__amPick = true; navigateToApp('gallery', true); }
 
+    /* ===== Cadangan Google Drive milik pengguna (modul AnduDrive, assets/andu-media/drive.js) ===== */
+    let driveLoad = null;
+    function loadDriveModule() {
+      if (window.AnduDrive && window.AnduDrive.version) return Promise.resolve();
+      if (!driveLoad) {
+        driveLoad = new Promise((res, rej) => {
+          const s = document.createElement('script'), root = base.endsWith('/') ? base : base + '/';
+          s.src = `${root}assets/andu-media/drive.js?v=1`; s.onload = () => res(); s.onerror = () => { driveLoad = null; rej(new Error('drive.js')); };
+          document.head.appendChild(s);
+        });
+      }
+      return driveLoad;
+    }
+    function driveStored() { try { return JSON.parse(localStorage.getItem('andu_drive_v1') || '{}') || {}; } catch (e) { return {}; } }
+    function driveStatus() {
+      if (window.AnduDrive && window.AnduDrive.status) return window.AnduDrive.status();
+      loadDriveModule().then(() => rerenderSettings()).catch(() => {});
+      const st = driveStored();
+      return { configured: true, connected: !!st.on, auto: st.auto !== false, email: st.email || '', backed: Object.keys(st.map || {}).length, pending: 0, backing: false, error: '', needsReconnect: false };
+    }
+    function initDrive() {
+      window.addEventListener('andu-drive', () => rerenderSettings());
+      if (driveStored().on) loadDriveModule().catch(() => {});
+    }
+    async function driveConnect() {
+      try { await loadDriveModule(); await window.AnduDrive.connect(); toastOS('Google Drive terhubung'); }
+      catch (e) { toastOS((e && e.message) || 'Gagal menghubungkan Google Drive'); }
+      rerenderSettings();
+    }
+    async function driveReconnect() {
+      try { await loadDriveModule(); await window.AnduDrive.reconnect(); toastOS('Tersambung kembali'); }
+      catch (e) { toastOS((e && e.message) || 'Gagal menyambung ulang'); }
+      rerenderSettings();
+    }
+    async function driveDisconnect() {
+      try { await loadDriveModule(); await window.AnduDrive.disconnect(); toastOS('Google Drive diputuskan. Salinan di Drive Anda tidak dihapus.'); } catch (e) {}
+      rerenderSettings();
+    }
+    async function driveToggleAuto() {
+      try { await loadDriveModule(); const st = window.AnduDrive.status(); window.AnduDrive.setAuto(!st.auto); } catch (e) {}
+      rerenderSettings();
+    }
+    async function driveBackupAll() {
+      try {
+        await loadDriveModule(); await loadMediaModule();
+        const n = await window.AnduDrive.backupAll();
+        toastOS(n ? `Mencadangkan ${n} berkas…` : 'Semua berkas sudah tercadang');
+      } catch (e) { toastOS((e && e.message) || 'Gagal memulai pencadangan'); }
+      rerenderSettings();
+    }
+
     /* ===== Kamera & Galeri (modul AnduMedia, dimuat saat pertama kali dibuka) ===== */
     let mediaLoad = null;
     function loadMediaModule() {
@@ -3566,6 +3637,7 @@
       openMusicApp, stopMusic, musicSeek, musicAdd, musicRemove, musicMove, musicShuffle, musicClear, musicSync, musicToggleAuto,
       musicAddFiles, eqPickFile, eqCapToggle, eqTogglePower, eqPreset, eqReset, eqBand, eqSl, eqRvbMode, eqEchoMode, eqSetViz, eqExport,
       openPesanerProfile, closePesanerProfile, confirmLogout, installApp, enableNotifications, pwaCardGo, dismissPwaCard,
+      driveConnect, driveReconnect, driveDisconnect, driveToggleAuto, driveBackupAll,
       applyTheme, setAccentColor, toggleEasyMode, exportOsBackup, importOsBackup,
       openPinerOnboarding, stepPinerOnboarding, completePinerOnboarding,
       toggleSpotlight, runSpotlightQuery, renderSpotlightResults,

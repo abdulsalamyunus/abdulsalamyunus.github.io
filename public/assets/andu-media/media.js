@@ -480,7 +480,7 @@
   }
   async function mCount() { const db = await dbOpen(); return db ? reqP(db.transaction('media').objectStore('media').count()) : mem.length; }
   async function saveRec(rec) {
-    try { return await mPut(rec); }
+    try { const out = await mPut(rec); try { if (W.AnduDrive && W.AnduDrive.onSaved) W.AnduDrive.onSaved(rec); } catch (e2) {} return out; }
     catch (e) { toast(e && e.name === 'QuotaExceededError' ? 'Penyimpanan penuh — hapus beberapa item dari Galeri' : 'Gagal menyimpan ke Galeri'); throw e; }
   }
 
