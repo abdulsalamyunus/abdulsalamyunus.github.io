@@ -2,7 +2,7 @@ name: Deploy andu OS to GitHub Pages
 
 on:
   push:
-    branches: [ main, master ]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -24,28 +24,37 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "20"
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install dependencies (safe without lockfile)
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
 
       - name: Build Astro static site
         run: npm run build
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+      - name: Ensure CNAME & .nojekyll in dist
+        run: |
+          touch dist/.nojekyll
+          if [ -f public/CNAME ]; then
+            cp public/CNAME dist/CNAME
+          fi
 
-      - name: Upload artifact
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './dist'
+          path: ./dist
 
   deploy:
+    needs: build
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    needs: build
-    runs-on: ubuntu-latest
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
