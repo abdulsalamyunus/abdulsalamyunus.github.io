@@ -1517,6 +1517,8 @@
       }
     } else if (d.type === 'session-changed') {
       if (callState === 'idle') initPeer(true);
+      if (typeof window.checkCallReadiness === 'function') window.checkCallReadiness();
+      if (typeof window.renderContacts === 'function') window.renderContacts();
     } else if (d.type === 'set-call-target' && d.target) {
       document.getElementById('peerTargetInput').value = d.target;
       window.switchTab('webrtc');

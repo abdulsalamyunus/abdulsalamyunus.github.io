@@ -28,6 +28,21 @@
     loginCard: function (what) {
       return '<div class="card empty"><div style="font-size:34px">🔐</div><p><b>Masuk dulu di Pengaturan › Profil</b></p><p class="sub">' + what + ' memakai akun Pesaner yang sama, sehingga data ikut tersinkron.</p><button class="btn pri mt" onclick="AO.openPesan()">Masuk sekarang</button></div>';
     },
-    onSessionChange: function (fn) { window.addEventListener('storage', function (e) { if (e.key === 'pesaner_user') fn(); }); document.addEventListener('visibilitychange', function () { if (!document.hidden) fn(true); }); }
+    onSessionChange: function (fn) {
+      window.addEventListener('storage', function (e) { if (e.key === 'pesaner_user') fn(); });
+      // Pindah aplikasi di dalam andu OS terjadi di tab yang sama (visibilitychange tidak terpicu), jadi dengarkan sinyal OS
+      window.addEventListener('message', function (ev) {
+        if (ev.origin !== window.location.origin) return;
+        var d = ev.data;
+        if (d && d.source === 'andu-os' && d.type === 'session-changed') fn();
+      });
+      try {
+        if ('BroadcastChannel' in window) {
+          var sb = new BroadcastChannel('andu-session-bus');
+          sb.onmessage = function (ev) { if (ev.data && ev.data.type === 'session-changed') fn(); };
+        }
+      } catch (e) {}
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) fn(true); });
+    }
   };
 })();

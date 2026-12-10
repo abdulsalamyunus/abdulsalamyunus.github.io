@@ -232,6 +232,10 @@
       if (ext) {
         if (isExt) {
           if (ext.getAttribute('data-app') !== appObj.id) { ext.setAttribute('data-app', appObj.id); ext.title = appObj.name; ext.src = embedSrc(appObj); }
+          else if (ext.contentWindow) {
+            // Aplikasi yang sudah termuat (Dompet/Catatan) disegarkan status loginnya saat ditampilkan lagi
+            try { ext.contentWindow.postMessage({ source: 'andu-os', type: 'session-changed', loggedIn: !!pesanerSession(), ts: Date.now() }, window.location.origin); } catch (e) {}
+          }
           ext.classList.add('is-fg'); ext.classList.remove('is-bg');
         } else { ext.classList.remove('is-fg'); ext.classList.add('is-bg'); }
       }
@@ -324,6 +328,15 @@
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') checkPendingCallOnBoot();
       });
+    }
+    // Kirim sinyal 'session-changed' ke iframe aplikasi terhubung (#appEmbedExt) + kanal sesi lintas-iframe
+    function broadcastSessionChanged(msg) {
+      const payload = Object.assign({ source: 'andu-os', ts: Date.now() }, msg);
+      const ext = document.getElementById('appEmbedExt');
+      if (ext && ext.contentWindow) { try { ext.contentWindow.postMessage(payload, window.location.origin); } catch (e) {} }
+      try {
+        if (typeof BroadcastChannel !== 'undefined') { const sb = new BroadcastChannel('andu-session-bus'); sb.postMessage(payload); sb.close(); }
+      } catch (e) {}
     }
     function postToPhone(msg) {
       const payload = Object.assign({ source: 'andu-os', ts: Date.now() }, msg);
@@ -668,10 +681,22 @@
       else if (d.type === 'ready') { PES.ready = true; flushPesanerQueue(); sendPwaState(); postToPesaner({ type: 'theme', theme: state.theme }); }
       else if (d.type === 'pwa-ask') sendPwaState();
       else if (d.type === 'session') {
-        if (!d.loggedIn) { setAppBadge('messages', 0); state.logoutConfirm = false; if (state.settingsView === 'profile') { state.settingsView = 'main'; if (state.activeApp === 'settings') navigateToApp('settings', false); } }
+        const loggedIn = !!d.loggedIn;
+        if (!loggedIn) {
+          setAppBadge('messages', 0); state.logoutConfirm = false;
+          if (state.settingsView === 'profile') { state.settingsView = 'main'; if (state.activeApp === 'settings') navigateToApp('settings', false); }
+        } else {
+          restorePesanerBadge();
+          // Header jendela Pengaturan > Profil ikut diperbarui setelah login
+          if (state.activeApp === 'settings' && state.settingsView === 'profile') { setAppHeader('user', 'Profil Pesaner'); refreshIcons(); }
+        }
         loadMusicStore(); updateMusicUI();
-        if (d.loggedIn) maybeBackgroundMusicSync();
-        postToPhone({ type: 'session-changed' });
+        if (typeof updateMusicAppDynamic === 'function') updateMusicAppDynamic();
+        if (loggedIn) { maybeBackgroundMusicSync(); checkPendingCallOnBoot(); }
+        // Siarkan perubahan sesi ke Telepon dan semua iframe aplikasi terhubung (Dompet, Catatan, dll.)
+        const sessMsg = { type: 'session-changed', loggedIn: loggedIn, username: d.username || '' };
+        postToPhone(sessMsg);
+        broadcastSessionChanged(sessMsg);
         rerenderSettings(); maybeShowPwaCard();
       }
       else if (d.type === 'open-profile') openPesanerProfile(d.username || '');
@@ -2520,7 +2545,30 @@
       if (state.activeApp !== appId || document.getElementById('amHost') !== root) return;
       window.AnduMedia.mount(appId === 'gallery' ? 'gallery' : 'camera', root, { pick });
     }
-    window.AnduHost = { navigate: (id) => navigateToApp(id, true), toast: (m) => toastOS(m), setWallpaper: (b) => setWallpaperBlob(b) };
+    // Berbagi foto/video dari Kamera & Galeri langsung ke Pesan (Pesaner)
+    function shareMediaToPesaner(files) {
+      if (!files || !files.length) return;
+      if (!pesanerSession()) {
+        toastOS('Masuk dulu ke Pesaner di Pengaturan › Profil untuk berbagi ke Pesan');
+        openPesanerProfile('');
+        return;
+      }
+      const payload = Array.from(files).map((f, i) => ({
+        name: f.name || ('IMG_' + Date.now() + '_' + i + '.jpg'),
+        type: f.type || 'image/jpeg',
+        blob: f
+      }));
+      ensureEmbedLoaded(messagesApp());
+      if (state.activeApp !== 'messages') navigateToApp('messages', true);
+      postToPesaner({ type: 'share-media', files: payload });
+      toastOS('Membuka Pesan dengan ' + payload.length + ' berkas…');
+    }
+    window.AnduHost = {
+      navigate: (id) => navigateToApp(id, true),
+      toast: (m) => toastOS(m),
+      setWallpaper: (b) => setWallpaperBlob(b),
+      shareToPesaner: (files) => shareMediaToPesaner(files)
+    };
     function toggleMaximizeApp() { state.appMaximized = !state.appMaximized; document.getElementById('appWindow').classList.toggle('maximized', state.appMaximized); }
     function toggleLockScreen() { state.locked = !state.locked; document.getElementById('lockScreen').classList.toggle('locked', state.locked); }
     function toggleSilentMode() { state.silent = !state.silent; pushNotification({ app: 'andu OS', title: state.silent ? 'Mode Hening' : 'Mode Dering', msg: state.silent ? 'Suara dibisukan sementara.' : 'Notifikasi suara aktif kembali.', icon: state.silent ? 'bell-off' : 'bell-ring' }); }

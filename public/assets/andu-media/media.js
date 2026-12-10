@@ -52,6 +52,7 @@
 
   /* ----------------------------------------------------------------- icons */
   const ICON = {
+    send: '<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',
     camera: '<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/>',
     image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -562,6 +563,9 @@
 .am-tab.sep{margin-left:6px}
 .am-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .am-thumb{width:48px;height:48px;border-radius:13px;background:#1b2030 center/cover no-repeat;border:2px solid rgba(255,255,255,.55);cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;padding:0;overflow:hidden}
+.am-sendrow{display:flex;justify-content:center;margin-bottom:10px}
+.am-send{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:999px;border:none;background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,.45)}
+.am-send[hidden]{display:none}
 .am-round{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .am-shutter{width:70px;height:70px;border-radius:50%;border:4px solid #fff;background:transparent;padding:4px;cursor:pointer;display:flex}
 .am-shutter i{flex:1;border-radius:50%;background:#fff;transition:transform .12s,border-radius .2s,background .2s}
@@ -733,6 +737,7 @@
     <button class="am-tab" data-act="tab" data-v="stamp">${ic('clock', 15)} Stempel</button>
     <button class="am-tab" data-act="tab" data-v="settings">${ic('sliders', 15)} Setelan</button>
   </div>
+  <div class="am-sendrow"><button class="am-send" data-act="sendpesan" id="amSend" hidden>${ic('send', 15)} Kirim ke Pesan</button></div>
   <div class="am-row">
     <button class="am-thumb" data-act="gallery" id="amThumb" title="Buka Galeri" aria-label="Buka Galeri">${ic('image', 20)}</button>
     <button class="am-shutter" data-act="snap" id="amShutter" aria-label="Ambil foto"><i></i></button>
@@ -928,6 +933,8 @@
     async function updateThumb(rec) {
       const r = rec || (await mLatest());
       if (!C.alive) return;
+      C.lastRec = r || null;
+      const sb = q('#amSend'); if (sb) sb.hidden = !(r && r.blob && typeof host().shareToPesaner === 'function' && C.sessionShot);
       const b = q('#amThumb');
       if (C.thumbUrl) { URL.revokeObjectURL(C.thumbUrl); C.thumbUrl = null; }
       if (r && r.thumb) { C.thumbUrl = URL.createObjectURL(r.thumb); b.style.backgroundImage = `url(${C.thumbUrl})`; b.innerHTML = ''; }
@@ -948,7 +955,7 @@
         const v = C.video, date = new Date();
         busy(true); await raf();
         const rec = await produce(v, v.videoWidth, v.videoHeight, { R: C.fw / C.fh, mirror: C.mir && prefs.mirrorSave, date, facing: C.facing });
-        toast('Foto disimpan ke Galeri'); updateThumb(rec);
+        toast('Foto disimpan ke Galeri'); C.sessionShot = true; updateThumb(rec);
       } catch (e) { if (!(e && e.name === 'QuotaExceededError')) toast('Gagal mengambil foto'); }
       finally { await postFlash(); C.busy = false; busy(false); syncShutter(); }
     }
@@ -958,7 +965,7 @@
       try {
         const bmp = await loadBitmap(file), d = srcSize(bmp);
         const rec = await produce(bmp, d.w, d.h, { R: d.w / d.h, mirror: false, date: new Date(), src: 'camera' });
-        toast('Foto disimpan ke Galeri'); updateThumb(rec);
+        toast('Foto disimpan ke Galeri'); C.sessionShot = true; updateThumb(rec);
       } catch (e) { toast('Berkas gambar tidak dapat dibaca'); }
       busy(false);
     }
@@ -1018,7 +1025,7 @@
       const blob = new Blob(rec.chunks, { type }), t = rec.t0, dur = (Date.now() - rec.t0) / 1000, ext = /mp4/.test(type) ? 'mp4' : 'webm';
       const poster = rec.posterP ? await rec.posterP : null;
       const r = { id: uid(), kind: 'video', created: t, w: rec.size ? rec.size.w : 0, h: rec.size ? rec.size.h : 0, size: blob.size, mime: type, blob, thumb: poster, fav: false, src: 'camera', name: stampName('video', t, ext), dur, meta: { filter: prefs.filter, stamp: rec.fx && prefs.stamp.on } };
-      try { await saveRec(r); toast('Video disimpan ke Galeri (' + fmtDur(dur) + ')'); if (C.alive) updateThumb(r); } catch (e) {}
+      try { await saveRec(r); toast('Video disimpan ke Galeri (' + fmtDur(dur) + ')'); C.sessionShot = true; if (C.alive) updateThumb(r); } catch (e) {}
     }
 
     /* ---------------- panel (sheet) */
@@ -1104,6 +1111,7 @@ ${sel('Kualitas foto', 'quality', [['sd', 'Hemat (maks. 1280 px)'], ['hd', 'Ting
         case 'snap': snap(); break;
         case 'switch': switchCam(); break;
         case 'gallery': (host().navigate || (() => {}))('gallery'); break;
+        case 'sendpesan': if (C.lastRec && C.lastRec.blob && host().shareToPesaner) { const r = C.lastRec; host().shareToPesaner([new File([r.blob], r.name || ('IMG_' + Date.now() + (r.kind === 'video' ? '.webm' : '.jpg')), { type: r.mime || r.blob.type || 'image/jpeg' })]); } break;
         case 'tab': openTab(v); break;
         case 'closesheet': closeSheet(); break;
         case 'mode':
@@ -1191,13 +1199,41 @@ ${sel('Kualitas foto', 'quality', [['sd', 'Hemat (maks. 1280 px)'], ['hd', 'Ting
     c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
     return toBlob(c, 'image/jpeg', 0.86);
   }
-  async function shareRecs(recs) {
-    const files = recs.map((r) => new File([r.blob], r.name, { type: r.mime }));
+  async function nativeShareFiles(files) {
     if (navigator.canShare && navigator.canShare({ files })) {
-      try { await navigator.share({ files, title: 'andu OS' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.share({ files, title: 'andu OS' }); return true; }
+      catch (e) { if (e && e.name === 'AbortError') return true; }
     }
-    recs.forEach((r) => downloadBlob(r.blob, r.name));
-    toast('Berbagi langsung tidak didukung — berkas diunduh');
+    return false;
+  }
+  async function shareRecs(recs) {
+    if (!recs || !recs.length) return;
+    const files = recs.map((r, i) => new File([r.blob], r.name || ('IMG_' + (r.created || Date.now()) + '_' + i + (r.kind === 'video' ? '.webm' : '.jpg')), { type: r.mime || (r.blob && r.blob.type) || 'image/jpeg' }));
+    const fallback = () => { recs.forEach((r) => downloadBlob(r.blob, r.name)); toast('Berbagi langsung tidak didukung — berkas diunduh'); };
+    // Di dalam andu OS: tawarkan dulu tujuan Pesan (Pesaner), lalu opsi berbagi sistem
+    if (typeof host().shareToPesaner === 'function') {
+      const old = document.getElementById('amShareSheet'); if (old) old.remove();
+      const sheet = document.createElement('div');
+      sheet.id = 'amShareSheet';
+      sheet.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;padding:16px;';
+      sheet.innerHTML = '<div style="width:100%;max-width:360px;background:rgba(24,26,34,.96);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5);font-family:inherit">' +
+        '<div style="font-weight:700;font-size:15px;text-align:center;margin-bottom:12px">Bagikan ' + files.length + ' berkas</div>' +
+        '<div style="display:flex;flex-direction:column;gap:9px">' +
+        '<button type="button" data-sh="pesaner" style="padding:12px 14px;border:0;border-radius:14px;background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;font-weight:700;font-size:14px;cursor:pointer">💬 Kirim ke Pesan (Pesaner)</button>' +
+        '<button type="button" data-sh="native" style="padding:11px 14px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(255,255,255,.08);color:#fff;font-weight:600;font-size:13.5px;cursor:pointer">📤 Bagikan ke aplikasi lain (sistem)</button>' +
+        '<button type="button" data-sh="close" style="padding:9px;border:0;border-radius:12px;background:transparent;color:#94a3b8;font-size:13px;cursor:pointer">Batal</button>' +
+        '</div></div>';
+      sheet.addEventListener('click', async (ev) => {
+        if (ev.target === sheet) { sheet.remove(); return; }
+        const btn = ev.target.closest('[data-sh]'); if (!btn) return;
+        const a = btn.dataset.sh; sheet.remove();
+        if (a === 'pesaner') host().shareToPesaner(files);
+        else if (a === 'native') { if (!(await nativeShareFiles(files))) fallback(); }
+      });
+      document.body.appendChild(sheet);
+      return;
+    }
+    if (!(await nativeShareFiles(files))) fallback();
   }
   function filterThumbs(src, sw, sh) {
     const S = 64, c = makeCanvas(S, S), x = c.getContext('2d', { willReadFrequently: true }), out = {}, cr = cropRect(sw, sh, 1);
