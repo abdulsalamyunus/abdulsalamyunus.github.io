@@ -1040,31 +1040,6 @@
                 </div>
                 <div class="setting-row">
                   <div>
-                    <div style="font-weight:600;font-size:13.5px;">Mode Frame Smartphone</div>
-                    <div style="font-size:11.5px;color:var(--app-subtext);">Beralih antara Desktop &amp; Bezel HP</div>
-                  </div>
-                  <button class="toggle-switch ${state.viewMode==='phone'?'on':''}" onclick="setViewMode(state.viewMode==='phone'?'desktop':'phone');navigateToApp('settings',false)"></button>
-                </div>
-                <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:6px;">
-                  <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;">
-                    <span>Kecerahan Layar</span>
-                    <span id="brightVal">${state.brightness}%</span>
-                  </div>
-                  <input type="range" min="40" max="115" value="${state.brightness}" class="range-slider" oninput="setBrightness(this.value)" />
-                </div>
-                <div class="setting-row">
-                  <div>
-                    <div style="font-weight:600;font-size:13.5px;">Preset Tema Cepat</div>
-                    <div style="font-size:11.5px;color:var(--app-subtext);">Aurora Dark, Crystal Light, atau Obsidian OLED</div>
-                  </div>
-                  <div style="display:flex;gap:4px;">
-                    <button type="button" class="v4-pill-btn ${state.theme==='dark'?'active':''}" onclick="applyTheme('dark')">Dark</button>
-                    <button type="button" class="v4-pill-btn ${state.theme==='light'?'active':''}" onclick="applyTheme('light')">Light</button>
-                    <button type="button" class="v4-pill-btn ${state.theme==='oled'?'active':''}" onclick="applyTheme('oled')">OLED</button>
-                  </div>
-                </div>
-                <div class="setting-row">
-                  <div>
                     <div style="font-weight:600;font-size:13.5px;">Mode Mudah (Easy Mode)</div>
                     <div style="font-size:11.5px;color:var(--app-subtext);">Perbesar ikon &amp; label untuk pemula</div>
                   </div>
@@ -1393,8 +1368,8 @@
     function setViewMode(m) {
       state.viewMode = m;
       document.body.classList.toggle('phone-frame-mode', m === 'phone');
-      document.getElementById('btnModeDesktop').classList.toggle('active', m === 'desktop');
-      document.getElementById('btnModePhone').classList.toggle('active', m === 'phone');
+      const bd = document.getElementById('btnModeDesktop'); if (bd) bd.classList.toggle('active', m === 'desktop');
+      const bp = document.getElementById('btnModePhone'); if (bp) bp.classList.toggle('active', m === 'phone');
       refreshIcons();
     }
 

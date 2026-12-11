@@ -55,13 +55,14 @@ a.lnk{color:var(--ac);font-weight:700;text-decoration:none}
    Jika dikosongkan, URL dapat dimasukkan lewat menu Akun dan disimpan di perangkat. */
 var DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxTxbV34Y5RbnQI5fEFAsYNS3GiUiOagwfF3BtyvCd5_5og-Xw1jj-MeN6HSUroXb5-Lw/exec';
 var $=function(i){return document.getElementById(i)}, E=AO.esc;
-var ST={V:['Belum Valid','Valid','Tidak Valid'],P:['Belum Ditindaklanjuti','Sudah Ditindaklanjuti','Tidak Dapat Ditindaklanjuti','Selesai'],K:['Belum ada jawaban','Sudah Terjawab','Tidak dapat dijawab'],D:['Belum Terima','Sudah Terima'],A:['Aktif','Nonaktif'],R:['Admin','Karyawan'],SD:['Terdaftar DTKS','Non DTKS']};
+var ST={V:['Belum Valid','Valid','Tidak Valid'],P:['Belum Ditindaklanjuti','Sudah Ditindaklanjuti','Tidak Dapat Ditindaklanjuti','Selesai'],K:['Belum ada jawaban','Sudah Terjawab','Tidak dapat dijawab'],D:['Belum Terima','Sudah Terima'],A:['Aktif','Nonaktif'],R:['Admin','Karyawan'],SD:['Terdaftar DTKS','Non DTKS'],PG:['Menunggu','Disetujui','Ditolak']};
 var SH={
  verifikasi:{n:'Verifikasi DTKS',ic:'✅',title:function(r){return r.nama},sub:function(r){return 'NIK '+(r.nik||'-')+' · RT '+(r.rt||'-')+'/RW '+(r.rw||'-')},badge:'status',filt:['status',ST.V],fields:[['nik','NIK (16 digit)','n'],['nama','Nama','t'],['alamat','Alamat','t'],['rt','RT','t','h'],['rw','RW','t','h'],['pekerjaan','Pekerjaan','t'],['status','Status validasi','e',ST.V],['pkh','PKH','y'],['bpnt','BPNT','y'],['bst','BST','y'],['pbi','PBI-JK','y'],['keterangan','Keterangan','l'],['dokumentasi_kegiatan','Dokumentasi kegiatan','f'],['dokumen_pendukung','Dokumen pendukung','f']]},
  permasalahan:{n:'Permasalahan',ic:'⚠️',title:function(r){return (r.kategori||'Permasalahan')+' — '+(r.nama||'Anonim')},sub:function(r){return AO.date(r.tanggal)+' · '+String(r.uraian||'').slice(0,60)},badge:'status',filt:['status',ST.P],fields:[['tanggal','Tanggal','d'],['kategori','Kategori','t'],['nama','Nama warga','t'],['nik','NIK','n'],['alamat','Alamat','t'],['rt','RT','t','h'],['rw','RW','t','h'],['statusdtks','Status DTKS','e',ST.SD],['uraian','Uraian permasalahan','l'],['resolusi','Resolusi','t'],['status','Status','e',ST.P],['dokumentasi','Dokumentasi kegiatan','f'],['dokumen','Dokumen pendukung','f']]},
  jadwal:{n:'Jadwal Bansos',ic:'📅',title:function(r){return r.nama},sub:function(r){return AO.date(r.tanggal)+' · '+(r.lokasi||'-')},badge:'daftar',filt:['daftar',ST.A],fields:[['tanggal','Tanggal distribusi','d'],['nama','Nama bansos','t'],['lokasi','Lokasi','t'],['sumber','Sumber bansos','t'],['tahun','Tahun anggaran','t'],['daftar','Pendaftaran online','e',ST.A],['petugas','Petugas','t'],['surat','Dokumentasi surat','f'],['bukti','Bukti dukung','f']]},
  distribusi:{n:'Distribusi',ic:'📦',title:function(r){return r.nama},sub:function(r){return (r.label||'-')+' · NIK '+(r.nik||'-')},badge:'status',filt:['status',ST.D],fields:[['label','Bansos (label jadwal)','t','L'],['nik','NIK','n'],['nama','Nama warga','t'],['wa','No. WA','t'],['info','Informasi tambahan','l'],['status','Status','e',ST.D],['daftar','Pendaftaran','e',ST.A],['dokumentasi','Dokumentasi','f']]},
  konsultasi:{n:'Konsultasi',ic:'💬',title:function(r){return r.nama},sub:function(r){return AO.date(r.tanggal)+' · '+String(r.uraian||'').slice(0,60)},badge:'status',filt:['status',ST.K],fields:[['nama','Nama','t'],['wa','No. WA','t'],['uraian','Uraian konsultasi','l'],['status','Status','e',ST.K],['jawaban','Jawaban','l'],['dokumen','Dokumen pendukung','f']]},
+ pengajuan:{n:'Pengajuan Petugas',ic:'🙋',admin:1,title:function(r){return r.nama+' (@'+r.username+')'},sub:function(r){return (r.jabatan||'-')+' · '+AO.date(r.waktu)},badge:'status',filt:['status',ST.PG],fields:[]},
  users:{n:'Pengguna',ic:'👥',admin:1,title:function(r){return r.name},sub:function(r){return r.email+' · '+(r.title||'-')},badge:'role',filt:['role',ST.R],fields:[['name','Nama','t'],['title','Jabatan','t'],['email','UserID','t'],['phone','Telepon','t'],['role','Peran','e',ST.R]]}
 };
 var S={tab:'home',sub:'nik',sheet:'verifikasi',q:'',page:1,filter:'',user:null,token:''};
@@ -74,21 +75,21 @@ function api(action,data){
     if(!j.ok){if(j.auth===false&&S.token){logout(true)}throw new Error(j.error||'Terjadi kesalahan')}return j});
 }
 function toast(m,e){AO.toast(m,e)}
-function badge(v){v=String(v||'');var c='b-wr';if(/^(valid|sudah terima|sudah terjawab|selesai|sudah ditindaklanjuti|aktif|admin|terdaftar)/i.test(v))c='b-ok';else if(/^(tidak|nonaktif)/i.test(v))c='b-bd';else if(/^(karyawan|non dtks)/i.test(v))c='b-in';return v?'<span class="badge '+c+'">'+E(v)+'</span>':''}
+function badge(v){v=String(v||'');var c='b-wr';if(/^(valid|sudah terima|sudah terjawab|selesai|sudah ditindaklanjuti|aktif|admin|terdaftar|disetujui)/i.test(v))c='b-ok';else if(/^(tidak|nonaktif|ditolak)/i.test(v))c='b-bd';else if(/^(karyawan|non dtks|warga)/i.test(v))c='b-in';return v?'<span class="badge '+c+'">'+E(v)+'</span>':''}
 function busy(btn,on){if(btn){btn.disabled=on;btn.dataset.t=btn.dataset.t||btn.textContent;btn.textContent=on?'Memproses…':btn.dataset.t}}
 function loading(){$('view').innerHTML='<div class="card empty">Memuat…</div>'}
 function openSheet(h){$('sheet').innerHTML=h;$('sbg').classList.add('open')}
 function closeSheet(){$('sbg').classList.remove('open')}
 $('sbg').addEventListener('click',function(e){if(e.target===$('sbg'))closeSheet()});
-function setup(){return '<div class="card"><h2>🔗 Hubungkan server</h2><p class="sub">Tempel URL Web App Apps Script (berakhiran <b>/exec</b>) dari deployment code.gs.</p><input class="input" id="apiurl" placeholder="https://script.google.com/macros/s/…/exec" value="'+E(base())+'"/><div class="row mt2"><button class="btn pri" onclick="saveUrl()">Simpan &amp; uji</button></div></div>'}
+function setup(){return '<div class="card"><h2>🔗 Hubungkan server</h2><p class="sub">Alamat server belum diatur. Tempel URL layanan SITEMANTINI (berakhiran <b>/exec</b>).</p><input class="input" id="apiurl" placeholder="https://script.google.com/macros/s/…/exec" value="'+E(base())+'"/><div class="row mt2"><button class="btn pri" onclick="saveUrl()">Simpan &amp; uji</button></div></div>'}
 function saveUrl(){var v=$('apiurl').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(v)&&!/^https:\/\/\S+$/.test(v))return toast('URL tidak valid',1);
   try{localStorage.setItem('sitemantini_api',v)}catch(e){}api('ping').then(function(j){toast('Terhubung · v'+j.versi);render()}).catch(function(e){toast(e.message,1)})}
 /* ---------- tabs ---------- */
-function tabs(){var t=[['home','🏠','Beranda'],['svc','🧾','Layanan']];if(S.user)t.push(['data','🗂️','Data']);t.push(['acc','👤',S.user?'Akun':'Masuk']);
+function tabs(){var t=[['home','🏠','Beranda'],['svc','🧾','Layanan'],['riw','🕘','Riwayat']];if(isStaff())t.push(['data','🗂️','Data']);t.push(['acc','👤',S.user?'Akun':'Masuk']);
   $('tabs').innerHTML=t.map(function(x){return '<button class="'+(S.tab===x[0]?'on':'')+'" onclick="go(\''+x[0]+'\')"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')}
 function go(t){S.tab=t;render()}
 function render(){tabs();if(!base()&&S.tab!=='acc'){$('view').innerHTML=setup();return}
-  ({home:vHome,svc:vSvc,data:vData,acc:vAcc})[S.tab]()}
+  ({home:vHome,svc:vSvc,riw:vRiw,data:vData,acc:vAcc})[S.tab]()}
 /* ---------- beranda ---------- */
 function bars(o,total){var k=Object.keys(o||{});if(!k.length)return '<div class="sub">Belum ada data</div>';return '<div class="bars">'+k.map(function(x){var p=total?Math.round(o[x]/total*100):0;return '<div class="r"><div><span>'+E(x)+'</span><b>'+o[x]+' <span class="sub">('+p+'%)</span></b></div><div class="bar"><i style="width:'+p+'%"></i></div></div>'}).join('')+'</div>'}
 function vHome(){loading();api('summary').then(function(s){
@@ -97,7 +98,7 @@ function vHome(){loading();api('summary').then(function(s){
   h+='<div class="card mt"><h2>Progres validasi DTKS</h2><div class="big">'+pct+'%</div><div class="bar"><i style="width:'+pct+'%"></i></div><p class="sub" style="text-align:center">'+s.valid+' dari '+s.total+' data telah divalidasi</p></div>';
   h+='<div class="row mt wrapx"><button class="btn pri grow" onclick="S.sub=\'nik\';go(\'svc\')">🔎 Cek status NIK</button><button class="btn grow" onclick="S.sub=\'antrian\';go(\'svc\')">🎫 Antrian bansos</button></div><div id="st"></div>';
   $('view').innerHTML=h;
-  if(S.user)api('stats').then(function(t){$('st').innerHTML=
+  if(isStaff())api('stats').then(function(t){$('st').innerHTML=
    '<div class="card mt"><h2>Verifikasi DTKS</h2>'+bars(t.verifikasi.status,t.verifikasi.total)+'<h2 class="mt">Per program</h2>'+bars(t.verifikasi.program,t.verifikasi.total)+'</div>'+
    '<div class="card mt"><h2>Permasalahan</h2>'+bars(t.permasalahan.status,t.permasalahan.total)+'</div>'+
    '<div class="card mt"><h2>Distribusi bansos</h2>'+bars(t.distribusi.status,t.distribusi.total)+'</div>'+
@@ -141,10 +142,11 @@ function sAduan(){$('sv').innerHTML='<div class="card"><h2>Pengaduan / usulan</h
 function sendAduan(b){busy(b,1);api('kirimPengaduan',{kategori:$('p1').value,nama:$('p2').value,nik:$('p3').value,alamat:$('p4').value,rt:$('p5').value,rw:$('p6').value,uraian:$('p7').value,dokumen:$('p8').value}).then(function(){toast('Pengaduan terkirim. Terima kasih!');sAduan()}).catch(function(e){toast(e.message,1)}).then(function(){busy(b,0)})}
 /* ---------- data (petugas) ---------- */
 function isAdmin(){return S.user&&S.user.role==='Admin'}
-function vData(){if(!S.user){go('acc');return}var keys=Object.keys(SH).filter(function(k){return !SH[k].admin||isAdmin()});
+function isStaff(){return S.user&&S.user.role!=='Warga'}
+function vData(){if(!isStaff()){go('acc');return}var keys=Object.keys(SH).filter(function(k){return !SH[k].admin||isAdmin()});
   $('view').innerHTML='<div class="row wrapx" style="margin-bottom:10px">'+keys.map(function(k){return '<button class="chip '+(S.sheet===k?'on':'')+'" onclick="S.sheet=\''+k+'\';S.q=\'\';S.page=1;S.filter=\'\';vData()">'+SH[k].ic+' '+SH[k].n+'</button>'}).join('')+'</div>'+
   '<div class="sbar"><input class="input" id="dq" type="search" placeholder="Cari…" value="'+E(S.q)+'" onkeydown="if(event.key===\'Enter\'){S.q=this.value;S.page=1;loadList()}"/><select id="df" style="width:auto" onchange="S.filter=this.value;S.page=1;loadList()"><option value="">Semua</option>'+SH[S.sheet].filt[1].map(function(o){return '<option'+(S.filter===o?' selected':'')+'>'+E(o)+'</option>'}).join('')+'</select></div>'+
-  '<div class="row mt2"><button class="btn pri sm" onclick="editRow()">＋ Tambah</button>'+(isAdmin()?'<button class="btn sm" onclick="exportCsv(this)">⬇️ Ekspor CSV</button>':'')+'<span class="sub grow" id="dtot" style="text-align:right"></span></div><div class="card mt2 lst" id="dl"><div class="empty">Memuat…</div></div><div class="pager" id="dp"></div>';
+  '<div class="row mt2">'+(S.sheet==='pengajuan'?'':'<button class="btn pri sm" onclick="editRow()">＋ Tambah</button>')+(isAdmin()?'<button class="btn sm" onclick="exportCsv(this)">⬇️ Ekspor CSV</button>':'')+'<span class="sub grow" id="dtot" style="text-align:right"></span></div><div class="card mt2 lst" id="dl"><div class="empty">Memuat…</div></div><div class="pager" id="dp"></div>';
   loadList()}
 var ROWS=[];
 function loadList(){var sh=SH[S.sheet],f={};if(S.filter)f[sh.filt[0]]=S.filter;
@@ -161,7 +163,7 @@ function fieldHtml(f,v){var k=f[0],l=f[1],t=f[2],id='fd_'+k;v=v==null?'':v;var h
   if(t==='f')return h+'<div class="row"><input class="input" id="'+id+'" value="'+E(v)+'" placeholder="Tautan berkas"/>'+(v?'<a class="lnk" href="'+E(v)+'" target="_blank" rel="noopener">Buka</a>':'')+'</div><input type="file" id="'+id+'_f" style="margin-top:6px;font-size:12px" onchange="upFile(this,\''+id+'\',\'upload\')"/>';
   return h+'<input class="input" id="'+id+'" value="'+E(v)+'"'+(t==='n'?' inputmode="numeric" maxlength="16"':'')+(f[3]==='L'?' list="dlj"':'')+'/>'}
 var JL=[];
-function editRow(i){var sh=SH[S.sheet],r=i==null?null:ROWS[i],fs=sh.fields,h='<div class="row sp"><h2>'+(r?'Ubah':'Tambah')+' — '+sh.n+'</h2><button class="btn sm" onclick="closeSheet()">✕</button></div>',buf='';
+function editRow(i){if(S.sheet==='pengajuan'){if(i!=null)editPengajuan(i);return}var sh=SH[S.sheet],r=i==null?null:ROWS[i],fs=sh.fields,h='<div class="row sp"><h2>'+(r?'Ubah':'Tambah')+' — '+sh.n+'</h2><button class="btn sm" onclick="closeSheet()">✕</button></div>',buf='';
   if(S.sheet==='distribusi'&&!JL.length)api('jadwal').then(function(j){JL=j.items.map(function(x){return x.label});var d=$('dlj');if(d)d.innerHTML=JL.map(function(x){return '<option value="'+E(x)+'">'}).join('')}).catch(function(){});
   fs.forEach(function(f){if(f[3]==='h'){buf+=fieldHtml(f,r&&r[f[0]]).replace('<label class="f">','<div><label class="f">')+'</div>'}else{if(buf){h+='<div class="g2">'+buf+'</div>';buf=''}h+=fieldHtml(f,r&&r[f[0]])}});if(buf)h+='<div class="g2">'+buf+'</div>';
   h+='<datalist id="dlj">'+JL.map(function(x){return '<option value="'+E(x)+'">'}).join('')+'</datalist>';
@@ -179,16 +181,56 @@ function exportCsv(b){busy(b,1);api('export',{sheet:S.sheet}).then(function(j){
   var csv='\ufeff'+[j.headers].concat(j.rows).map(function(r){return r.map(q).join(',')}).join('\r\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='sitemantini-'+S.sheet+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();toast('Ekspor selesai')
  }).catch(function(e){toast(e.message,1)}).then(function(){busy(b,0)})}
+/* ---------- riwayat ---------- */
+var RIC={nik:'🔎',jadwal:'📅',antrian:'🎫',konsultasi:'💬',pengaduan:'📣'},RJ='';
+function vRiw(){
+  if(!S.user){$('view').innerHTML='<div class="card empty"><div style="font-size:36px">🕘</div><p><b>Riwayat layanan Anda</b></p><p class="sub">Masuk dengan akun Pesaner agar Cek NIK, Jadwal, Antrian, Konsultasi, dan Pengaduan tersimpan. Layanan tetap bisa dipakai tanpa masuk.</p><button class="btn pri" onclick="go(\'acc\')">Masuk dengan Pesaner</button></div>';return}
+  loading();api('riwayatSaya').then(function(j){
+   var ch=[['','Semua']].concat(Object.keys(RIC).map(function(k){return [k,RIC[k]+' '+k.charAt(0).toUpperCase()+k.slice(1)]}));
+   var items=j.items.filter(function(x){return !RJ||x.jenis===RJ});
+   $('view').innerHTML='<div class="row wrapx" style="margin-bottom:10px">'+ch.map(function(c){return '<button class="chip '+(RJ===c[0]?'on':'')+'" onclick="RJ=\''+c[0]+'\';vRiw()">'+c[1]+'</button>'}).join('')+'</div>'+
+    (items.length?items.map(function(x){var l=x.live;return '<div class="card mt2"><div class="row"><div class="avatar">'+(RIC[x.jenis]||'•')+'</div><div class="grow"><b style="font-size:13px">'+E(x.ringkasan)+'</b><div class="sub">'+AO.date(x.waktu,true)+'</div></div>'+(l&&l.status?badge(l.status):'')+'</div>'+(l&&l.jawaban?'<div class="hint mt2"><b>Tanggapan'+(l.petugas?' · '+E(l.petugas):'')+'</b><br>'+E(l.jawaban)+'</div>':'')+'</div>'}).join(''):'<div class="card empty">Belum ada riwayat. Gunakan menu Layanan, dan aktivitas Anda akan tersimpan di sini.</div>')
+  }).catch(function(e){$('view').innerHTML='<div class="card empty">'+E(e.message)+'</div>'})}
 /* ---------- akun ---------- */
-function vAcc(){var h='';
-  if(S.user)h+='<div class="card"><div class="row"><div class="avatar" style="width:50px;height:50px;font-size:24px">👤</div><div class="grow"><b>'+E(S.user.name)+'</b><div class="sub">'+E(S.user.title||'-')+' · '+E(S.user.email)+'</div></div>'+badge(S.user.role)+'</div></div>'+
-   '<div class="card mt"><h2>Ganti kata sandi</h2><label class="f">Sandi lama</label><input class="input" type="password" id="c1"/><label class="f">Sandi baru (min. 6 karakter)</label><input class="input" type="password" id="c2"/><button class="btn pri mt2" onclick="chPw(this)">Simpan sandi</button></div><button class="btn bad mt" style="width:100%" onclick="logout()">Keluar</button>';
-  else h+='<div class="card"><h2>🔐 Masuk petugas</h2><p class="sub">Untuk mengelola data verifikasi, permasalahan, jadwal, distribusi, dan konsultasi.</p><label class="f">UserID</label><input class="input" id="l1" autocomplete="username"/><label class="f">Kata sandi</label><input class="input" type="password" id="l2" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')doLogin(this)"/><button class="btn pri mt" style="width:100%" onclick="doLogin(this)">Masuk</button></div>';
-  h+='<div class="mt">'+setup()+'</div>';$('view').innerHTML=h}
+function pesU(){try{return AO.user()}catch(e){return null}}
+function saveSession(j){S.token=j.token;S.user=j.user;try{localStorage.setItem('sitemantini_session',JSON.stringify({token:j.token,user:j.user}))}catch(e){}}
+function vAcc(){var h='',pu=pesU();
+  if(S.user){
+   h+='<div class="card"><div class="row"><div class="avatar" style="width:50px;height:50px;font-size:24px">👤</div><div class="grow"><b>'+E(S.user.name)+'</b><div class="sub">'+(S.user.username?'@'+E(S.user.username)+' · Pesaner':E(S.user.title||'-')+' · '+E(S.user.email))+'</div></div>'+badge(S.user.role)+'</div></div>';
+   if(S.user.role==='Warga')h+='<div id="pj"><div class="card mt empty">Memuat…</div></div>';
+   else if(S.user.via)h+='<div class="hint mt">Anda masuk sebagai petugas melalui akun Pesaner.</div>';
+   if(!S.user.via)h+='<div class="card mt"><h2>Ganti kata sandi</h2><label class="f">Sandi lama</label><input class="input" type="password" id="c1"/><label class="f">Sandi baru (min. 6 karakter)</label><input class="input" type="password" id="c2"/><button class="btn pri mt2" onclick="chPw(this)">Simpan sandi</button></div>';
+   h+='<button class="btn bad mt" style="width:100%" onclick="logout()">Keluar</button>';
+  }else{
+   h+='<div class="card"><h2>🔐 Masuk dengan Pesaner</h2><p class="sub">Simpan riwayat Cek NIK, Jadwal, Antrian, Konsultasi, dan Pengaduan Anda. Semua layanan tetap bisa dipakai tanpa masuk.</p><label class="f">Username Pesaner</label><input class="input" id="pl1" autocapitalize="off" autocomplete="username" value="'+E(pu?pu.username:'')+'" placeholder="username"/><label class="f">Kata sandi Pesaner</label><input class="input" type="password" id="pl2" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')pesLogin(this)"/><button class="btn pri mt" style="width:100%" onclick="pesLogin(this)">Masuk</button>'+(pu?'':'<p class="sub mt2">Belum punya akun? Buat di aplikasi Pesan (Pesaner) di andu OS.</p>')+'</div>'+
+    '<details class="card mt"><summary style="cursor:pointer;font-weight:700;font-size:13px">Masuk petugas dengan UserID</summary><label class="f">UserID</label><input class="input" id="l1" autocomplete="username"/><label class="f">Kata sandi</label><input class="input" type="password" id="l2" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')doLogin(this)"/><button class="btn mt" style="width:100%" onclick="doLogin(this)">Masuk sebagai petugas</button></details>';
+  }
+  if(!base())h+='<div class="mt">'+setup()+'</div>';
+  $('view').innerHTML=h;if(S.user&&S.user.role==='Warga')loadPengajuan()}
+function pesLogin(b){b=b.tagName==='BUTTON'?b:document.querySelector('.btn.pri');busy(b,1);api('pesanerLogin',{username:$('pl1').value,password:$('pl2').value}).then(function(j){
+  saveSession(j);toast('Selamat datang, '+j.user.name);S.tab=j.user.role==='Warga'?'svc':'home';render()
+ }).catch(function(e){toast(e.message,1)}).then(function(){busy(b,0)})}
+function loadPengajuan(){api('pengajuanSaya').then(function(j){var p=j.item,h='<div class="card mt"><h2>🙋 Petugas kelurahan?</h2>';
+  if(p&&p.status==='Menunggu')h+='<p class="sub">Pengajuan Anda sebagai <b>'+E(p.jabatan)+'</b> sedang menunggu persetujuan admin.</p><div>'+badge('Menunggu')+'</div>';
+  else{if(p&&p.status==='Ditolak')h+='<div class="hint">Pengajuan sebelumnya ditolak'+(p.catatan?': '+E(p.catatan):'.')+'</div>';
+   h+='<p class="sub">Ajukan diri untuk mengelola data verifikasi dan bansos. Akses petugas aktif setelah disetujui admin.</p><button class="btn pri" onclick="formPetugas()">Ajukan sebagai petugas</button>'}
+  $('pj').innerHTML=h+'</div>'}).catch(function(e){$('pj').innerHTML='<div class="card mt empty">'+E(e.message)+'</div>'})}
+function formPetugas(){openSheet('<div class="row sp"><h2>Ajukan sebagai petugas</h2><button class="btn sm" onclick="closeSheet()">✕</button></div><label class="f">Nama lengkap</label><input class="input" id="pg1" value="'+E(S.user.name)+'"/><label class="f">Jabatan / unit kerja</label><input class="input" id="pg2" placeholder="mis. Staf Kelurahan Jatikarya"/><label class="f">No. WhatsApp</label><input class="input" id="pg3" inputmode="tel"/><label class="f">Alasan pengajuan</label><textarea id="pg4"></textarea><div class="hint mt">Admin akan memeriksa pengajuan ini. Anda tidak perlu membuat kata sandi baru: akses memakai akun Pesaner Anda.</div><button class="btn pri mt" style="width:100%" onclick="sendPetugas(this)">Kirim pengajuan</button>')}
+function sendPetugas(b){busy(b,1);api('ajukanPetugas',{nama:$('pg1').value,jabatan:$('pg2').value,wa:$('pg3').value,alasan:$('pg4').value}).then(function(){closeSheet();toast('Pengajuan terkirim');loadPengajuan()}).catch(function(e){toast(e.message,1)}).then(function(){busy(b,0)})}
+function editPengajuan(i){var r=ROWS[i],open=r.status==='Menunggu';
+  openSheet('<div class="row sp"><h2>Pengajuan petugas</h2><button class="btn sm" onclick="closeSheet()">✕</button></div><div class="kv"><span>Nama</span><b>'+E(r.nama)+'</b></div><div class="kv"><span>Pesaner</span><b>@'+E(r.username)+'</b></div><div class="kv"><span>Jabatan</span><b>'+E(r.jabatan)+'</b></div><div class="kv"><span>WhatsApp</span><b>'+E(r.wa||'-')+'</b></div><div class="kv"><span>Diajukan</span><b>'+AO.date(r.waktu,true)+'</b></div><div class="kv"><span>Status</span>'+badge(r.status)+'</div><div class="hint mt">'+E(r.alasan)+'</div>'+
+  (open?'<label class="f">Catatan admin (opsional)</label><input class="input" id="pc1"/><div class="row mt"><button class="btn bad grow" onclick="putus('+i+',\'tolak\',this)">Tolak</button><button class="btn pri grow" onclick="putus('+i+',\'setuju\',this)">Setujui</button></div>':'<div class="sub mt">Diputuskan oleh '+E(r.diputus||'-')+(r.catatan?' · '+E(r.catatan):'')+'</div>'))}
+function putus(i,k,b){if(k==='setuju'&&!confirm('Berikan akses petugas (Karyawan) kepada pengguna ini?'))return;busy(b,1);api('pengajuanPutus',{row:ROWS[i]._row,keputusan:k,catatan:$('pc1').value}).then(function(){closeSheet();toast(k==='setuju'?'Disetujui — akses petugas aktif':'Ditolak');loadList()}).catch(function(e){toast(e.message,1)}).then(function(){busy(b,0)})}
 function doLogin(b){b=b.tagName==='BUTTON'?b:document.querySelector('.btn.pri');busy(b,1);api('login',{email:$('l1').value,password:$('l2').value}).then(function(j){
-  S.token=j.token;S.user=j.user;try{localStorage.setItem('sitemantini_session',JSON.stringify({token:j.token,user:j.user}))}catch(e){}toast('Selamat datang, '+j.user.name);S.tab='home';render()
+  saveSession(j);toast('Selamat datang, '+j.user.name);S.tab='home';render()
  }).catch(function(e){toast(e.message,1)}).then(function(){busy(b,0)})}
 function logout(expired){S.token='';S.user=null;try{localStorage.removeItem('sitemantini_session')}catch(e){}if(expired)toast('Sesi berakhir, silakan masuk kembali',1);S.tab='acc';render()}
 function chPw(b){busy(b,1);api('changePassword',{old:$('c1').value,pw:$('c2').value}).then(function(){toast('Kata sandi diperbarui');$('c1').value='';$('c2').value=''}).catch(function(e){toast(e.message,1)}).then(function(){busy(b,0)})}
-render();
+function silentLogout(){S.token='';S.user=null;try{localStorage.removeItem('sitemantini_session')}catch(e){}}
+function syncSession(){var pu=pesU();
+  if(S.user&&S.user.via&&pu&&String(pu.username).toLowerCase()!==String(S.user.username).toLowerCase())silentLogout()}
+function refreshMe(){if(!S.token||!base())return;api('me').then(function(j){var old=S.user&&S.user.role;S.user=j.user;saveSession({token:S.token,user:j.user});
+  if(old!==j.user.role){toast('Peran akun diperbarui: '+j.user.role);render()}}).catch(function(){})}
+try{AO.onSessionChange(function(){syncSession();render()})}catch(e){}
+syncSession();render();refreshMe();
 </script></body></html>

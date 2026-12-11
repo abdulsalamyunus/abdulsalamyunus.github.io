@@ -29,9 +29,12 @@ const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'http
 const normalizedPath = canonicalPath.startsWith('/') ? canonicalPath.slice(1) : canonicalPath;
 const fullUrl = `${siteOrigin}${base}${normalizedPath}`;
 
-const page0Apps = ALL_APPS.filter((a) => a.page === 0);
-const page1Apps = ALL_APPS.filter((a) => a.page === 1);
-const page2Apps = ALL_APPS.filter((a) => a.page === 2);
+// Layar utama: semua aplikasi non-dock diurutkan abjad, lalu diisi penuh 12 per halaman (3 baris x 4 kolom)
+const gridApps = ALL_APPS.filter((a) => a.page !== 'dock').sort((x, y) => x.name.localeCompare(y.name, 'id', { sensitivity: 'base' }));
+const PER_PAGE = 12;
+const page0Apps = gridApps.slice(0, PER_PAGE);
+const page1Apps = gridApps.slice(PER_PAGE, PER_PAGE * 2);
+const page2Apps = gridApps.slice(PER_PAGE * 2, PER_PAGE * 3);
 const dockApps = ALL_APPS.filter((a) => a.page === 'dock');
 
 const jsonLd = {
@@ -150,10 +153,6 @@ const jsonLd = {
             <span class="sb-date-mini" id="sbDateMini">Sab, 5 Des</span>
           </div>
           <div class="sb-right">
-            <div class="view-mode-switch" title="Ubah Tampilan Desktop / Frame HP">
-              <button class="view-mode-btn active" id="btnModeDesktop" onclick="setViewMode('desktop')"><i data-lucide="monitor" size="13"></i><span>Desktop</span></button>
-              <button class="view-mode-btn" id="btnModePhone" onclick="setViewMode('phone')"><i data-lucide="smartphone" size="13"></i><span>Frame HP</span></button>
-            </div>
             <div class="sys-indicators-pill" onclick="toggleNotifDrawer()" title="Status Sinyal, Wi-Fi & Baterai">
               <div class="signal-bars" id="signalBars"><span></span><span></span><span></span><span></span></div>
               <span class="net-type-tag" id="netTypeTag">Online</span>
