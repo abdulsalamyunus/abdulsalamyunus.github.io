@@ -1,5 +1,5 @@
 /* Pesaner + andu OS — Service Worker (v5.1: Ultra-Reliable Incoming Call Push + Chat Push) */
-const VERSION = 'pesaner-v5.1';
+const VERSION = 'pesaner-v5.3';
 const PESANER_API = 'https://script.google.com/macros/s/AKfycbyohmBDHfhqdb7Vc8GXp49q0MXzL8eI0LJSZ9eogoRQmHCqGU95bAEBxpPSUx9MhY02/exec';
 const PHONE_BUS_NAME = 'andu-phone-bus-v5';
 const APP_PATHS = ['/apps/pesaner/', '/apps/pesaner/index.html'];
@@ -52,7 +52,7 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname.indexOf('script.google.com') !== -1 || url.hostname.indexOf('googleusercontent.com') !== -1) return;
 
   const isApp = APP_PATHS.indexOf(url.pathname) !== -1;
-  const isOwnAsset = url.origin === self.location.origin && (url.pathname.indexOf('/apps/pesaner/icons/') === 0);
+  const isOwnAsset = url.origin === self.location.origin && (url.pathname.indexOf('/apps/pesaner/icons/') === 0 || url.pathname.indexOf('/apps/pesaner/assets/') === 0);
   const isCdn = CDN_HOSTS.indexOf(url.hostname) !== -1;
   if (!(isApp || isOwnAsset || isCdn)) return;
 
@@ -285,6 +285,9 @@ self.addEventListener('push', (event) => {
 
   event.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    // v5.3: beri tahu halaman Pesaner yang terbuka agar langsung mengambil pesan baru (tanpa menunggu polling)
+    const pingMsg = { type: 'pesaner-chat-push', chatKey: d.chatKey || '', chatType: d.chatType || 'personal', tab: d.tab || 'chat', ts: Date.now() };
+    if (d.chatKey) wins.forEach(c => { try { c.postMessage(pingMsg); } catch (e) {} });
     if (wins.some(c => c.visibilityState === 'visible' && c.focused)) return;
 
     await self.registration.showNotification(title, {
