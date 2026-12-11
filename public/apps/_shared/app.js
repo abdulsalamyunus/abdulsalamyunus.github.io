@@ -1,9 +1,9 @@
 /* Util bersama untuk modul andu OS yang memakai akun Pesaner (Dompet, Catatan). Halaman ini satu origin dengan OS. */
 (function () {
   var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyohmBDHfhqdb7Vc8GXp49q0MXzL8eI0LJSZ9eogoRQmHCqGU95bAEBxpPSUx9MhY02/exec';
-  function syncTheme() { try { document.documentElement.setAttribute('data-theme', parent.document.documentElement.getAttribute('data-theme') || 'dark'); } catch (e) {} }
+  function syncTheme() { try { var pd = parent.document.documentElement; document.documentElement.setAttribute('data-theme', pd.getAttribute('data-theme') || 'dark'); document.documentElement.setAttribute('data-perf', pd.getAttribute('data-perf') || 'normal'); } catch (e) {} }
   syncTheme();
-  try { new MutationObserver(syncTheme).observe(parent.document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
+  try { new MutationObserver(syncTheme).observe(parent.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-perf'] }); } catch (e) {}
   var AO = window.AO = {
     user: function () { try { var u = JSON.parse(localStorage.getItem('pesaner_user') || 'null'); return u && u.username ? u : null; } catch (e) { return null; } },
     api: function (action, data) {
@@ -45,4 +45,12 @@
       document.addEventListener('visibilitychange', function () { if (!document.hidden) fn(true); });
     }
   };
+  // v6.2: beri tahu andu OS saat DOM siap agar loader langsung hilang
+  function notifyAppReady() { if (window.parent && window.parent !== window) { try { window.parent.postMessage({ source: 'andu-app', type: 'app-ready' }, window.location.origin); } catch (e) {} } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notifyAppReady, { once: true });
+  else requestAnimationFrame(notifyAppReady);
+  // v6.6: aplikasi yang dibuka langsung (di luar andu OS) juga ikut memakai SW bersama
+  if ('serviceWorker' in navigator && window.isSecureContext && window.parent === window) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('/apps/sw.js', { scope: '/apps/' }).catch(function () {}); }, { once: true });
+  }
 })();
