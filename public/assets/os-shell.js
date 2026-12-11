@@ -331,6 +331,7 @@
       }
       return pf;
     }
+<<<<<<< HEAD
     function registerAppsSW() {
       // v6.6: SW bersama untuk /apps/ (Pesaner & Capata tetap memakai SW masing-masing)
       if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
@@ -340,6 +341,8 @@
     }
     registerAppsSW();
 
+=======
+>>>>>>> 4f5336c2129509bd8229ecbf21aff7649bccc365
     function isLowEndDevice() { return document.documentElement.getAttribute('data-perf') === 'low'; }
 
     function preloadPhone() {

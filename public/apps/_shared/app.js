@@ -49,8 +49,11 @@
   function notifyAppReady() { if (window.parent && window.parent !== window) { try { window.parent.postMessage({ source: 'andu-app', type: 'app-ready' }, window.location.origin); } catch (e) {} } }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notifyAppReady, { once: true });
   else requestAnimationFrame(notifyAppReady);
+<<<<<<< HEAD
   // v6.6: aplikasi yang dibuka langsung (di luar andu OS) juga ikut memakai SW bersama
   if ('serviceWorker' in navigator && window.isSecureContext && window.parent === window) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('/apps/sw.js', { scope: '/apps/' }).catch(function () {}); }, { once: true });
   }
+=======
+>>>>>>> 4f5336c2129509bd8229ecbf21aff7649bccc365
 })();
