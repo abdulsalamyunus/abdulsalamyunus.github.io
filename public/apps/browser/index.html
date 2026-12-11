@@ -230,6 +230,11 @@ html,body{height:100%;overflow:hidden;background:var(--os-bg)}
   cur='';$('addr').value='';prog(0);renderEngines();
   tiles($('eco'),ECO,false);tiles($('pop'),POP,true);
   var bm=load('andu_browser_bm'),rawHs=load('andu_browser_hist');
+  // Penanda bawaan (sekali saja; bisa dihapus pengguna)
+  if(!AO.cacheGet('andu_browser_bm_seed1')){
+   if(!bm.some(function(x){return x.u==='https://asn.andu.my.id/'}))bm.unshift({u:'https://asn.andu.my.id/',t:'ASN andu'});
+   save('andu_browser_bm',bm.slice(0,40));save('andu_browser_bm_seed1',1);
+  }
   // Deduplicate history by normalized URL & show friendly labels
   var seen={},hs=[];
   rawHs.forEach(function(b){
