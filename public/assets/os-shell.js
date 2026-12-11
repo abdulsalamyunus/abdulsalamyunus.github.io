@@ -140,6 +140,16 @@
         clearTimeout(tm);
         if (show) tm = setTimeout(() => { fg.dataset.ready = '1'; update(); }, 15000);
       };
+      // v6.2: sembunyikan loader begitu DOM sub-aplikasi siap (sinyal app-ready / bridge Pesaner), tanpa menunggu semua aset CDN.
+      window.addEventListener('message', (ev) => {
+        if (ev.origin !== window.location.origin) return;
+        const d = ev.data;
+        if (!d || typeof d !== 'object') return;
+        const ready = (d.source === 'andu-app' && d.type === 'app-ready') || d.type === 'PESANER_BRIDGE_READY';
+        if (!ready) return;
+        const f = frames.find(x => x.contentWindow === ev.source);
+        if (f && f.getAttribute('src') && f.dataset.ready !== '1') { f.dataset.ready = '1'; update(); }
+      });
       frames.forEach(f => {
         f.addEventListener('load', () => { if (f.getAttribute('src')) f.dataset.ready = '1'; update(); });
         new MutationObserver(list => { list.forEach(r => { if (r.attributeName === 'data-app') f.dataset.ready = '0'; }); update(); })
@@ -321,10 +331,18 @@
       }
       return pf;
     }
+    function isLowEndDevice() { return document.documentElement.getAttribute('data-perf') === 'low'; }
+
     function preloadPhone() {
-      const run = () => ensurePhoneLoaded();
-      if (document.readyState === 'complete') setTimeout(run, 250);
-      else window.addEventListener('load', () => setTimeout(run, 250));
+      // v6.2: tanpa login Pesaner tidak ada panggilan masuk → tidak perlu memuat Telepon. Ditunda ke idle agar boot & scroll beranda lega.
+      const run = () => {
+        if (!pesanerSession()) return;
+        if ('requestIdleCallback' in window) window.requestIdleCallback(() => ensurePhoneLoaded(), { timeout: 4000 });
+        else ensurePhoneLoaded();
+      };
+      const delay = isLowEndDevice() ? 4000 : 1800;
+      if (document.readyState === 'complete') setTimeout(run, delay);
+      else window.addEventListener('load', () => setTimeout(run, delay));
       setTimeout(checkPendingCallOnBoot, 600);
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') checkPendingCallOnBoot();
@@ -918,12 +936,14 @@
       document.body.classList.remove('app-open');
       const extCleanup = document.getElementById('appEmbedExt');
       if (extCleanup && extCleanup.getAttribute('data-app') !== 'store') {
-        setTimeout(() => {
+        // v6.2 keep-alive: aplikasi terakhir tetap hidup 45 dtk (buka ulang instan); HP low-end tetap dibersihkan cepat.
+        clearTimeout(window.__anduExtCleanupTm);
+        window.__anduExtCleanupTm = setTimeout(() => {
           if (!state.activeApp && extCleanup.classList.contains('is-bg')) {
             extCleanup.removeAttribute('data-app');
             extCleanup.src = 'about:blank';
           }
-        }, 320);
+        }, isLowEndDevice() ? 320 : 45000);
       }
       state.activeApp = null;
       if (window.history && window.history.pushState) {
