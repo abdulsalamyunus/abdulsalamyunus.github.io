@@ -434,7 +434,7 @@
     .pages-viewport { width: 100%; overflow: hidden; position: relative; cursor: grab; padding: 6px 0; display: flex; align-items: center; }
     .pages-viewport:active { cursor: grabbing; }
     .pages-track { display: flex; width: 300%; transition: transform 0.44s var(--spring); will-change: transform; }
-    .app-page { width: 33.3333%; padding: 4px clamp(6px, 1vw, 14px); display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 2vh, 22px) clamp(10px, 1.6vw, 20px); align-content: center; }
+    .app-page { width: 33.3333%; flex: 0 0 33.3333%; min-width: 0; padding: 4px clamp(6px, 1vw, 14px); display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 2vh, 22px) clamp(10px, 1.6vw, 20px); align-content: center; }
 
     /* Semantic <a> app items styled as clean squircles */
     a.app-item {

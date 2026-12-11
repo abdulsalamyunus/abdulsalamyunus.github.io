@@ -1374,6 +1374,19 @@
     }
 
     const PAGE_COUNT = 3;
+    // Tata letak halaman diatur ulang lewat JS agar tidak bergantung pada CSS lama yang masih tersimpan di cache browser
+    function layoutPages() {
+      const track = document.getElementById('pagesTrack');
+      if (!track) return;
+      track.style.width = (PAGE_COUNT * 100) + '%';
+      track.querySelectorAll('.app-page').forEach((pg) => {
+        pg.style.width = (100 / PAGE_COUNT) + '%';
+        pg.style.flex = '0 0 ' + (100 / PAGE_COUNT) + '%';
+        pg.style.minWidth = '0';
+      });
+    }
+    document.addEventListener('DOMContentLoaded', layoutPages);
+    if (document.readyState !== 'loading') layoutPages();
     function goToPage(p) {
       state.currentPage = Math.max(0, Math.min(PAGE_COUNT - 1, p));
       document.getElementById('pagesTrack').style.transform = `translateX(-${state.currentPage * (100 / PAGE_COUNT)}%)`;
