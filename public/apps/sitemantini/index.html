@@ -75,6 +75,34 @@ function api(action,data){
     if(!j.ok){if(j.auth===false&&S.token){logout(true)}throw new Error(j.error||'Terjadi kesalahan')}return j});
 }
 function toast(m,e){AO.toast(m,e)}
+/* ===== v6.6: cache data — tampilkan data terakhir seketika, perbarui diam-diam =====
+   Data agregat/publik (ringkasan, statistik, jadwal) disimpan di perangkat.
+   Data pribadi (daftar NIK, riwayat, pengajuan) hanya di memori selama aplikasi terbuka,
+   dan semua cache dihapus saat keluar akun atau setelah ada perubahan data. */
+var apiNet=api, CMEM={}, CBG={}, CREF={};
+var CREAD={summary:'L',stats:'L',jadwal:'L',list:'M',riwayatSaya:'M',pengajuanSaya:'M'};
+var CNOCLR={me:1,ping:1,login:1,pesanerLogin:1,cek:1,cekAntrian:1,export:1};
+function cKey(a,d){return a+'|'+JSON.stringify(d||{})+'|'+((S.user&&(S.user.username||S.user.email))||'-')}
+function cGet(k,l){if(CMEM[k])return CMEM[k];if(l){try{var v=localStorage.getItem('stm_c:'+k);if(v){CMEM[k]=v;return v}}catch(e){}}return null}
+function cSet(k,v,l){CMEM[k]=v;if(l){try{localStorage.setItem('stm_c:'+k,v)}catch(e){}}}
+function cClear(){CMEM={};try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('stm_c:')===0)localStorage.removeItem(k)})}catch(e){}}
+function cBusyInput(){var a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
+function cRefresh(a,tab){clearTimeout(CREF[a]);CREF[a]=setTimeout(function(){
+  if(S.tab!==tab||cBusyInput()||($('sbg')&&$('sbg').classList.contains('open')))return;
+  if(a==='list'){if($('dl'))loadList()}else if(a==='jadwal'){if($('sv')&&typeof sJadwal==='function')sJadwal()}else render();
+ },120)}
+api=function(action,data){
+  var mode=CREAD[action];
+  if(!mode)return apiNet(action,data).then(function(j){if(!CNOCLR[action])cClear();return j});
+  var k=cKey(action,data),l=mode==='L',hit=cGet(k,l),tab=S.tab;
+  var fetchFresh=function(){CBG[k]=Date.now();return apiNet(action,data).then(function(j){var t=JSON.stringify(j),old=cGet(k,l);cSet(k,t,l);return {j:j,changed:old!==t}})};
+  if(hit){
+    if(!CBG[k]||Date.now()-CBG[k]>4000)fetchFresh().then(function(r){if(r.changed)cRefresh(action,tab)}).catch(function(){});
+    return Promise.resolve(JSON.parse(hit));
+  }
+  return fetchFresh().then(function(r){return r.j});
+};
+
 function badge(v){v=String(v||'');var c='b-wr';if(/^(valid|sudah terima|sudah terjawab|selesai|sudah ditindaklanjuti|aktif|admin|terdaftar|disetujui)/i.test(v))c='b-ok';else if(/^(tidak|nonaktif|ditolak)/i.test(v))c='b-bd';else if(/^(karyawan|non dtks|warga)/i.test(v))c='b-in';return v?'<span class="badge '+c+'">'+E(v)+'</span>':''}
 function busy(btn,on){if(btn){btn.disabled=on;btn.dataset.t=btn.dataset.t||btn.textContent;btn.textContent=on?'Memproses…':btn.dataset.t}}
 function loading(){$('view').innerHTML='<div class="card empty">Memuat…</div>'}
@@ -232,5 +260,6 @@ function syncSession(){var pu=pesU();
 function refreshMe(){if(!S.token||!base())return;api('me').then(function(j){var old=S.user&&S.user.role;S.user=j.user;saveSession({token:S.token,user:j.user});
   if(old!==j.user.role){toast('Peran akun diperbarui: '+j.user.role);render()}}).catch(function(){})}
 try{AO.onSessionChange(function(){syncSession();render()})}catch(e){}
+(function(){var lo=logout,sl=silentLogout;logout=function(x){cClear();return lo(x)};silentLogout=function(){cClear();return sl()}})();
 syncSession();render();refreshMe();
 </script></body></html>

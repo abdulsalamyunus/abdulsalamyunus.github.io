@@ -2,11 +2,9 @@
  * Secara ketat mengecualikan scope /apps/pesaner/ agar tidak bentrok
  * dengan Service Worker & FCM Push milik Pesaner.
  */
-const OS_CACHE_NAME = 'andu-os-shell-v6.1.1';
+const OS_CACHE_NAME = 'andu-os-shell-v6.7.0';
 const OS_ASSETS = [
   '/',
-  '/css/os-shell.css',
-  '/js/os-shell.js',
   '/manifest.webmanifest'
 ];
 

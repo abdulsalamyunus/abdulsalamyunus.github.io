@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../../assets/piner/piner-loader.css"/>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+<script src="../../assets/call-state.js?v=6.7.0"></script>
 <style>
   :root {
     --ac: #22c55e;
@@ -280,6 +281,7 @@
     box-shadow: 0 12px 30px rgba(0,0,0,.45);
   }
 </style>
+<script>document.addEventListener('DOMContentLoaded',function(){if(window.parent!==window){try{window.parent.postMessage({source:'andu-app',type:'app-ready'},location.origin);}catch(e){}}},{once:true});</script>
 </head>
 <body>
 <div class="wrap">
@@ -904,7 +906,7 @@
   let peer = null;
   let myPeerId = '';
   let myShortId = '';
-  let callState = 'idle'; // 'idle' | 'calling' | 'ringing_in' | 'connected'
+  let callState = 'idle'; // 'idle' | 'calling' | 'ringing_in' | 'connecting' | 'connected'
   let callWithVideo = false;
   let facingMode = 'user';
   let currentPeerLabel = '';
@@ -921,6 +923,80 @@
   let cachePollIv = null;
   let pushSentForCall = false;
   let callSec = 0;
+  let ringTm = null;
+  let ringPollIv = null;
+  let answerTm = null;
+  let peerRetryTm = null;
+
+  function stopRingWatch() {
+    clearTimeout(ringTm); ringTm = null;
+    clearInterval(ringPollIv); ringPollIv = null;
+  }
+  async function fetchPendingCall(username) {
+    const u = new URLSearchParams({ action: 'getPendingCall', username, _: Date.now() });
+    const r = await fetch(PESANER_API + '?' + u.toString(), { redirect: 'follow', cache: 'no-store' });
+    return r.json();
+  }
+  function endIncomingAsMissed(msg) {
+    const caller = currentPeerLabel;
+    window.logCall('Tak Terjawab', '@' + caller);
+    notifyParent({ type: 'missed-call', caller });
+    cleanupAllCallState(msg || `Panggilan tak terjawab dari @${caller}`, false);
+  }
+  // Dering dibatasi 45 detik dan berhenti begitu server menyatakan panggilan sudah selesai
+  function startRingWatch() {
+    stopRingWatch();
+    const cid = activeCallId;
+    ringTm = setTimeout(() => { if (callState === 'ringing_in' && activeCallId === cid) endIncomingAsMissed(); }, 45000);
+    ringPollIv = setInterval(async () => {
+      try {
+        const j = await fetchPendingCall(resolveOwnShortId());
+        if (callState !== 'ringing_in' || activeCallId !== cid) return;
+        const c = j && j.success && j.call;
+        if (c && c.callId === cid && /^(cancel|cancelled|rejected|ended|missed|expired)$/.test(c.status)) endIncomingAsMissed();
+      } catch (e) {}
+    }, 3000);
+  }
+  // Kirim penolakan dalam dua bentuk: bentuk aplikasi, dan bentuk yang dipakai tombol Tolak di notifikasi
+  function sendReject(caller, isVideo, callId) {
+    sendWebCallSignal(caller, isVideo, 'reject', callId);
+    sendWebCallSignal(resolveOwnShortId(), isVideo, 'reject', callId, caller);
+  }
+
+  // ===== Server ICE (STUN + TURN) =====
+  // Isi dengan alamat Cloudflare Worker (tools/turn-worker). Kosong = hanya STUN.
+  const TURN_ENDPOINT = 'https://andu-turn.andhuvatamourgana.workers.dev/';
+  const ICE_SERVERS = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+  const STUN_ONLY = ICE_SERVERS.slice();
+  let iceExpiry = 0;
+  let iceJob = null;
+  function ensureIce() {
+    if (!TURN_ENDPOINT || Date.now() < iceExpiry) return Promise.resolve();
+    if (!iceJob) {
+      iceJob = (async () => {
+        const ctl = new AbortController();
+        const tm = setTimeout(() => ctl.abort(), 4000);
+        try {
+          const res = await fetch(TURN_ENDPOINT, { signal: ctl.signal, cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const list = [].concat((await res.json()).iceServers || [])
+            // port 53 diblokir browser dan hanya memperlambat penyambungan
+            .map(x => Object.assign({}, x, { urls: [].concat(x.urls).filter(u => !/:53(\?|$)/.test(u)) }))
+            .filter(x => x.urls.length);
+          if (!list.length) throw new Error('kosong');
+          // diubah di tempat agar koneksi PeerJS berikutnya memakai daftar baru
+          ICE_SERVERS.splice(0, ICE_SERVERS.length, ...STUN_ONLY, ...list);
+          iceExpiry = Date.now() + 3 * 3600000;
+        } catch (e) {
+          console.warn('[Telepon] TURN tidak tersedia, memakai STUN:', e.message);
+        } finally {
+          clearTimeout(tm);
+          iceJob = null;
+        }
+      })();
+    }
+    return iceJob;
+  }
 
   function resolveOwnShortId() {
     try {
@@ -951,9 +1027,9 @@
     }
   }
 
-  async function sendWebCallSignal(toUsername, withVideo, eventType, callId) {
+  async function sendWebCallSignal(toUsername, withVideo, eventType, callId, fromUsername) {
     const targetClean = String(toUsername || '').trim().toLowerCase().replace(/^@/, '');
-    const fromClean = String(myShortId || resolveOwnShortId() || '').trim().toLowerCase().replace(/^@/, '');
+    const fromClean = String(fromUsername || myShortId || resolveOwnShortId() || '').trim().toLowerCase().replace(/^@/, '');
     if (!targetClean || !fromClean) return { pushSent: false };
     if (eventType !== 'test' && targetClean === fromClean) return { pushSent: false };
     const payload = {
@@ -1008,6 +1084,8 @@
     clearTimeout(connectTm);
     clearInterval(retryIv); retryIv = null;
     clearInterval(cachePollIv); cachePollIv = null;
+    stopRingWatch();
+    clearTimeout(answerTm); answerTm = null;
     callSec = 0;
 
     const tick = () => {
@@ -1048,6 +1126,9 @@
     clearTimeout(connectTm); connectTm = null;
     clearInterval(retryIv); retryIv = null;
     clearInterval(cachePollIv); cachePollIv = null;
+    stopRingWatch();
+    clearTimeout(answerTm); answerTm = null;
+    if (activeCallId) window.AnduCalls.done(activeCallId, currentPeerLabel);
     pendingAccept = false;
     pushSentForCall = false;
     activeCallId = '';
@@ -1101,8 +1182,9 @@
     });
   }
 
-  function triggerIncomingRing(from, isVid, callId, callerName) {
+  function triggerIncomingRing(from, isVid, callId, callerName, sentAt) {
     if (callState !== 'idle') return;
+    if (window.AnduCalls.isDead(callId, String(from || '').replace(/^@/, ''), sentAt)) return;
     callState = 'ringing_in';
     callWithVideo = !!isVid;
     currentPeerLabel = String(from || '').replace(/^@/, '');
@@ -1113,6 +1195,8 @@
     document.getElementById('ringCallerName').textContent = disp;
     document.getElementById('ringModal').classList.add('show');
     startRingtone();
+    startRingWatch();
+    ensureIce();
     notifyParent({ type: 'incoming-call', caller: currentPeerLabel, callerName: disp, video: callWithVideo, callId: activeCallId });
   }
 
@@ -1124,6 +1208,14 @@
       const from = msg.from || toShortId(conn.peer);
 
       if (sig === 'ring' && !isCaller) {
+        if (callState === 'connecting' && msg.callId === activeCallId) {
+          try { conn.send({ sig: 'accepted', from: myShortId }); } catch (e) {}
+          return;
+        }
+        if (callState === 'idle' && window.AnduCalls.wasRejected(msg.callId)) {
+          try { conn.send({ sig: 'rejected', from: myShortId }); } catch (e) {}
+          return;
+        }
         if (callState !== 'idle' && activeCallId && msg.callId && activeCallId !== msg.callId) {
           try { conn.send({ sig: 'busy', from: myShortId }); } catch (e) {}
           setTimeout(() => { try { conn.close(); } catch (e) {} }, 150);
@@ -1154,11 +1246,7 @@
         setCallHudUI(`Menyambungkan suara @${currentPeerLabel}…`, false);
       }
       else if (sig === 'cancelled' && !isCaller) {
-        if (callState === 'ringing_in') {
-          window.logCall('Tak Terjawab', '@' + currentPeerLabel);
-          notifyParent({ type: 'missed-call', caller: currentPeerLabel });
-          cleanupAllCallState(`Panggilan tak terjawab dari @${currentPeerLabel}`, false);
-        }
+        if (callState === 'ringing_in' || callState === 'connecting') endIncomingAsMissed();
       }
       else if (sig === 'ended') {
         if (callState !== 'idle') {
@@ -1169,10 +1257,8 @@
 
     conn.on('close', () => {
       if (sigConn !== conn) return;
-      if (callState === 'ringing_in') {
-        window.logCall('Tak Terjawab', '@' + currentPeerLabel);
-        notifyParent({ type: 'missed-call', caller: currentPeerLabel });
-        cleanupAllCallState(`Panggilan dibatalkan oleh @${currentPeerLabel}`, false);
+      if (callState === 'ringing_in' || callState === 'connecting') {
+        endIncomingAsMissed(`Panggilan dibatalkan oleh @${currentPeerLabel}`);
       } else if (callState === 'calling') {
         playRejectBeep();
         cleanupAllCallState(`@${currentPeerLabel} menutup atau menolak panggilan`, true);
@@ -1189,7 +1275,9 @@
     }
     const desiredShort = resolveOwnShortId();
     const desiredFull = PEER_PREFIX + desiredShort;
-    if (peer && !peer.destroyed && !forceRebuild && myPeerId === desiredFull) return;
+    if (peer && !peer.destroyed && !forceRebuild && peer.anduWanted === desiredFull) return;
+    clearTimeout(peerRetryTm);
+    myPeerId = '';
     if (peer && !peer.destroyed) { try { peer.destroy(); } catch (e) {} }
 
     myShortId = desiredShort;
@@ -1198,14 +1286,13 @@
 
     peer = new window.Peer(desiredFull, {
       debug: 0,
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' },
-          { urls: 'stun:stun3.l.google.com:19302' }
-        ]
-      }
+      config: { iceServers: ICE_SERVERS }
+    });
+
+    peer.anduWanted = desiredFull;
+    peer.on('disconnected', () => {
+      const p = peer;
+      setTimeout(() => { if (p === peer && !p.destroyed && p.disconnected) p.reconnect(); }, 1500);
     });
 
     peer.on('open', (id) => {
@@ -1234,15 +1321,10 @@
         return;
       }
       if (err && err.type === 'unavailable-id') {
-        const altShort = desiredShort + '-' + Math.floor(10 + Math.random() * 89);
-        try { peer.destroy(); } catch (e) {}
-        peer = new window.Peer(PEER_PREFIX + altShort, { debug: 0 });
-        peer.on('open', (id) => {
-          myPeerId = id;
-          myShortId = toShortId(id);
-          document.getElementById('myCallId').textContent = myShortId;
-          document.getElementById('rtcDot').className = 'dot-online';
-        });
+        // ID lama masih dipegang sesi sebelumnya: coba lagi dengan ID yang SAMA agar penelpon tetap menemukan kita
+        document.getElementById('myCallId').textContent = 'Menunggu sesi lama / tab lain…';
+        clearTimeout(peerRetryTm);
+        peerRetryTm = setTimeout(() => initPeer(true), 4000);
         return;
       }
       if (callState === 'idle') {
@@ -1254,11 +1336,13 @@
     peer.on('connection', (conn) => bindSignalConn(conn, false));
 
     peer.on('call', (call) => {
-      if (callState === 'connected' || callState === 'calling') {
+      const sameCall = call.metadata && call.metadata.callId === activeCallId;
+      if (callState === 'connected' || callState === 'calling' || (callState !== 'idle' && !sameCall && call.metadata && call.metadata.callId)) {
         try { call.close(); } catch (e) {}
         return;
       }
       incomingMediaCall = call;
+      call.on('close', () => { if (incomingMediaCall === call) incomingMediaCall = null; });
       const from = (call.metadata && call.metadata.from) || toShortId(call.peer);
       const isVid = !!(call.metadata && call.metadata.video);
       const cid = (call.metadata && call.metadata.callId) || '';
@@ -1286,6 +1370,8 @@
 
     window.hideNotice();
     facingMode = 'user';
+    await ensureIce();
+    if (callState !== 'idle') return;
     try {
       localStream = await navigator.mediaDevices.getUserMedia({
         audio: true,
@@ -1351,6 +1437,12 @@
           playRejectBeep();
           window.logCall('Ditolak Penerima', '@' + targetShort);
           cleanupAllCallState(`Panggilan ditolak oleh @${targetShort}`, true);
+        } else if (j && j.success && j.call && j.call.callId === activeCallId && j.call.status === 'accepted' && callState === 'calling') {
+          // Penerima sedang menyambung: jangan dianggap tidak dijawab
+          clearTimeout(unansweredTm);
+          stopRingback();
+          setCallHudUI(`Menyambungkan @${targetShort}…`, false);
+          if (!answerTm) answerTm = setTimeout(() => { if (callState === 'calling') cleanupAllCallState(`Gagal tersambung ke @${targetShort}`, true); }, 30000);
         }
       } catch (e) {}
     }, 2500);
@@ -1373,28 +1465,44 @@
   };
 
   window.acceptIncomingCall = async function () {
-    if (callState !== 'ringing_in') return;
+    if (callState !== 'ringing_in') return; // klik/pesan ganda diabaikan
+    callState = 'connecting';
+    const cid = activeCallId;
     stopRingtone();
+    stopRingWatch();
     document.getElementById('ringModal').classList.remove('show');
     window.hideNotice();
 
+    let stream;
     try {
-      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!callWithVideo });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!callWithVideo });
     } catch (e) {
-      sendSig({ sig: 'rejected', from: myShortId });
-      sendWebCallSignal(currentPeerLabel, callWithVideo, 'reject', activeCallId);
-      cleanupAllCallState('Gagal mengakses mikrofon/kamera perangkat Anda', true);
+      if (callState !== 'connecting' || activeCallId !== cid) return;
+      // Jangan menolak otomatis: beri kesempatan mengizinkan mikrofon lalu ketuk Terima lagi
+      callState = 'ringing_in';
+      document.getElementById('ringModal').classList.add('show');
+      showNotice('Mikrofon/kamera belum bisa diakses. Izinkan aksesnya lalu ketuk Terima lagi.', true);
+      toast('Izinkan mikrofon, lalu ketuk Terima lagi');
+      startRingWatch();
       return;
     }
+    if (callState !== 'connecting' || activeCallId !== cid) { stream.getTracks().forEach(t => t.stop()); return; }
+    await ensureIce();
+    if (callState !== 'connecting' || activeCallId !== cid) { stream.getTracks().forEach(t => t.stop()); return; }
+    localStream = stream;
+    window.AnduCalls.done(cid, currentPeerLabel, 'accept');
 
     const lv = document.getElementById('localVideo');
     if (lv && callWithVideo) lv.srcObject = localStream;
 
     sendSig({ sig: 'accepted', from: myShortId });
-    sendWebCallSignal(currentPeerLabel, callWithVideo, 'accept', activeCallId);
+    sendWebCallSignal(currentPeerLabel, callWithVideo, 'accept', cid);
     showActiveCallCard(currentPeerLabel, callWithVideo, `Menyambungkan @${currentPeerLabel}…`);
     window.logCall(callWithVideo ? 'andu Video Masuk' : 'andu Suara Masuk', '@' + currentPeerLabel);
     window.switchTab('webrtc');
+    answerTm = setTimeout(() => {
+      if (callState === 'connecting') cleanupAllCallState('Panggilan tidak tersambung — penelpon mungkin sudah menutup', true);
+    }, 30000);
 
     if (incomingMediaCall) {
       const c = incomingMediaCall;
@@ -1409,10 +1517,9 @@
   window.rejectIncomingCall = function () {
     if (callState !== 'ringing_in') return;
     const caller = currentPeerLabel;
-    const cid = activeCallId;
-    const isVid = callWithVideo;
+    window.AnduCalls.done(activeCallId, caller, 'reject');
     sendSig({ sig: 'rejected', from: myShortId });
-    sendWebCallSignal(caller, isVid, 'reject', cid);
+    sendReject(caller, callWithVideo, activeCallId);
     window.logCall('Ditolak', '@' + caller);
     cleanupAllCallState(`Anda menolak panggilan dari @${caller}`, false);
   };
@@ -1425,7 +1532,7 @@
       sendSig({ sig: 'cancelled', from: myShortId });
       if (pushSentForCall && target) sendWebCallSignal(target, isVid, 'cancel', cid);
       cleanupAllCallState('Panggilan dibatalkan', false);
-    } else if (callState === 'connected') {
+    } else if (callState === 'connected' || callState === 'connecting') {
       sendSig({ sig: 'ended', from: myShortId });
       cleanupAllCallState('Panggilan diakhiri', false);
     } else {
@@ -1488,35 +1595,40 @@
     if (!caller) return;
     document.getElementById('peerTargetInput').value = caller;
     window.switchTab('webrtc');
-    if (callState === 'ringing_in') {
-      window.acceptIncomingCall();
-      return;
-    }
-    // Tampilkan status langsung dan tunggu panggilan PeerJS masuk (max ~5 detik), atau callback otomatis
-    triggerIncomingRing(caller, !!isVideo, callId || '', callerName || caller);
-    window.acceptIncomingCall();
+    if (callState === 'idle') triggerIncomingRing(caller, !!isVideo, callId || '', callerName || caller);
+    if (callState === 'ringing_in') window.acceptIncomingCall();
+    else if (callState === 'idle') showNotice(`Panggilan dari @${caller} sudah berakhir`, true);
   }
 
   function handleParentMsg(d) {
     if (!d) return;
+    const sameCall = !d.callId || d.callId === activeCallId;
     if (d.type === 'theme') {
       document.documentElement.setAttribute('data-theme', d.osTheme || d.theme || 'dark');
       if (d.accent) document.documentElement.setAttribute('data-accent', d.accent);
       if (d.easyMode !== undefined) document.documentElement.setAttribute('data-easy', d.easyMode ? '1' : '0');
     } else if (d.type === 'accept-call') {
       if (callState === 'ringing_in') window.acceptIncomingCall();
-      else if (d.caller) handleAutoIncomingFromPush(d.caller, !!d.video, d.callId || '', d.callerName || '');
+      else if (callState === 'idle' && d.caller) handleAutoIncomingFromPush(d.caller, !!d.video, d.callId || '', d.callerName || '');
     } else if (d.type === 'reject-call') {
-      if (callState === 'ringing_in') window.rejectIncomingCall();
-      else if (d.caller) sendWebCallSignal(d.caller, !!d.video, 'reject', d.callId || '');
+      if (callState === 'ringing_in' && sameCall) window.rejectIncomingCall();
+      else if (d.caller) {
+        window.AnduCalls.done(d.callId || '', d.caller, 'reject');
+        sendReject(d.caller, !!d.video, d.callId || '');
+      }
     } else if (d.type === 'andu-call-push') {
-      if (d.callEvent === 'cancel') {
-        if (callState === 'ringing_in') cleanupAllCallState(`Panggilan tak terjawab dari @${d.caller || ''}`, false);
-      } else if (d.caller && callState === 'idle') {
-        triggerIncomingRing(d.caller, !!d.video, d.callId || '', d.callerName || '');
+      const ev = d.callEvent || 'ring';
+      if (ev === 'ring') {
+        if (d.caller && callState === 'idle') triggerIncomingRing(d.caller, !!d.video, d.callId || '', d.callerName || '', d.sentAt);
+      } else if (ev === 'cancel') {
+        window.AnduCalls.done(d.callId || '', d.caller);
+        if ((callState === 'ringing_in' || callState === 'connecting') && sameCall) endIncomingAsMissed();
+      } else if (ev === 'reject' && callState === 'calling' && sameCall) {
+        playRejectBeep();
+        cleanupAllCallState(`Panggilan ditolak oleh @${currentPeerLabel}`, true);
       }
     } else if (d.type === 'session-changed') {
-      if (callState === 'idle') initPeer(true);
+      if (callState === 'idle') initPeer(false); // hanya dibangun ulang bila akun berubah
       if (typeof window.checkCallReadiness === 'function') window.checkCallReadiness();
       if (typeof window.renderContacts === 'function') window.renderContacts();
     } else if (d.type === 'set-call-target' && d.target) {
@@ -1539,8 +1651,16 @@
   window.syncDialLinks();
   renderContacts();
   renderLogs();
-  initPeer(false);
+  // Ambil TURN lebih dulu; koneksi masuk dibuat begitu penelpon menghubungi
+  ensureIce().then(() => initPeer(false));
   window.checkCallReadiness();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !peer) return;
+    ensureIce();
+    if (peer.destroyed) initPeer(true);
+    else if (peer.disconnected) peer.reconnect();
+  });
+  notifyParent({ type: 'phone-listening' });
 
   try {
     const q = new URLSearchParams(location.search);

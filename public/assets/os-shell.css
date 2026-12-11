@@ -1366,3 +1366,34 @@ body.app-open .wallpaper-layer::before { animation-play-state: paused !important
 @media (prefers-reduced-motion: reduce) {
   .wallpaper-layer::before, .wallpaper-layer::after, .os-call-av, .app-icon, .app-window { animation: none !important; transition: none !important; }
 }
+
+
+/* ============================================================
+ * andu OS v6.2 — optimasi scroll GPU, sentuhan & mode ringan
+ * ============================================================ */
+/* Elemen yang ikut ter-scroll: tanpa blur, tetap terlihat seperti kaca */
+.glass-card, .page-nav-arrow {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.glass-card { background: rgba(20, 27, 45, 0.72); }
+html[data-theme="light"] .glass-card { background: rgba(255, 255, 255, 0.86); }
+.app-icon { contain: layout style paint; }
+a.app-item, .app-icon, .dock-item, .page-nav-arrow { touch-action: manipulation; }
+/* iframe latar: lewati layout & paint tanpa mematikan JS-nya */
+.app-embed.is-bg { content-visibility: hidden; }
+/* Hindari kilatan putih saat iframe dimuat */
+.app-embed { background-color: #0b1020; }
+html[data-theme="light"] .app-embed { background-color: #f4f6fb; }
+/* Mode ringan otomatis (RAM ≤4 GB / CPU ≤4 inti / Save-Data) */
+html[data-perf="low"] *, html[data-perf="low"] *::before, html[data-perf="low"] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-perf="low"] .status-bar, html[data-perf="low"] .dynamic-island {
+  background: rgba(15, 23, 42, 0.94) !important;
+}
+html[data-perf="low"][data-theme="light"] .status-bar { background: rgba(248, 250, 252, 0.96) !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
