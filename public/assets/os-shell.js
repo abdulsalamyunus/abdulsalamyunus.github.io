@@ -1374,22 +1374,35 @@
     }
 
     const PAGE_COUNT = 3;
-    // Tata letak halaman diatur ulang lewat JS agar tidak bergantung pada CSS lama yang masih tersimpan di cache browser
-    function layoutPages() {
-      const track = document.getElementById('pagesTrack');
-      if (!track) return;
-      track.style.width = (PAGE_COUNT * 100) + '%';
-      track.querySelectorAll('.app-page').forEach((pg) => {
-        pg.style.width = (100 / PAGE_COUNT) + '%';
-        pg.style.flex = '0 0 ' + (100 / PAGE_COUNT) + '%';
-        pg.style.minWidth = '0';
-      });
+    // Lebar halaman dihitung dari lebar viewport sebenarnya (px), tidak bergantung pada persentase CSS
+    function pageWidth() {
+      const v = document.getElementById('pagesViewport');
+      return v ? v.clientWidth : 0;
     }
-    document.addEventListener('DOMContentLoaded', layoutPages);
+    function layoutPages() {
+      const track = document.getElementById('pagesTrack'), w = pageWidth();
+      if (!track || !w) return;
+      track.style.width = (w * PAGE_COUNT) + 'px';
+      track.querySelectorAll('.app-page').forEach((pg) => {
+        pg.style.width = w + 'px';
+        pg.style.flex = '0 0 ' + w + 'px';
+        pg.style.minWidth = '0';
+        pg.style.boxSizing = 'border-box';
+      });
+      track.style.transition = 'none';
+      track.style.transform = `translateX(${-state.currentPage * w}px)`;
+      requestAnimationFrame(() => { track.style.transition = 'transform 0.44s var(--spring)'; });
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      layoutPages();
+      const v = document.getElementById('pagesViewport');
+      if (v && 'ResizeObserver' in window) new ResizeObserver(layoutPages).observe(v);
+      window.addEventListener('resize', layoutPages);
+    });
     if (document.readyState !== 'loading') layoutPages();
     function goToPage(p) {
       state.currentPage = Math.max(0, Math.min(PAGE_COUNT - 1, p));
-      document.getElementById('pagesTrack').style.transform = `translateX(-${state.currentPage * (100 / PAGE_COUNT)}%)`;
+      document.getElementById('pagesTrack').style.transform = `translateX(${-state.currentPage * pageWidth()}px)`;
       for (let i = 0; i < PAGE_COUNT; i++) {
         const d = document.getElementById('dot' + i);
         if (d) d.classList.toggle('active', state.currentPage === i);
@@ -1408,7 +1421,7 @@
         currentX = x;
         const diff = currentX - startX;
         if (Math.abs(diff) > 8) moved = true;
-        track.style.transform = `translateX(${(-state.currentPage * (100 / PAGE_COUNT)) + (diff / viewport.offsetWidth) * (100 / PAGE_COUNT)}%)`;
+        track.style.transform = `translateX(${-state.currentPage * pageWidth() + diff}px)`;
       };
       const onEnd = () => {
         if (!isDragging) return;
