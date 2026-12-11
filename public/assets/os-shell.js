@@ -1398,11 +1398,14 @@
       refreshIcons();
     }
 
+    const PAGE_COUNT = 3;
     function goToPage(p) {
-      state.currentPage = Math.max(0, Math.min(1, p));
-      document.getElementById('pagesTrack').style.transform = `translateX(-${state.currentPage * 50}%)`;
-      document.getElementById('dot0').classList.toggle('active', state.currentPage === 0);
-      document.getElementById('dot1').classList.toggle('active', state.currentPage === 1);
+      state.currentPage = Math.max(0, Math.min(PAGE_COUNT - 1, p));
+      document.getElementById('pagesTrack').style.transform = `translateX(-${state.currentPage * (100 / PAGE_COUNT)}%)`;
+      for (let i = 0; i < PAGE_COUNT; i++) {
+        const d = document.getElementById('dot' + i);
+        if (d) d.classList.toggle('active', state.currentPage === i);
+      }
     }
 
     function setupSwipeGestures() {
@@ -1417,15 +1420,15 @@
         currentX = x;
         const diff = currentX - startX;
         if (Math.abs(diff) > 8) moved = true;
-        track.style.transform = `translateX(${(-state.currentPage * 50) + (diff / viewport.offsetWidth) * 50}%)`;
+        track.style.transform = `translateX(${(-state.currentPage * (100 / PAGE_COUNT)) + (diff / viewport.offsetWidth) * (100 / PAGE_COUNT)}%)`;
       };
       const onEnd = () => {
         if (!isDragging) return;
         isDragging = false;
         track.style.transition = 'transform 0.44s var(--spring)';
         const diff = currentX - startX;
-        if (diff < -45 && state.currentPage === 0) goToPage(1);
-        else if (diff > 45 && state.currentPage === 1) goToPage(0);
+        if (diff < -45 && state.currentPage < PAGE_COUNT - 1) goToPage(state.currentPage + 1);
+        else if (diff > 45 && state.currentPage > 0) goToPage(state.currentPage - 1);
         else goToPage(state.currentPage);
         window.__wasSwiping = moved;
         setTimeout(() => { window.__wasSwiping = false; }, 80);
@@ -1451,8 +1454,8 @@
           return;
         }
         if (!state.activeApp) {
-          if (e.key === 'ArrowRight') goToPage(1);
-          if (e.key === 'ArrowLeft') goToPage(0);
+          if (e.key === 'ArrowRight') goToPage(state.currentPage + 1);
+          if (e.key === 'ArrowLeft') goToPage(state.currentPage - 1);
           return;
         }
         if (state.activeApp === 'calculator') {

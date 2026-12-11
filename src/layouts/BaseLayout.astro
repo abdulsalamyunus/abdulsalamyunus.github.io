@@ -31,6 +31,7 @@ const fullUrl = `${siteOrigin}${base}${normalizedPath}`;
 
 const page0Apps = ALL_APPS.filter((a) => a.page === 0);
 const page1Apps = ALL_APPS.filter((a) => a.page === 1);
+const page2Apps = ALL_APPS.filter((a) => a.page === 2);
 const dockApps = ALL_APPS.filter((a) => a.page === 'dock');
 
 const jsonLd = {
@@ -292,16 +293,35 @@ const jsonLd = {
                     </a>
                   ))}
                 </nav>
+
+                <!-- Page 3 -->
+                <nav class="app-page" id="appPage2" aria-label="Aplikasi Halaman 3">
+                  {page2Apps.map((app) => (
+                    <a
+                      href={`${base}${app.slug}/`}
+                      class="app-item"
+                      title={app.name}
+                      onclick={`return handleAppAnchorClick(event, '${app.id}')`}
+                    >
+                      <div class="app-icon" data-app-id={app.id} style={`background:${app.bg}`}>
+                        <i data-lucide={app.icon} size="26"></i>
+                        {app.badge && <span class="app-badge">{app.badge}</span>}
+                      </div>
+                      <span class="app-label">{app.name}</span>
+                    </a>
+                  ))}
+                </nav>
               </div>
             </div>
 
             <div class="page-controls-bar">
-              <button class="page-nav-arrow" onclick="goToPage(0)" title="Halaman 1"><i data-lucide="chevron-left" size="14"></i></button>
+              <button class="page-nav-arrow" onclick="goToPage(state.currentPage - 1)" title="Sebelumnya"><i data-lucide="chevron-left" size="14"></i></button>
               <div class="page-dots">
                 <div class="page-dot active" id="dot0" onclick="goToPage(0)"></div>
                 <div class="page-dot" id="dot1" onclick="goToPage(1)"></div>
+                <div class="page-dot" id="dot2" onclick="goToPage(2)"></div>
               </div>
-              <button class="page-nav-arrow" onclick="goToPage(1)" title="Halaman 2"><i data-lucide="chevron-right" size="14"></i></button>
+              <button class="page-nav-arrow" onclick="goToPage(state.currentPage + 1)" title="Berikutnya"><i data-lucide="chevron-right" size="14"></i></button>
             </div>
           </div>
         </div>

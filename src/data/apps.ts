@@ -20,7 +20,7 @@ export interface AppItem {
   category: AppCategory;
   shortcut?: string;
   badge?: string;
-  page: 0 | 1 | 'dock';
+  page: 0 | 1 | 2 | 'dock';
   embedPath?: string;
   embedUrl?: string;
   seoTitle: string;
@@ -377,7 +377,7 @@ export const ALL_APPS: AppItem[] = [
     icon: 'shield-check',
     bg: 'linear-gradient(135deg, #6C5CE7, #FF6B9D)',
     category: 'Produktivitas & Berkas',
-    page: 1,
+    page: 2,
     embedPath: 'apps/perlinsos/',
     seoTitle: 'Perlinsos Quest Jatisampurna — Capaian Digitalisasi Perlindungan Sosial di andu OS',
     seoDescription: 'Pantau capaian pendataan KK Perlinsos Kecamatan Jatisampurna Kota Bekasi menuju target 50%, input capaian agen, laporan kegiatan, kalender, dan peringkat langsung di andu OS.',
@@ -401,7 +401,7 @@ export const ALL_APPS: AppItem[] = [
     icon: 'calendar-check',
     bg: 'linear-gradient(135deg, #FFE600, #FF599C)',
     category: 'Produktivitas & Berkas',
-    page: 1,
+    page: 2,
     embedPath: 'apps/sijadwal/',
     seoTitle: 'SiJadwal Quest — Agenda & Disposisi Pimpinan di andu OS',
     seoDescription: 'Kelola jadwal kegiatan dan disposisi pimpinan, pengingat tanggal kosong, cetak PDF, dan kirim laporan ke WhatsApp. Offline-first di andu OS.',
@@ -424,7 +424,7 @@ export const ALL_APPS: AppItem[] = [
     icon: 'shopping-bag',
     bg: 'linear-gradient(135deg, #0d9488, #14b8a6)',
     category: 'Produktivitas & Berkas',
-    page: 1,
+    page: 2,
     embedPath: 'apps/siplokal/',
     seoTitle: 'SIPLokal — Sistem Informasi Pengusaha Lokal Kelurahan Jatiasih di andu OS',
     seoDescription: 'Sistem Informasi Pengusaha Lokal Kelurahan Jatiasih: data pelaku usaha lokal dan peta lokasi usaha, langsung di dalam andu OS.',
@@ -447,7 +447,7 @@ export const ALL_APPS: AppItem[] = [
     icon: 'clipboard-check',
     bg: 'linear-gradient(135deg, #14b8a6, #6366f1)',
     category: 'Produktivitas & Berkas',
-    page: 1,
+    page: 2,
     embedPath: 'apps/sitemantini/',
     seoTitle: 'SITEMANTINI — Verifikasi DTKS & Bansos Kelurahan Jatikarya di andu OS',
     seoDescription: 'Cek status NIK DTKS, jadwal dan antrian bansos, konsultasi, pengaduan, serta pengelolaan data verifikasi untuk petugas Kelurahan Jatikarya, Kota Bekasi.',
