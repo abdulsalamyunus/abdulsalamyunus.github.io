@@ -70,11 +70,16 @@ const jsonLd = {
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script is:inline src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
+  <script is:inline>(function(){try{var p=localStorage.getItem('andu_perf_mode')||'auto',low=p==='low';if(p==='auto'){var m=navigator.deviceMemory||0,c=navigator.hardwareConcurrency||0,sd=!!(navigator.connection&&navigator.connection.saveData);low=sd||(m>0&&m<=4)||(c>0&&c<=4);}document.documentElement.setAttribute('data-perf',low?'low':'normal');}catch(e){}})();</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" /></noscript>
+  <script is:inline defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 
   
-  <link rel="stylesheet" href={`${base}assets/os-shell.css?v=6.1.1`} />
+  <link rel="stylesheet" href={`${base}assets/os-shell.css?v=6.15.0`} />
 
 </head>
 <body>
@@ -142,6 +147,17 @@ const jsonLd = {
           <div class="nd-list" id="ndList"></div>
         </div>
 
+        <!-- Task Manager: daftar aplikasi yang masih hidup di latar belakang -->
+        <div class="ts-overlay" id="taskSwitcher" role="dialog" aria-label="Aplikasi terbuka" onclick="if(event.target===this||event.target.classList.contains('ts-list'))toggleTaskSwitcher(false)">
+          <div class="ts-head"><h3>Aplikasi terbuka</h3><span class="ts-mem" id="tsMem"></span></div>
+          <div class="ts-list" id="tsList"></div>
+          <div class="ts-note" id="tsNote"></div>
+          <div class="ts-foot">
+            <button type="button" class="ts-btn ts-btn-main" id="tsCloseAll" onclick="closeAllTasks()">Tutup semua</button>
+            <button type="button" class="ts-btn" onclick="toggleTaskSwitcher(false)">Selesai</button>
+          </div>
+        </div>
+
         <!-- Status Bar -->
         <div class="status-bar">
           <div class="sb-left">
@@ -163,6 +179,7 @@ const jsonLd = {
                 <div class="battery-icon" id="batteryIcon"><div class="battery-fill" id="batteryFill"></div><span class="bolt-icon">⚡</span></div>
               </div>
             </div>
+            <button class="notif-bell-btn" id="tsBtn" type="button" onclick="toggleTaskSwitcher()" title="Aplikasi terbuka (Task Manager)" aria-label="Aplikasi terbuka"><i data-lucide="layers" size="15"></i><span class="notif-count-badge ts-badge hidden" id="tsBadge">0</span></button>
             <button class="notif-bell-btn" onclick="toggleNotifDrawer()" title="Pusat Notifikasi"><i data-lucide="bell" size="15"></i><span class="notif-count-badge hidden" id="notifBadge">0</span></button>
           </div>
         </div>
@@ -385,7 +402,8 @@ const jsonLd = {
 
   
   <script is:inline id="anduBootData" type="application/json" set:html={JSON.stringify({ ALL_APPS, base, initialAppId })}></script>
-  <script is:inline defer src={`${base}assets/os-shell.js?v=6.1.1`}></script>
+  <script is:inline defer src={`${base}assets/call-state.js?v=6.7.0`}></script>
+  <script is:inline defer src={`${base}assets/os-shell.js?v=6.13.0`}></script>
 
   <!-- Full-Screen Global Incoming Call Overlay (tampil di Beranda & semua menu andu OS) -->
   <div class="os-call-overlay" id="osCallOverlay" role="alertdialog" aria-modal="true" aria-live="assertive" aria-label="Panggilan Masuk andu OS">

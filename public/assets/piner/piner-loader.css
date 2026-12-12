@@ -54,3 +54,22 @@
 @media (prefers-reduced-motion:reduce){
   .piner-loader,.piner-loader::before,.piner-loader::after{animation:none}
 }
+
+
+/* ===== v6.14: pil "Memuat…" bersama (PinerBusy) + mode ringan ===== */
+.piner-busy{
+  position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:2147483000;
+  display:flex;align-items:center;gap:8px;padding:6px 16px 6px 10px;border-radius:99px;
+  background:rgba(15,19,32,.92);color:#fff;font:600 12.5px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);
+  transform:translate(-50%,14px);opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s;
+}
+.piner-busy.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}
+.piner-busy:not(.on) .piner-loader{animation:none}
+html[data-theme="light"] .piner-busy{background:rgba(255,255,255,.96);color:#0f172a;border-color:rgba(15,23,42,.12)}
+/* HP ringan: cukup satu animasi, tanpa lapisan mata/pipi */
+html[data-perf="low"] .piner-loader{will-change:auto;animation:pl-bob .7s ease-in-out infinite alternate}
+html[data-perf="low"] .piner-loader::before,html[data-perf="low"] .piner-loader::after{display:none}
+/* hemat baterai saat aplikasi tidak terlihat */
+html.paused .piner-loader,html.paused .piner-loader::before,html.paused .piner-loader::after{animation-play-state:paused}

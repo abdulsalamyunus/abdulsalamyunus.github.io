@@ -1,5 +1,5 @@
 /* Pesaner + andu OS — Service Worker (v5.1: Ultra-Reliable Incoming Call Push + Chat Push) */
-const VERSION = 'pesaner-v5.1';
+const VERSION = 'pesaner-v5.5';
 const PESANER_API = 'https://script.google.com/macros/s/AKfycbyohmBDHfhqdb7Vc8GXp49q0MXzL8eI0LJSZ9eogoRQmHCqGU95bAEBxpPSUx9MhY02/exec';
 const PHONE_BUS_NAME = 'andu-phone-bus-v5';
 const APP_PATHS = ['/apps/pesaner/', '/apps/pesaner/index.html'];
@@ -52,7 +52,7 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname.indexOf('script.google.com') !== -1 || url.hostname.indexOf('googleusercontent.com') !== -1) return;
 
   const isApp = APP_PATHS.indexOf(url.pathname) !== -1;
-  const isOwnAsset = url.origin === self.location.origin && (url.pathname.indexOf('/apps/pesaner/icons/') === 0);
+  const isOwnAsset = url.origin === self.location.origin && (url.pathname.indexOf('/apps/pesaner/icons/') === 0 || url.pathname.indexOf('/apps/pesaner/assets/') === 0);
   const isCdn = CDN_HOSTS.indexOf(url.hostname) !== -1;
   if (!(isApp || isOwnAsset || isCdn)) return;
 
@@ -95,9 +95,14 @@ self.addEventListener('notificationclick', (event) => {
 
     event.waitUntil((async () => {
       const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      // Hanya jendela OS tingkat atas; iframe aplikasi tidak bisa dipakai membuka layar
       const osWin = wins.find(c => {
-        try { return new URL(c.url).pathname.indexOf('/apps/') === -1; } catch (e) { return false; }
-      }) || wins[0];
+        try { return c.frameType !== 'nested' && new URL(c.url).pathname.indexOf('/apps/') === -1; } catch (e) { return false; }
+      });
+      const focusOs = async () => {
+        if (!osWin || !('focus' in osWin)) return false;
+        try { await osWin.focus(); return true; } catch (e) { return false; }
+      };
 
       // Aksi TOLAK langsung dari notifikasi (bekerja bahkan jika OS sedang tutup!)
       if (action === 'reject') {
@@ -125,8 +130,7 @@ self.addEventListener('notificationclick', (event) => {
 
       // Notifikasi Tak Terjawab / Tes Push -> langsung buka /telepon/
       if (isMissedOrTest) {
-        if (osWin && 'focus' in osWin) {
-          await osWin.focus();
+        if (await focusOs()) {
           const msg = { type: 'andu-open-telepon', caller: data.callEvent === 'missed' ? caller : '' };
           broadcastPhone(msg);
           try { osWin.postMessage(msg); } catch (e) {}
@@ -147,8 +151,13 @@ self.addEventListener('notificationclick', (event) => {
         video: isVideo
       };
 
-      if (osWin && 'focus' in osWin) {
-        await osWin.focus();
+      // Notifikasi lama yang baru diketuk: jangan mencoba menerima panggilan yang sudah lewat
+      if (data.sentAt && Date.now() - data.sentAt > 60000) {
+        if (!(await focusOs())) await self.clients.openWindow('/telepon/');
+        return;
+      }
+
+      if (await focusOs()) {
         // Kirim berulang singkat untuk antisipasi tab HP yang baru bangun dari freeze
         broadcastPhone(acceptPayload);
         try { osWin.postMessage(acceptPayload); } catch (e) {}
@@ -239,6 +248,20 @@ self.addEventListener('push', (event) => {
         return;
       }
 
+      // Kabar terima/tolak BUKAN panggilan baru: teruskan saja, jangan berdering
+      if (callEvent !== 'ring') {
+        const msg = { type: 'andu-call-push', callEvent, callId, caller, toUsername, callerName, video: isVideo };
+        broadcastPhone(msg);
+        wins.forEach(c => { try { c.postMessage(msg); } catch (e) {} });
+        if (!wins.some(c => c.visibilityState === 'visible')) {
+          // Browser mewajibkan notifikasi untuk tiap push: tampilkan senyap lalu langsung tutup
+          const tag = 'andu-status-' + callId;
+          await self.registration.showNotification('Telepon andu', { tag, silent: true, icon: '/icons/os-192.png' });
+          (await self.registration.getNotifications({ tag })).forEach(item => item.close());
+        }
+        return;
+      }
+
       // Panggilan aktif: siarkan ke semua tab OS via BroadcastChannel + postMessage
       const ringMsg = { type: 'andu-call-push', callEvent: 'ring', callId, caller, toUsername, callerName, video: isVideo, sentAt };
       broadcastPhone(ringMsg);
@@ -269,7 +292,8 @@ self.addEventListener('push', (event) => {
               toUsername,
               callerName,
               video: isVideo ? '1' : '0',
-              callEvent: 'ring'
+              callEvent: 'ring',
+              sentAt: sentAt || Date.now()
             }
           }
         );
@@ -285,6 +309,9 @@ self.addEventListener('push', (event) => {
 
   event.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    // v5.3: beri tahu halaman Pesaner yang terbuka agar langsung mengambil pesan baru (tanpa menunggu polling)
+    const pingMsg = { type: 'pesaner-chat-push', chatKey: d.chatKey || '', chatType: d.chatType || 'personal', tab: d.tab || 'chat', ts: Date.now() };
+    if (d.chatKey) wins.forEach(c => { try { c.postMessage(pingMsg); } catch (e) {} });
     if (wins.some(c => c.visibilityState === 'visible' && c.focused)) return;
 
     await self.registration.showNotification(title, {

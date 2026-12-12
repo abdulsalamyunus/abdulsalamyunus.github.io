@@ -15,23 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,600,1,0" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['Epilogue', 'sans-serif'],
-            sans: ['Plus Jakarta Sans', 'sans-serif'],
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- html2pdf untuk Export PDF -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link rel="stylesheet" href="/apps/sijadwal/sijadwal.css">
 
   <style>
     :root {
@@ -162,6 +146,23 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
       #andu-topbar { display: none !important; }
   </style>
+<script>document.addEventListener('DOMContentLoaded',function(){if(window.parent!==window){try{window.parent.postMessage({source:'andu-app',type:'app-ready'},location.origin);}catch(e){}}},{once:true});</script>
+<script>
+    /* v6.2: html2pdf (~900 KB) baru diunduh saat tombol Export PDF ditekan */
+    function loadHtml2Pdf(){
+      if (window.html2pdf) return Promise.resolve(window.html2pdf);
+      if (!window.__h2pP) window.__h2pP = new Promise(function(res, rej){
+        var sc = document.createElement('script');
+        sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+        sc.onload = function(){ res(window.html2pdf); };
+        sc.onerror = function(){ window.__h2pP = null; rej(new Error('html2pdf gagal dimuat')); };
+        document.head.appendChild(sc);
+      });
+      return window.__h2pP;
+    }
+  </script>
+<link rel="stylesheet" href="../../assets/piner/piner-loader.css">
+<script src="../../assets/piner/piner-busy.js" defer></script>
 </head>
 <body class="min-h-screen flex flex-col">
 <!-- topbar ekosistem dinonaktifkan: aplikasi berjalan di dalam andu OS -->
@@ -1734,14 +1735,14 @@
       el.style.backgroundColor = '#FFFFFF';
       el.innerHTML = bodyHTML;
 
-      html2pdf().set({
+      (window.PinerBusy ? window.PinerBusy.wrap : function (x) { return x; })(loadHtml2Pdf().then(() => html2pdf().set({
         margin: [14, 15, 14, 15],
         filename: `Jadwal_Kegiatan_${datesLabel}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, scrollY: 0, scrollX: 0, useCORS: true },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak: { mode: ['css', 'legacy'] }
-      }).from(el).save();
+      }).from(el).save()), 'Menyiapkan PDF…').catch(() => alert('Gagal memuat modul PDF. Periksa koneksi internet lalu coba lagi.'));
 
       addXP(20, 10);
       showToast('Mengunduh file PDF rapi...');

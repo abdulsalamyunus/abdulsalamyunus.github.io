@@ -165,6 +165,7 @@
     padding: 6px 10px; border-radius: 12px; background: var(--card2); border: 1px solid var(--bd);
   }
 </style>
+<script>document.addEventListener('DOMContentLoaded',function(){if(window.parent!==window){try{window.parent.postMessage({source:'andu-app',type:'app-ready'},location.origin);}catch(e){}}},{once:true});</script>
 </head>
 <body>
 <div class="wrap">
@@ -206,7 +207,7 @@
     <div class="glass">
       <div class="stat-lbl">
         <span id="quoteName">Indeks Harga Saham Gabungan (IHSG)</span>
-        <span id="quoteSource" class="mono">Memuat live…</span>
+        <span id="quoteSource" class="mono"><span class="piner-loader pl-xs"></span> Memuat live…</span>
       </div>
       <div class="stat-val" id="quotePrice">5.357,99</div>
       <div id="quoteChange" class="sub" style="font-weight:700;">—</div>

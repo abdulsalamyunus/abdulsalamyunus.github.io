@@ -1,0 +1,60 @@
+module.exports = Object.assign({content:['./public/apps/siplokal/index.html'],plugins:[require('@tailwindcss/forms'),require('@tailwindcss/container-queries')],}, {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-variant": "#dae2fd",
+            "on-background": "#131b2e",
+            "inverse-on-surface": "#eef0ff",
+            "on-tertiary-container": "#fffbff",
+            "on-primary-fixed-variant": "#005049",
+            "on-tertiary-fixed-variant": "#653e00",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#faf8ff",
+            "on-surface-variant": "#3d4947",
+            "background": "#faf8ff",
+            "primary": "#0d9488",
+            "primary-dark": "#0f766e",
+            "error": "#ba1a1a",
+            "on-error-container": "#93000a",
+            "tertiary": "#825100",
+            "secondary": "#4e45d5",
+            "surface-container-highest": "#dae2fd",
+            "tertiary-fixed-dim": "#ffb95f",
+            "on-primary": "#ffffff",
+            "tertiary-fixed": "#ffddb8",
+            "surface-dim": "#d2d9f4",
+            "outline": "#6d7a77",
+            "on-primary-container": "#f4fffc",
+            "secondary-container": "#6860ef",
+            "error-container": "#ffdad6",
+            "on-secondary": "#ffffff",
+            "primary-fixed": "#89f5e7",
+            "primary-fixed-dim": "#6bd8cb",
+            "on-secondary-fixed": "#100069",
+            "primary-container": "#0d9488",
+            "tertiary-container": "#a36700",
+            "surface-container-high": "#e2e7ff",
+            "on-primary-fixed": "#00201d",
+            "on-secondary-fixed-variant": "#372abf",
+            "surface": "#faf8ff",
+            "secondary-fixed": "#e3dfff",
+            "on-tertiary": "#ffffff",
+            "secondary-fixed-dim": "#c3c0ff",
+            "inverse-primary": "#6bd8cb",
+            "outline-variant": "#bcc9c6",
+            "surface-tint": "#0d9488",
+            "surface-container": "#eaedff",
+            "inverse-surface": "#283044",
+            "on-secondary-container": "#fffbff",
+            "on-error": "#ffffff",
+            "on-surface": "#131b2e",
+            "surface-container-low": "#f2f3ff"
+          },
+          fontFamily: {
+            sans: ['"Inter"', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'sans-serif']
+          }
+        }
+      }
+    });

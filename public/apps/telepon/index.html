@@ -10,42 +10,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../../assets/piner/piner-loader.css"/>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+<script src="../../assets/call-state.js?v=6.7.0"></script>
 <style>
   :root {
-    --ac: #22c55e;
     --ac2: #6366f1;
-    --bg: radial-gradient(120% 80% at 15% -10%, rgba(34, 197, 94, 0.24) 0%, transparent 55%),
-          radial-gradient(95% 75% at 88% 8%, rgba(99, 102, 241, 0.22) 0%, transparent 58%),
-          linear-gradient(180deg, #060b18 0%, #0b1224 55%, #070b16 100%);
-    --card: rgba(20, 29, 52, 0.68);
-    --card2: rgba(255, 255, 255, 0.07);
-    --bd: rgba(255, 255, 255, 0.14);
-    --spec: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    --tx: #f8fafc;
-    --sub: #94a3b8;
-    --ok: #22c55e;
-    --bad: #ef4444;
-    --warn: #f59e0b;
-    --shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
-    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --bg: #0b0f14; --surf: #141a22; --surf2: #1c2430; --line: rgba(255,255,255,.08);
+    --tx: #f1f5f9; --sub: #8b98a8; --ok: #25b365; --bad: #ef4444; --warn: #f59e0b;
+    --spring: cubic-bezier(.2, .9, .3, 1.2);
   }
-  html[data-theme="oled"] {
-    --bg: radial-gradient(100% 60% at 20% 0%, rgba(34, 197, 94, 0.15) 0%, transparent 52%),
-          linear-gradient(180deg, #000000 0%, #04070f 100%);
-    --card: rgba(12, 15, 24, 0.9);
-    --card2: rgba(255, 255, 255, 0.06);
-  }
-  html[data-theme="light"] {
-    --bg: radial-gradient(120% 80% at 15% -10%, rgba(34, 197, 94, 0.18) 0%, transparent 55%),
-          linear-gradient(180deg, #f0fdf4 0%, #f8fafc 100%);
-    --card: rgba(255, 255, 255, 0.88);
-    --card2: rgba(15, 23, 42, 0.05);
-    --bd: rgba(15, 23, 42, 0.1);
-    --spec: inset 0 1px 0 rgba(255, 255, 255, 0.92);
-    --tx: #0f172a;
-    --sub: #475569;
-    --shadow: 0 14px 36px rgba(15, 23, 42, 0.09);
-  }
+  html[data-theme="light"] { --bg: #f4f6f9; --surf: #ffffff; --surf2: #eef1f5; --line: rgba(15,23,42,.09); --tx: #0f172a; --sub: #64748b; }
   html[data-accent="cobalt"]  { --ac2: #3b82f6; }
   html[data-accent="aurora"]  { --ac2: #8b5cf6; }
   html[data-accent="emerald"] { --ac2: #10b981; }
@@ -54,292 +27,225 @@
   html[data-accent="amber"]   { --ac2: #f59e0b; }
   html[data-accent="cyan"]    { --ac2: #06b6d4; }
   html[data-easy="1"] { font-size: 16px; }
-  html[data-easy="1"] .kbtn { height: 64px; }
+  html[data-easy="1"] .kbtn { height: 74px; }
 
   * { box-sizing: border-box; }
-  html, body {
-    margin: 0; min-height: 100%;
-    background: var(--bg); background-attachment: fixed;
-    color: var(--tx);
-    font: 14px/1.5 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    -webkit-tap-highlight-color: transparent;
-  }
-  body { padding-bottom: 132px; }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
-
-  .glass {
-    background: var(--card);
-    border: 1px solid var(--bd);
-    border-radius: 24px;
-    box-shadow: var(--shadow), var(--spec);
-    backdrop-filter: blur(26px) saturate(180%);
-    -webkit-backdrop-filter: blur(26px) saturate(180%);
-    padding: 15px;
-  }
-
-  .id-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    padding: 11px 14px; border-radius: 20px;
-    background: var(--card); border: 1px solid var(--bd); box-shadow: var(--spec);
-  }
-  .id-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .dot-online { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
-  .dot-offline { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--tx);
+    font: 14px/1.45 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  button { font: inherit; color: inherit; }
   .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+  .sub { font-size: 12px; color: var(--sub); }
+  .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .ic.fill { fill: currentColor; stroke: none; }
 
-  .btn {
-    border: 1px solid var(--bd); background: var(--card2); color: var(--tx);
-    border-radius: 13px; padding: 9px 14px; font: inherit; font-size: 12.5px;
-    font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex;
-    align-items: center; justify-content: center; gap: 6px; min-height: 38px;
-    transition: transform .18s var(--spring), border-color .2s, background .2s;
-  }
-  .btn:hover:not(:disabled) { border-color: var(--ac); transform: translateY(-1px); }
-  .btn:disabled { opacity: .45; cursor: default; }
-  .btn.pri { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border-color: transparent; box-shadow: 0 8px 22px rgba(34, 197, 94, 0.34); }
-  .btn.sec { background: var(--ac2); color: #fff; border-color: transparent; }
-  .btn.bad { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; border-color: transparent; }
-  .btn.sm { padding: 6px 10px; font-size: 11.5px; border-radius: 10px; min-height: 32px; }
+  /* Header */
+  .top { position: sticky; top: 0; z-index: 20; background: var(--bg); display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 14px 18px 8px; }
+  .top h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+  .top-r { display: flex; align-items: center; gap: 6px; }
+  .idchip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 999px; background: var(--surf);
+    border: 1px solid var(--line); font-size: 12px; cursor: pointer; max-width: 46vw; }
+  .idchip .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dot-online, .dot-offline { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .dot-online { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .dot-offline { background: var(--warn); }
+  .icbtn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; display: inline-grid; place-items: center;
+    cursor: pointer; color: var(--tx); text-decoration: none; flex: none; }
+  .icbtn:active { background: var(--surf2); }
+  .icbtn.green { color: var(--ok); }
 
-  .inp {
-    width: 100%; border: 1px solid var(--bd); background: var(--card2);
-    color: var(--tx); border-radius: 13px; padding: 10px 13px;
-    font: inherit; font-size: 13.5px; outline: none;
-  }
-  .inp:focus { border-color: var(--ac); }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  .pane { display: none; padding: 0 14px 12px; }
+  .pane.on { display: block; }
 
-  /* Status Banner */
-  .call-notice {
-    display: none; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 11px 14px; border-radius: 16px; font-size: 13px; font-weight: 700;
-    border: 1px solid var(--bd);
-  }
-  .call-notice.show { display: flex; }
-  .call-notice.err { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
-  .call-notice.ok  { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
-  html[data-theme="light"] .call-notice.err { color: #b91c1c; }
-  html[data-theme="light"] .call-notice.ok  { color: #15803d; }
+  /* Buttons & fields */
+  .btn { border: 1px solid var(--line); background: var(--surf2); color: var(--tx); border-radius: 999px; padding: 8px 15px;
+    font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px; min-height: 36px; }
+  .btn:active { transform: scale(.97); }
+  .btn.pri { background: var(--ok); border-color: transparent; color: #fff; }
+  .btn.bad { background: var(--bad); border-color: transparent; color: #fff; }
+  .btn.sm { padding: 5px 11px; font-size: 12px; min-height: 30px; }
+  .inp { width: 100%; border: 1px solid var(--line); background: var(--surf); color: var(--tx); border-radius: 14px; padding: 11px 14px;
+    font: inherit; font-size: 14px; outline: none; }
+  .inp:focus { border-color: var(--ac2); }
+  .card { background: var(--surf); border: 1px solid var(--line); border-radius: 20px; padding: 14px; margin-top: 12px; }
+  .card h3 { margin: 0 0 8px; font-size: 14px; }
 
   /* Keypad */
-  .dial-box { text-align: center; padding: 6px 0 10px; }
-  .dial-input {
-    width: 100%; border: 0; background: transparent; color: var(--tx);
-    text-align: center; font-family: 'JetBrains Mono', monospace;
-    font-size: clamp(24px, 6vw, 32px); font-weight: 800; letter-spacing: .04em;
-    outline: none; padding: 4px 8px;
-  }
-  .dial-sub { font-size: 12px; color: var(--ok); font-weight: 700; min-height: 18px; }
-  .keypad {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-    max-width: 360px; margin: 8px auto 14px;
-  }
-  .kbtn {
-    height: 56px; border-radius: 18px; border: 1px solid var(--bd);
-    background: var(--card2); color: var(--tx); cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    box-shadow: var(--spec);
-    transition: transform .12s var(--spring), background .15s, border-color .15s;
-  }
-  .kbtn:hover { border-color: var(--ac); background: rgba(255, 255, 255, 0.11); }
-  .kbtn:active { transform: scale(0.93); }
-  .kbtn b { font-family: 'JetBrains Mono', monospace; font-size: 20px; line-height: 1.1; }
-  .kbtn span { font-size: 9.5px; color: var(--sub); letter-spacing: .12em; font-weight: 700; margin-top: 2px; }
+  .dial-box { text-align: center; padding: 18px 0 4px; min-height: 108px; }
+  .dial-input { width: 100%; border: 0; background: transparent; color: var(--tx); text-align: center; font-size: clamp(28px, 8vw, 38px);
+    font-weight: 500; letter-spacing: .02em; outline: none; padding: 2px 8px; }
+  .dial-input::placeholder { color: transparent; }
+  .dial-sub { min-height: 20px; font-size: 13px; color: var(--ac2); font-weight: 600; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 10px; max-width: 330px; margin: 6px auto 8px; }
+  .kbtn { height: 66px; border: 0; background: transparent; border-radius: 22px; cursor: pointer; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; }
+  .kbtn:active { background: var(--surf2); }
+  .kbtn b { font-size: 30px; font-weight: 400; line-height: 1.05; }
+  .kbtn span { font-size: 10px; letter-spacing: .14em; color: var(--sub); font-weight: 600; min-height: 12px; }
+  .dial-actions { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; max-width: 330px; margin: 6px auto 0; }
+  .callbtn { width: 68px; height: 68px; border-radius: 50%; background: var(--ok); color: #fff; display: grid; place-items: center;
+    box-shadow: 0 8px 22px rgba(37,179,101,.35); text-decoration: none; }
+  .callbtn:active { transform: scale(.94); }
+  .callbtn .ic { width: 28px; height: 28px; }
+  .sidebtn { width: 48px; height: 48px; border-radius: 50%; border: 0; background: transparent; color: var(--sub); display: grid; place-items: center;
+    cursor: pointer; text-decoration: none; }
+  .sidebtn:active { background: var(--surf2); }
+  .hintlink { display: block; margin: 14px auto 0; background: none; border: 0; color: var(--ac2); font-weight: 600; font-size: 13px; cursor: pointer; }
 
-  .action-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; }
+  /* Lists */
+  .searchbar { display: flex; align-items: center; gap: 4px; background: var(--surf); border: 1px solid var(--line); border-radius: 999px; padding: 2px 4px 2px 14px; margin: 4px 0 10px; }
+  .searchbar input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--tx); font: inherit; font-size: 14px; outline: none; padding: 10px 6px; }
+  .sec { font-size: 12px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: .06em; margin: 14px 6px 6px; }
+  .list { background: var(--surf); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .row:last-child { border-bottom: 0; }
+  .av { width: 44px; height: 44px; border-radius: 50%; flex: none; color: #fff; font-weight: 700; font-size: 17px; display: grid; place-items: center; }
+  .rmain { flex: 1; min-width: 0; }
+  .rname { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rname.miss { color: var(--bad); }
+  .rsub { font-size: 12.5px; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+  .dir { font-weight: 800; }
+  .dir.in { color: var(--ok); } .dir.out { color: var(--ac2); } .dir.miss { color: var(--bad); }
+  .rexp { display: none; width: 100%; gap: 6px; flex-wrap: wrap; padding: 2px 0 4px 56px; }
+  .row.open .rexp { display: flex; }
+  .empty { text-align: center; color: var(--sub); padding: 34px 16px; font-size: 13px; }
+  .hdr-row { display: flex; align-items: center; justify-content: space-between; margin: 4px 6px 8px; }
+  .hdr-row h2 { margin: 0; font-size: 18px; }
+  .textbtn { background: none; border: 0; color: var(--ac2); font-weight: 600; font-size: 13px; cursor: pointer; padding: 6px; }
 
-  /* Voice Call Stage + Live Audio Visualizer */
-  .voice-stage {
-    display: none; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 24px 16px 18px; border-radius: 22px;
-    background: radial-gradient(90% 80% at 50% 15%, rgba(34, 197, 94, 0.24), transparent 65%),
-                radial-gradient(80% 70% at 85% 90%, rgba(99, 102, 241, 0.22), transparent 65%),
-                rgba(4, 9, 22, 0.6);
-    border: 1px solid var(--bd);
-  }
-  .voice-stage.show { display: flex; }
-  .voice-av {
-    width: 82px; height: 82px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--ok), var(--ac2));
-    color: #fff; font-size: 32px; font-weight: 800;
-    display: grid; place-items: center; margin-bottom: 12px;
-    box-shadow: 0 12px 30px rgba(34, 197, 94, 0.35);
-  }
-  .voice-av.ringing { animation: ringPulse 1.5s infinite; }
-  .voice-name { font-size: 21px; font-weight: 800; margin: 0 0 6px; }
-  .voice-badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
-    background: var(--card2); border: 1px solid var(--bd); color: var(--ok);
-  }
-  .voice-badge.wait { color: var(--warn); }
-  .viz-bars {
-    display: flex; align-items: flex-end; justify-content: center; gap: 4px;
-    height: 22px; margin-top: 12px;
-  }
-  .viz-bars span {
-    width: 4px; height: 6px; border-radius: 999px;
-    background: linear-gradient(180deg, #86efac, #22c55e);
-    transition: height 0.08s ease;
-  }
-
-  /* Video Call Stage */
-  .video-stage {
-    position: relative; width: 100%; aspect-ratio: 16/10; min-height: 230px;
-    border-radius: 20px; overflow: hidden; background: #030712;
-    border: 1px solid var(--bd); display: none;
-  }
-  .video-stage.show { display: block; }
-  #remoteVideo { width: 100%; height: 100%; object-fit: cover; }
-  #localVideo {
-    position: absolute; right: 12px; bottom: 12px; width: 120px; aspect-ratio: 4/3;
-    border-radius: 14px; object-fit: cover; border: 2px solid rgba(255, 255, 255, 0.35);
-    background: #0f172a; transform: scaleX(-1);
-  }
-  .call-hud {
-    position: absolute; left: 12px; top: 12px; right: 12px;
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 7px 12px; border-radius: 999px;
-    background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(12px);
-    color: #fff; font-size: 12px; font-weight: 700;
-  }
-
-  /* Incoming Call Modal inside Telepon */
-  .ring-modal {
-    position: fixed; inset: 0; z-index: 90;
-    background: rgba(2, 6, 23, 0.86); backdrop-filter: blur(20px);
-    display: none; align-items: center; justify-content: center; padding: 18px;
-  }
-  .ring-modal.show { display: flex; }
-  .ring-card {
-    width: 100%; max-width: 370px; border-radius: 30px; padding: 26px 20px;
-    background: var(--card); border: 1px solid var(--bd); text-align: center;
-    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6), var(--spec);
-  }
-  .ring-avatar {
-    width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 12px;
-    background: linear-gradient(135deg, var(--ok), var(--ac2));
-    display: grid; place-items: center; font-size: 32px; color: #fff;
-    animation: ringPulse 1.4s infinite;
-  }
-  @keyframes ringPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.55); } 70% { box-shadow: 0 0 0 22px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
-
-  /* Readiness Card (Newbie-Friendly Windows 11 + HP Push Status) */
-  .ready-card {
-    margin-top: 12px; padding: 12px 14px; border-radius: 18px;
-    background: var(--card2); border: 1px solid var(--bd);
-  }
-  .ready-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 8px; margin-top: 8px;
-  }
-  .ready-pill {
-    padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,0.16);
-    border: 1px solid var(--bd); font-size: 12px;
-  }
+  /* Settings / readiness */
+  .back { background: none; border: 0; color: var(--ac2); font-weight: 600; font-size: 14px; cursor: pointer; padding: 8px 4px; }
+  .ready-card { margin-top: 10px; }
+  .ready-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+  .ready-pill { padding: 9px 11px; border-radius: 14px; background: var(--surf2); font-size: 12px; }
   .ready-pill b { display: block; font-size: 12.5px; margin-top: 2px; }
-  .win-guide {
-    margin-top: 10px; padding: 10px 12px; border-radius: 14px;
-    background: rgba(99, 102, 241, 0.14); border: 1px solid rgba(99, 102, 241, 0.34);
-    font-size: 12px; line-height: 1.55;
-  }
+  .win-guide { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(99,102,241,.14); font-size: 12px; line-height: 1.55; }
 
-  .list-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 10px 12px; border-radius: 16px; background: var(--card2);
-    border: 1px solid var(--bd); margin-top: 8px;
-  }
-  .av {
-    width: 38px; height: 38px; border-radius: 12px; flex: none;
-    background: linear-gradient(135deg, var(--ac2), var(--ok));
-    color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 14px;
-  }
-  .sub { font-size: 12px; color: var(--sub); }
+  /* Bottom tabs */
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: center; background: var(--bg);
+    border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .tabbar-in { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 560px; }
+  .tab { border: 0; background: none; color: var(--sub); padding: 9px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 11.5px; font-weight: 600; cursor: pointer; position: relative; }
+  .tab.on { color: var(--ac2); }
+  .tab.on::after { content: ''; position: absolute; top: 0; width: 34px; height: 3px; border-radius: 0 0 4px 4px; background: var(--ac2); }
 
-  .nav-pill {
-    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
-    transform: translateX(-50%); z-index: 40;
-    width: min(440px, calc(100% - 24px));
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-    padding: 5px; border-radius: 999px;
-    background: var(--card); border: 1px solid var(--bd);
-    box-shadow: var(--shadow), var(--spec);
-    backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%);
-  }
-  .nbtn {
-    border: 0; background: transparent; color: var(--sub);
-    border-radius: 999px; padding: 7px 4px; font: inherit; font-size: 11px;
-    font-weight: 700; cursor: pointer; transition: all .18s var(--spring);
-  }
-  .nbtn.on { background: rgba(34, 197, 94, 0.2); color: var(--ok); box-shadow: var(--spec); }
-  .tab-pane { display: none; }
-  .tab-pane.on { display: block; }
-  .toast {
-    position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 99;
-    background: #0f172a; color: #fff; border: 1px solid rgba(255,255,255,.16);
-    padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
-    box-shadow: 0 12px 30px rgba(0,0,0,.45);
-  }
+  /* Notice + toast */
+  .call-notice { display: none; position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+    max-width: 536px; margin: 0 auto; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-radius: 16px;
+    background: var(--surf2); border: 1px solid var(--line); font-size: 13px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .call-notice.show { display: flex; }
+  .call-notice.err { border-color: rgba(239,68,68,.55); }
+  .call-notice.ok { border-color: rgba(37,179,101,.55); }
+  .toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 120; background: #0f172a; color: #fff;
+    padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,.45); max-width: 92vw; text-align: center; }
+
+  /* Sheet (tambah kontak) */
+  .sheet-bg { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.55); display: none; align-items: flex-end; justify-content: center; }
+  .sheet-bg.show { display: flex; }
+  .sheet { width: 100%; max-width: 560px; background: var(--surf); border-radius: 26px 26px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    display: flex; flex-direction: column; gap: 10px; }
+  .sheet h3 { margin: 0 0 2px; font-size: 17px; }
+
+  /* Layar panggilan (selalu gelap, seperti WhatsApp) */
+  .cbtn { width: 66px; height: 66px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; color: #fff; position: relative; }
+  .cbtn .ic { width: 28px; height: 28px; }
+  .cbtn:active { transform: scale(.93); }
+  .cbtn.red { background: #e5173f; } .cbtn.green { background: #1fae5a; } .cbtn.dark { background: rgba(255,255,255,.12); } .cbtn.white { background: #fff; color: #111; }
+  .cbtn.off { background: #fff; color: #111; }
+  .cbtn .slash { display: none; position: absolute; } .cbtn.off .slash { display: block; }
+  .cbtn .rot { transform: rotate(135deg); }
+  .cs-panel .cbtn { width: 58px; height: 58px; }
+  .cs-ctl, .rm-act { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12.5px; color: rgba(255,255,255,.85); }
+
+  .call-screen { position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column; color: #fff;
+    background: radial-gradient(120% 70% at 50% 0%, #17313a 0%, #0b141a 60%); padding-top: env(safe-area-inset-top, 0px); }
+  .cs-top { position: relative; z-index: 3; text-align: center; padding: 34px 20px 8px; }
+  .cs-name { font-size: 26px; font-weight: 600; text-shadow: 0 1px 8px rgba(0,0,0,.4); }
+  .cs-status { margin-top: 4px; font-size: 15px; color: rgba(255,255,255,.78); min-height: 22px; text-shadow: 0 1px 6px rgba(0,0,0,.4); }
+  .cs-status.wait { opacity: .9; }
+  .voice-stage { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+  .voice-stage.show { display: flex; }
+  .voice-av { width: 168px; height: 168px; border-radius: 50%; display: grid; place-items: center; font-size: 66px; font-weight: 600; color: #fff;
+    background: #4b6a78; }
+  .voice-av.ringing { animation: ringPulse 1.6s infinite; }
+  .viz-bars { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 22px; }
+  .viz-bars span { width: 4px; height: 6px; border-radius: 999px; background: rgba(255,255,255,.7); transition: height .08s ease; }
+  .video-stage { display: none; position: absolute; inset: 0; z-index: 1; background: #000; }
+  .video-stage.show { display: block; }
+  .video-stage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, transparent 28%, transparent 62%, rgba(0,0,0,.6) 100%); pointer-events: none; }
+  #remoteVideo { width: 100%; height: 100%; object-fit: cover; }
+  #localVideo { position: absolute; right: 14px; bottom: 214px; z-index: 4; width: 26vw; max-width: 120px; aspect-ratio: 3/4; object-fit: cover;
+    border-radius: 16px; border: 2px solid rgba(255,255,255,.4); background: #111; transform: scaleX(-1); }
+  .cs-panel { position: relative; z-index: 3; margin: 0 12px calc(14px + env(safe-area-inset-bottom, 0px)); padding: 22px 12px 20px; border-radius: 34px;
+    background: rgba(20,28,34,.82); border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    display: flex; justify-content: space-evenly; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+  .cs-ended { display: none; position: relative; z-index: 3; margin: 0 12px calc(30px + env(safe-area-inset-bottom, 0px)); justify-content: space-around; align-items: flex-start; }
+  .call-screen.ended .cs-panel { display: none; }
+  .call-screen.ended .cs-ended { display: flex; }
+  .call-screen.ended .video-stage { display: none !important; }
+  .call-screen.ended .voice-stage { display: flex !important; }
+  .call-screen.ended .viz-bars { display: none; }
+
+  .ring-modal { position: fixed; inset: 0; z-index: 90; display: none; flex-direction: column; align-items: center; justify-content: space-between; color: #fff;
+    background: radial-gradient(120% 70% at 50% 0%, #17313a 0%, #0b141a 60%); padding: calc(60px + env(safe-area-inset-top, 0px)) 24px calc(46px + env(safe-area-inset-bottom, 0px)); }
+  .ring-modal.show { display: flex; }
+  .rm-top { text-align: center; }
+  .rm-name { font-size: 30px; font-weight: 600; }
+  .rm-type { margin-top: 6px; font-size: 15px; color: rgba(255,255,255,.75); }
+  .rm-av { width: 176px; height: 176px; border-radius: 50%; display: grid; place-items: center; font-size: 70px; font-weight: 600; background: #4b6a78; animation: ringPulse 1.5s infinite; }
+  .rm-actions { width: 100%; max-width: 340px; display: flex; justify-content: space-between; }
+  .rm-actions .cbtn { width: 74px; height: 74px; }
+  .cbtn.pulse { animation: ringPulse 1.4s infinite; }
+  @keyframes ringPulse { 0% { box-shadow: 0 0 0 0 rgba(31,174,90,.55); } 70% { box-shadow: 0 0 0 24px rgba(31,174,90,0); } 100% { box-shadow: 0 0 0 0 rgba(31,174,90,0); } }
 </style>
+<script>document.addEventListener('DOMContentLoaded',function(){if(window.parent!==window){try{window.parent.postMessage({source:'andu-app',type:'app-ready'},location.origin);}catch(e){}}},{once:true});</script>
 </head>
 <body>
-<div class="wrap">
-  <!-- Live WebRTC ID Status Bar -->
-  <div class="id-bar">
-    <div class="id-left">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+  <symbol id="i-slash" viewBox="0 0 24 24"><line x1="3" y1="3" x2="21" y2="21"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="6" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="18" cy="5" r="1.8"/><circle cx="6" cy="11" r="1.8"/><circle cx="12" cy="11" r="1.8"/><circle cx="18" cy="11" r="1.8"/><circle cx="6" cy="17" r="1.8"/><circle cx="12" cy="17" r="1.8"/><circle cx="18" cy="17" r="1.8"/><circle cx="12" cy="22" r="1.5"/></g></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></symbol>
+</svg>
+
+<header class="top wrap">
+  <h1>Telepon</h1>
+  <div class="top-r">
+    <div class="idchip" onclick="copyMyCallId()" title="Ketuk untuk menyalin ID Telepon">
       <span class="dot-offline" id="rtcDot"></span>
-      <span class="sub">ID Telepon andu:</span>
-      <strong class="mono" id="myCallId">Menyiapkan…</strong>
+      <span class="mono" id="myCallId">Menyiapkan…</span>
     </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-      <button type="button" class="btn sm" onclick="copyMyCallId()">Salin ID</button>
-      <button type="button" class="btn sm sec" onclick="shareCallLink()">Bagikan Link</button>
-    </div>
+    <button type="button" class="icbtn" onclick="switchTab('settings')" aria-label="Pengaturan"><svg class="ic"><use href="#i-more"/></svg></button>
   </div>
+</header>
 
-  <!-- Clear Feedback Notice -->
-  <div class="call-notice" id="callNotice" role="status" aria-live="polite">
-    <span id="callNoticeText">—</span>
-    <button type="button" class="btn sm" onclick="hideNotice()">Tutup</button>
-  </div>
+<div class="wrap">
+  <input type="hidden" id="peerTargetInput"/>
 
-  <!-- Active WebRTC Call Card -->
-  <div class="glass" id="activeCallCard" style="display:none;">
-    <div class="voice-stage" id="voiceStage">
-      <div class="voice-av ringing" id="voiceAvatar">📞</div>
-      <h3 class="voice-name" id="voicePeerName">@lawan</h3>
-      <div class="voice-badge wait" id="voiceStatusBadge">Menghubungi…</div>
-      <div class="viz-bars" id="voiceViz" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-      </div>
-    </div>
-
-    <div class="video-stage" id="videoStage">
-      <video id="remoteVideo" autoplay playsinline></video>
-      <video id="localVideo" autoplay muted playsinline></video>
-      <div class="call-hud">
-        <span id="callPeerLabel">Menghubungi…</span>
-        <span class="mono" id="callTimer">Menunggu</span>
-      </div>
-    </div>
-
-    <audio id="remoteAudio" autoplay></audio>
-    <div class="action-row" style="margin-top:12px;">
-      <button type="button" class="btn" id="btnMute" onclick="toggleMute()">🎙️ Mute</button>
-      <button type="button" class="btn" id="btnCam" onclick="toggleCamera()" style="display:none;">📷 Kamera</button>
-      <button type="button" class="btn" id="btnFlip" onclick="flipCamera()" style="display:none;">🔄 Balik</button>
-      <button type="button" class="btn bad" onclick="endWebRtcCall()">📵 Akhiri Panggilan</button>
-    </div>
-  </div>
-
-  <!-- TAB 1: KEYPAD & REAL DIALER -->
-  <section class="glass tab-pane on" id="pane-keypad">
+  <!-- KEYPAD -->
+  <section class="pane on" id="pane-keypad">
     <div class="dial-box">
-      <input id="dialInput" class="dial-input" type="tel" value="" placeholder="Ketik nomor atau pilih kontak" oninput="syncDialLinks()" aria-label="Nomor telepon"/>
-      <div class="dial-sub" id="dialStatus">andu VoLTE HD • Nada DTMF Aktif</div>
+      <input id="dialInput" class="dial-input" type="tel" inputmode="none" autocomplete="off" value="" placeholder="." oninput="syncDialLinks()" aria-label="Nomor telepon"/>
+      <div class="dial-sub" id="dialStatus"></div>
     </div>
-
     <div class="keypad">
-      <button type="button" class="kbtn" onclick="pressDigit('1')"><b>1</b><span>&nbsp;</span></button>
+      <button type="button" class="kbtn" onclick="pressDigit('1')"><b>1</b><span></span></button>
       <button type="button" class="kbtn" onclick="pressDigit('2')"><b>2</b><span>ABC</span></button>
       <button type="button" class="kbtn" onclick="pressDigit('3')"><b>3</b><span>DEF</span></button>
       <button type="button" class="kbtn" onclick="pressDigit('4')"><b>4</b><span>GHI</span></button>
@@ -348,99 +254,138 @@
       <button type="button" class="kbtn" onclick="pressDigit('7')"><b>7</b><span>PQRS</span></button>
       <button type="button" class="kbtn" onclick="pressDigit('8')"><b>8</b><span>TUV</span></button>
       <button type="button" class="kbtn" onclick="pressDigit('9')"><b>9</b><span>WXYZ</span></button>
-      <button type="button" class="kbtn" onclick="pressDigit('*')"><b>*</b><span>&nbsp;</span></button>
+      <button type="button" class="kbtn" onclick="pressDigit('*')"><b>*</b><span></span></button>
       <button type="button" class="kbtn" onclick="pressDigit('0')"><b>0</b><span>+</span></button>
-      <button type="button" class="kbtn" onclick="pressDigit('#')"><b>#</b><span>&nbsp;</span></button>
+      <button type="button" class="kbtn" onclick="pressDigit('#')"><b>#</b><span></span></button>
     </div>
-
-    <div class="action-row">
-      <a class="btn pri" id="btnTelReal" href="#" onclick="logCall('Perangkat (tel:)')">📞 Panggil via HP (tel:)</a>
-      <a class="btn sec" id="btnWaReal" href="https://wa.me/" target="_blank" rel="noopener noreferrer" onclick="logCall('WhatsApp')">💬 WhatsApp</a>
-      <button type="button" class="btn" onclick="switchTab('webrtc')">🌐 Telepon andu (Gratis)</button>
-      <button type="button" class="btn" onclick="backspaceDigit()" title="Hapus 1 digit">⌫</button>
+    <div class="dial-actions">
+      <a class="sidebtn" id="btnWaReal" href="https://wa.me/" target="_blank" rel="noopener noreferrer" onclick="logCall('WhatsApp')" aria-label="WhatsApp"><svg class="ic"><use href="#i-chat"/></svg></a>
+      <a class="callbtn" id="btnTelReal" href="#" onclick="logCall('Perangkat (tel:)')" aria-label="Panggil"><svg class="ic"><use href="#i-phone"/></svg></a>
+      <button type="button" class="sidebtn" id="btnBackspace" onclick="backspaceDigit()" aria-label="Hapus"><svg class="ic"><use href="#i-back"/></svg></button>
     </div>
+    <button type="button" class="hintlink" onclick="switchTab('contacts');document.getElementById('cSearch').focus()">Telepon gratis sesama pengguna andu →</button>
   </section>
 
-  <!-- TAB 2: REAL WEBRTC VOICE & VIDEO CALLS + SEARCH + READINESS DIAGNOSTIC -->
-  <section class="glass tab-pane" id="pane-webrtc">
-    <h2 style="margin:0 0 4px;font-size:16px;font-weight:800;">Telepon Suara &amp; Video andu (Gratis &amp; Real-Time)</h2>
-    <p class="sub" style="margin:0 0 12px;">
-      Cari nama/username pengguna Pesaner atau ketik ID Telepon tujuan. Klik notifikasi langsung masuk ke layar Telepon ini, dan timer baru berjalan setelah diangkat.
-    </p>
+  <!-- TERBARU -->
+  <section class="pane" id="pane-logs">
+    <div class="hdr-row"><h2>Terbaru <span class="sub">(<span id="logCount">0</span>)</span></h2><button type="button" class="textbtn" onclick="clearLogs()">Bersihkan</button></div>
+    <div id="logList"></div>
+  </section>
 
-    <div style="display:flex;flex-direction:column;gap:8px;">
-      <div style="display:flex;gap:6px;">
-        <input id="peerTargetInput" class="inp mono" placeholder="Ketik username / nama Pesaner (min. 3 huruf untuk cari)…" oninput="searchPesanerCallUsers(this.value)"/>
-        <button type="button" class="btn pri" onclick="startWebRtcCall(false)">🎙️ Suara</button>
-        <button type="button" class="btn sec" onclick="startWebRtcCall(true)">📹 Video</button>
-      </div>
-      <div id="userSearchBox"></div>
+  <!-- KONTAK -->
+  <section class="pane" id="pane-contacts">
+    <div class="searchbar">
+      <svg class="ic" style="color:var(--sub)"><use href="#i-search"/></svg>
+      <input id="cSearch" placeholder="Cari kontak atau pengguna andu" oninput="onContactSearch(this.value)" autocomplete="off"/>
+      <button type="button" class="icbtn" onclick="openAddContact()" aria-label="Tambah kontak"><svg class="ic"><use href="#i-plus"/></svg></button>
     </div>
+    <div id="userSearchBox"></div>
+    <div class="sec"><span id="contactCount">0</span> kontak</div>
+    <div id="contactList"></div>
+  </section>
 
-    <!-- Newbie-Friendly Call & Push Readiness Diagnostic -->
-    <div class="ready-card" id="readinessCard">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <strong style="font-size:13px;">🛡️ Status Kesiapan Panggilan &amp; Push Notif</strong>
-        <div style="display:flex;gap:6px;">
+  <!-- PENGATURAN -->
+  <section class="pane" id="pane-settings">
+    <button type="button" class="back" onclick="switchTab('keypad')">‹ Kembali</button>
+    <div class="hdr-row"><h2>Pengaturan Telepon</h2></div>
+    <div class="card">
+      <h3>ID Telepon andu</h3>
+      <p class="sub" style="margin:0 0 10px">Bagikan ID ini agar orang lain bisa menelepon Anda gratis lewat andu OS.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn" onclick="copyMyCallId()">Salin ID</button>
+        <button type="button" class="btn" onclick="shareCallLink()">Bagikan Link</button>
+      </div>
+    </div>
+    <div class="card ready-card" id="readinessCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <h3 style="margin:0">Kesiapan Panggilan &amp; Notifikasi</h3>
+        <div style="display:flex;gap:6px">
           <button type="button" class="btn sm" onclick="checkCallReadiness()">Periksa Ulang</button>
-          <button type="button" class="btn sm sec" id="btnTestPush" onclick="triggerSelfTestPush()">🔔 Tes Push Notif</button>
+          <button type="button" class="btn sm pri" id="btnTestPush" onclick="triggerSelfTestPush()">Tes Notifikasi</button>
         </div>
       </div>
       <div class="ready-grid" id="readinessGrid"></div>
       <div id="windowsPushGuide"></div>
     </div>
-  </section>
-
-  <!-- TAB 3: CONTACTS & VCARD -->
-  <section class="glass tab-pane" id="pane-contacts">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-      <strong style="font-size:15px;">Buku Kontak (<span id="contactCount">0</span>)</strong>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="btn sm sec" id="btnPickDeviceContacts" onclick="pickDeviceContacts()" style="display:none;">📱 Kontak HP</button>
-        <button type="button" class="btn sm" onclick="exportVCard()">Ekspor .vcf</button>
-        <label class="btn sm" style="cursor:pointer;">Impor .vcf<input type="file" accept=".vcf,text/vcard" style="display:none" onchange="importVCard(this)"/></label>
+    <div class="card">
+      <h3>Kontak</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn" id="btnPickDeviceContacts" onclick="pickDeviceContacts()" style="display:none">Ambil dari kontak HP</button>
+        <button type="button" class="btn" onclick="exportVCard()">Ekspor .vcf</button>
+        <label class="btn" style="cursor:pointer">Impor .vcf<input type="file" accept=".vcf,text/vcard" style="display:none" onchange="importVCard(this)"/></label>
       </div>
     </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-      <input id="cName" class="inp" style="flex:1;min-width:130px" placeholder="Nama lengkap"/>
-      <input id="cPhone" class="inp mono" style="flex:1;min-width:130px" placeholder="Nomor HP (08xx...)"/>
-      <input id="cPeer" class="inp mono" style="flex:1;min-width:120px" placeholder="Username andu"/>
-      <button type="button" class="btn pri sm" onclick="saveNewContact()">+ Simpan</button>
-    </div>
-    <input id="cSearch" class="inp" placeholder="Cari nama atau nomor kontak…" oninput="renderContacts()"/>
-    <div id="contactList"></div>
-  </section>
-
-  <!-- TAB 4: CALL HISTORY -->
-  <section class="glass tab-pane" id="pane-logs">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <strong style="font-size:15px;">Riwayat Panggilan (<span id="logCount">0</span>)</strong>
-      <button type="button" class="btn sm" onclick="clearLogs()">Bersihkan</button>
-    </div>
-    <div id="logList"></div>
   </section>
 </div>
 
-<!-- Incoming Call Modal inside Telepon -->
-<div class="ring-modal" id="ringModal" role="dialog" aria-modal="true">
-  <div class="ring-card">
-    <div class="ring-avatar">📞</div>
-    <div class="sub" id="ringTypeLabel">Panggilan Masuk andu OS</div>
-    <h3 id="ringCallerName" style="margin:4px 0 16px;font-size:21px;">—</h3>
-    <div class="action-row">
-      <button type="button" class="btn pri" onclick="acceptIncomingCall()">✓ Terima</button>
-      <button type="button" class="btn bad" onclick="rejectIncomingCall()">✕ Tolak</button>
+<div class="call-notice" id="callNotice" role="status" aria-live="polite">
+  <span id="callNoticeText">—</span>
+  <button type="button" class="btn sm" onclick="hideNotice()">Tutup</button>
+</div>
+
+<!-- Sheet tambah kontak -->
+<div class="sheet-bg" id="addSheet" onclick="if(event.target===this)closeAddContact()">
+  <div class="sheet">
+    <h3>Kontak baru</h3>
+    <input id="cName" class="inp" placeholder="Nama lengkap" autocomplete="off"/>
+    <input id="cPhone" class="inp" type="tel" placeholder="Nomor HP (08xx…)" autocomplete="off"/>
+    <input id="cPeer" class="inp" placeholder="Username andu (opsional)" autocomplete="off"/>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+      <button type="button" class="btn" onclick="closeAddContact()">Batal</button>
+      <button type="button" class="btn pri" onclick="saveNewContact()">Simpan</button>
     </div>
   </div>
 </div>
 
-<!-- Floating Glass Navigation -->
-<nav class="nav-pill" aria-label="Menu Telepon">
-  <button type="button" class="nbtn on" data-pane="keypad" onclick="switchTab('keypad')">🔢 Keypad</button>
-  <button type="button" class="nbtn" data-pane="webrtc" onclick="switchTab('webrtc')">🌐 andu Call</button>
-  <button type="button" class="nbtn" data-pane="contacts" onclick="switchTab('contacts')">👥 Kontak</button>
-  <button type="button" class="nbtn" data-pane="logs" onclick="switchTab('logs')">🕘 Riwayat</button>
-</nav>
+<!-- Layar panggilan keluar / tersambung / selesai -->
+<div class="call-screen" id="activeCallCard">
+  <div class="video-stage" id="videoStage">
+    <video id="remoteVideo" autoplay playsinline></video>
+    <video id="localVideo" autoplay muted playsinline></video>
+    <div hidden><span id="callPeerLabel"></span><span id="callTimer"></span></div>
+  </div>
+  <div class="cs-top">
+    <div class="cs-name" id="voicePeerName">@lawan</div>
+    <div class="cs-status wait" id="voiceStatusBadge">Memanggil…</div>
+  </div>
+  <div class="voice-stage" id="voiceStage">
+    <div class="voice-av ringing" id="voiceAvatar">A</div>
+    <div class="viz-bars" id="voiceViz" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
+  <div style="flex:1" id="csSpacer"></div>
+  <audio id="remoteAudio" autoplay></audio>
+
+  <div class="cs-panel" id="csPanel">
+    <div class="cs-ctl"><button type="button" class="cbtn dark" id="btnSpk" onclick="toggleSpeaker()" aria-label="Speaker"><svg class="ic"><use href="#i-speaker"/></svg></button><span id="lblSpk">Speaker</span></div>
+    <div class="cs-ctl"><button type="button" class="cbtn dark" id="btnMute" onclick="toggleMute()" aria-label="Senyapkan"><svg class="ic"><use href="#i-mic"/></svg><svg class="ic slash"><use href="#i-slash"/></svg></button><span id="lblMute">Senyapkan</span></div>
+    <div class="cs-ctl" id="ctlCam" style="display:none"><button type="button" class="cbtn dark" id="btnCam" onclick="toggleCamera()" aria-label="Kamera"><svg class="ic"><use href="#i-video"/></svg><svg class="ic slash"><use href="#i-slash"/></svg></button><span id="lblCam">Kamera</span></div>
+    <div class="cs-ctl" id="ctlFlip" style="display:none"><button type="button" class="cbtn dark" id="btnFlip" onclick="flipCamera()" aria-label="Balik kamera"><svg class="ic"><use href="#i-flip"/></svg></button><span>Balik</span></div>
+    <div class="cs-ctl"><button type="button" class="cbtn red" onclick="endWebRtcCall()" aria-label="Akhiri"><svg class="ic rot"><use href="#i-phone"/></svg></button><span>Akhiri</span></div>
+  </div>
+  <div class="cs-ended" id="csEnded">
+    <div class="cs-ctl"><button type="button" class="cbtn white" onclick="closeCallEnded()" aria-label="Batal"><svg class="ic"><use href="#i-x"/></svg></button><span>Batal</span></div>
+    <div class="cs-ctl"><button type="button" class="cbtn green" onclick="redialCall()" aria-label="Telepon lagi"><svg class="ic"><use href="#i-phone"/></svg></button><span>Telepon lagi</span></div>
+  </div>
+</div>
+
+<!-- Panggilan masuk -->
+<div class="ring-modal" id="ringModal" role="dialog" aria-modal="true">
+  <div class="rm-top">
+    <div class="rm-name" id="ringCallerName">—</div>
+    <div class="rm-type" id="ringTypeLabel">Panggilan suara andu</div>
+  </div>
+  <div class="rm-av" id="ringAvatar">?</div>
+  <div class="rm-actions">
+    <div class="rm-act"><button type="button" class="cbtn red" onclick="rejectIncomingCall()" aria-label="Tolak"><svg class="ic rot"><use href="#i-phone"/></svg></button><span>Tolak</span></div>
+    <div class="rm-act"><button type="button" class="cbtn green pulse" onclick="acceptIncomingCall()" aria-label="Terima"><svg class="ic"><use href="#i-phone"/></svg></button><span>Terima</span></div>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="Menu Telepon"><div class="tabbar-in">
+  <button type="button" class="tab on" data-pane="keypad" onclick="switchTab('keypad')"><svg class="ic"><use href="#i-grid"/></svg>Keypad</button>
+  <button type="button" class="tab" data-pane="logs" onclick="switchTab('logs')"><svg class="ic"><use href="#i-clock"/></svg>Terbaru</button>
+  <button type="button" class="tab" data-pane="contacts" onclick="switchTab('contacts')"><svg class="ic"><use href="#i-users"/></svg>Kontak</button>
+</div></nav>
 
 <script>
 (function () {
@@ -455,6 +400,21 @@
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
+  function avBg(seed) {
+    let h = 0; const t = String(seed || '?');
+    for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360;
+    return `hsl(${h} 38% 40%)`;
+  }
+  function dayLabel(ts) {
+    if (!ts) return 'Sebelumnya';
+    const d = new Date(ts), n = new Date();
+    const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diff = Math.round((day(n) - day(d)) / 86400000);
+    if (diff <= 0) return 'Hari ini';
+    if (diff === 1) return 'Kemarin';
+    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: diff > 300 ? 'numeric' : undefined });
+  }
+  function icon(id, cls) { return `<svg class="ic ${cls || ''}"><use href="#i-${id}"/></svg>`; }
   function toast(msg) {
     const t = document.createElement('div');
     t.className = 'toast';
@@ -607,6 +567,11 @@
     const waBtn = document.getElementById('btnWaReal');
     if (telBtn) telBtn.href = tel ? `tel:${tel}` : '#';
     if (waBtn) waBtn.href = wa ? `https://wa.me/${wa}` : 'https://wa.me/';
+    const st = document.getElementById('dialStatus');
+    if (st) {
+      const hit = tel.length >= 3 ? loadContacts().find(c => cleanDigits(c.phone) === tel) : null;
+      st.textContent = hit ? hit.name : '';
+    }
   };
   window.pressDigit = function (d) {
     playDtmf(d);
@@ -682,6 +647,7 @@
       name: hit ? hit.name : target,
       target,
       channel,
+      ts: Date.now(),
       time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
     });
     try { localStorage.setItem(LOGS_KEY, JSON.stringify(logs.slice(0, 40))); } catch (e) {}
@@ -689,6 +655,7 @@
   };
 
   let searchTm = 0;
+  window.onContactSearch = function (v) { renderContacts(); window.searchPesanerCallUsers(v); };
   window.searchPesanerCallUsers = function (raw) {
     clearTimeout(searchTm);
     const box = document.getElementById('userSearchBox');
@@ -700,25 +667,16 @@
         const u = new URLSearchParams({ action: 'searchUsers', query: q, excludeUsername: myShortId || '' });
         const res = await fetch(PESANER_API + '?' + u.toString(), { redirect: 'follow' });
         const j = await res.json();
-        if (!j || !j.success || !Array.isArray(j.users) || !j.users.length) {
-          box.innerHTML = '';
-          return;
-        }
-        box.innerHTML = j.users.slice(0, 5).map(usr => `
-          <div class="list-item">
-            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <div class="av">${esc((usr.name || usr.username).slice(0, 1).toUpperCase())}</div>
-              <div>
-                <strong>${esc(usr.name || usr.username)}</strong>
-                <div class="sub mono">@${esc(usr.username)}</div>
-              </div>
-            </div>
-            <div style="display:flex;gap:5px;">
-              <button type="button" class="btn sm pri" onclick="quickCallPeer('${esc(usr.username)}', false)">🎙️ Suara</button>
-              <button type="button" class="btn sm sec" onclick="quickCallPeer('${esc(usr.username)}', true)">📹 Video</button>
-            </div>
-          </div>
-        `).join('');
+        if (!j || !j.success || !Array.isArray(j.users) || !j.users.length) { box.innerHTML = ''; return; }
+        box.innerHTML = '<div class="sec">Pengguna andu</div><div class="list">' + j.users.slice(0, 6).map(usr => {
+          const nm = usr.name || usr.username;
+          return `<div class="row" style="cursor:default">
+            <div class="av" style="background:${avBg(usr.username)}">${esc(nm.slice(0, 1).toUpperCase())}</div>
+            <div class="rmain"><div class="rname">${esc(nm)}</div><div class="rsub mono">@${esc(usr.username)}</div></div>
+            <button type="button" class="icbtn green" onclick="quickCallPeer('${esc(usr.username)}', false)" aria-label="Telepon suara">${icon('phone')}</button>
+            <button type="button" class="icbtn green" onclick="quickCallPeer('${esc(usr.username)}', true)" aria-label="Telepon video">${icon('video')}</button>
+          </div>`;
+        }).join('') + '</div>';
       } catch (e) {}
     }, 320);
   };
@@ -726,30 +684,36 @@
   window.renderContacts = function () {
     const list = loadContacts();
     const q = (document.getElementById('cSearch')?.value || '').trim().toLowerCase();
-    const filtered = q ? list.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q) || (c.peerId || '').toLowerCase().includes(q)) : list;
+    const filtered = (q ? list.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q) || (c.peerId || '').toLowerCase().includes(q)) : list)
+      .slice().sort((x, y) => x.name.localeCompare(y.name, 'id'));
     document.getElementById('contactCount').textContent = String(list.length);
     const box = document.getElementById('contactList');
-    if (!filtered.length) { box.innerHTML = '<div class="sub" style="text-align:center;padding:18px;">Belum ada kontak yang cocok.</div>'; return; }
-    box.innerHTML = filtered.map(c => {
-      const tel = cleanDigits(c.phone), wa = waDigits(c.phone);
-      return `<div class="list-item">
-        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-          <div class="av">${esc(c.name.slice(0, 1).toUpperCase())}</div>
-          <div style="min-width:0;">
-            <div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c.name)}</div>
-            <div class="sub mono">${esc(c.phone)}${c.peerId ? ' • @' + esc(c.peerId) : ''}</div>
-          </div>
-        </div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
-          ${c.peerId ? `<button type="button" class="btn sm pri" onclick="quickCallPeer('${esc(c.peerId)}', false)">Call andu</button>` : ''}
-          <a class="btn sm" href="tel:${esc(tel)}" onclick="logCall('Perangkat (tel:)', '${esc(c.phone)}')">tel:</a>
-          <a class="btn sm" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener noreferrer" onclick="logCall('WhatsApp', '${esc(c.phone)}')">WA</a>
-          <button type="button" class="btn sm" onclick="dialFromContact('${esc(c.phone)}')">Dial</button>
-          <button type="button" class="btn sm" onclick="deleteContact('${esc(c.id)}')" title="Hapus">✕</button>
+    if (!filtered.length) { box.innerHTML = '<div class="empty">' + (list.length ? 'Tidak ada kontak yang cocok.' : 'Belum ada kontak. Ketuk + untuk menambah.') + '</div>'; return; }
+    box.innerHTML = '<div class="list">' + filtered.map(c => {
+      const tel = cleanDigits(c.phone), wa = waDigits(c.phone), hasTel = c.phone && c.phone !== '-';
+      const main = c.peerId
+        ? `<button type="button" class="icbtn green" onclick="event.stopPropagation();quickCallPeer('${esc(c.peerId)}', false)" aria-label="Telepon andu">${icon('phone')}</button>`
+        : (hasTel ? `<a class="icbtn green" href="tel:${esc(tel)}" onclick="event.stopPropagation();logCall('Perangkat (tel:)', '${esc(c.phone)}')" aria-label="Telepon">${icon('phone')}</a>` : '');
+      return `<div class="row" onclick="this.classList.toggle('open')">
+        <div class="av" style="background:${avBg(c.name)}">${esc(c.name.slice(0, 1).toUpperCase())}</div>
+        <div class="rmain"><div class="rname">${esc(c.name)}</div><div class="rsub">${hasTel ? esc(c.phone) : ''}${c.peerId ? (hasTel ? ' • ' : '') + '@' + esc(c.peerId) : ''}</div></div>
+        ${main}
+        <div class="rexp">
+          ${c.peerId ? `<button type="button" class="btn sm" onclick="event.stopPropagation();quickCallPeer('${esc(c.peerId)}', true)">${icon('video')} Video andu</button>` : ''}
+          ${hasTel ? `<a class="btn sm" href="tel:${esc(tel)}" onclick="event.stopPropagation();logCall('Perangkat (tel:)', '${esc(c.phone)}')">${icon('phone')} Telepon HP</a>
+          <a class="btn sm" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();logCall('WhatsApp', '${esc(c.phone)}')">${icon('chat')} WhatsApp</a>
+          <button type="button" class="btn sm" onclick="event.stopPropagation();dialFromContact('${esc(c.phone)}')">Keypad</button>` : ''}
+          <button type="button" class="btn sm" onclick="event.stopPropagation();deleteContact('${esc(c.id)}')">${icon('trash')} Hapus</button>
         </div>
       </div>`;
-    }).join('');
+    }).join('') + '</div>';
   };
+
+  window.openAddContact = function () {
+    document.getElementById('addSheet').classList.add('show');
+    setTimeout(() => document.getElementById('cName')?.focus(), 50);
+  };
+  window.closeAddContact = function () { document.getElementById('addSheet').classList.remove('show'); };
 
   window.saveNewContact = function () {
     const name = (document.getElementById('cName')?.value || '').trim();
@@ -763,6 +727,7 @@
     document.getElementById('cPhone').value = '';
     document.getElementById('cPeer').value = '';
     toast(`Kontak ${name} tersimpan`);
+    closeAddContact();
     renderContacts();
   };
   window.deleteContact = function (id) { saveContacts(loadContacts().filter(c => c.id !== id)); renderContacts(); };
@@ -801,17 +766,39 @@
     const logs = loadLogs();
     document.getElementById('logCount').textContent = String(logs.length);
     const box = document.getElementById('logList');
-    if (!logs.length) { box.innerHTML = '<div class="sub" style="text-align:center;padding:18px;">Belum ada riwayat panggilan.</div>'; return; }
-    box.innerHTML = logs.map(l => `<div class="list-item">
-      <div><strong>${esc(l.name)}</strong><div class="sub mono">${esc(l.channel)} • ${esc(l.time)}</div></div>
-      <button type="button" class="btn sm" onclick="${l.target.startsWith('@') ? `quickCallPeer('${esc(l.target.slice(1))}', false)` : `dialFromContact('${esc(l.target)}')`}">Panggil Lagi</button>
-    </div>`).join('');
+    if (!logs.length) { box.innerHTML = '<div class="empty">Belum ada riwayat panggilan.</div>'; return; }
+    let html = '', lastDay = null, open = false;
+    logs.forEach(l => {
+      const day = dayLabel(l.ts);
+      if (day !== lastDay) {
+        if (open) html += '</div>';
+        html += `<div class="sec">${esc(day)}</div><div class="list">`; open = true; lastDay = day;
+      }
+      const ch = String(l.channel || '');
+      const missed = /Tak Terjawab|Ditolak/i.test(ch);
+      const incoming = /Masuk/i.test(ch) || /^Ditolak$|Tak Terjawab/i.test(ch);
+      const video = /Video/i.test(ch);
+      const isPeer = String(l.target || '').startsWith('@');
+      const again = isPeer ? `quickCallPeer('${esc(l.target.slice(1))}', ${video})` : `dialFromContact('${esc(l.target)}')`;
+      const dirCls = missed ? 'miss' : (incoming ? 'in' : 'out');
+      html += `<div class="row" onclick="${again}">
+        <div class="av" style="background:${avBg(l.name)}">${esc(String(l.name || '?').replace(/^@/, '').slice(0, 1).toUpperCase())}</div>
+        <div class="rmain"><div class="rname ${missed ? 'miss' : ''}">${esc(l.name)}</div>
+          <div class="rsub"><span class="dir ${dirCls}">${incoming ? '↙' : '↗'}</span>${esc(ch)} • ${esc(l.time)}</div></div>
+        <span class="icbtn" style="color:var(--sub)">${icon(video ? 'video' : 'phone')}</span>
+      </div>`;
+    });
+    if (open) html += '</div>';
+    box.innerHTML = html;
   }
   window.clearLogs = function () { try { localStorage.removeItem(LOGS_KEY); } catch (e) {} renderLogs(); toast('Riwayat dibersihkan'); };
   window.switchTab = function (tab) {
-    document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + tab));
-    document.querySelectorAll('.nbtn').forEach(b => b.classList.toggle('on', b.dataset.pane === tab));
-    if (tab === 'webrtc') window.checkCallReadiness();
+    if (tab === 'webrtc') return; // dulu tab khusus; sekarang layar panggilan tampil menutupi seluruh layar
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + tab));
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.pane === tab));
+    window.scrollTo(0, 0);
+    if (tab === 'settings') window.checkCallReadiness();
+    if (tab === 'logs') renderLogs();
   };
 
   // ===========================================================================
@@ -904,7 +891,7 @@
   let peer = null;
   let myPeerId = '';
   let myShortId = '';
-  let callState = 'idle'; // 'idle' | 'calling' | 'ringing_in' | 'connected'
+  let callState = 'idle'; // 'idle' | 'calling' | 'ringing_in' | 'connecting' | 'connected'
   let callWithVideo = false;
   let facingMode = 'user';
   let currentPeerLabel = '';
@@ -921,6 +908,80 @@
   let cachePollIv = null;
   let pushSentForCall = false;
   let callSec = 0;
+  let ringTm = null;
+  let ringPollIv = null;
+  let answerTm = null;
+  let peerRetryTm = null;
+
+  function stopRingWatch() {
+    clearTimeout(ringTm); ringTm = null;
+    clearInterval(ringPollIv); ringPollIv = null;
+  }
+  async function fetchPendingCall(username) {
+    const u = new URLSearchParams({ action: 'getPendingCall', username, _: Date.now() });
+    const r = await fetch(PESANER_API + '?' + u.toString(), { redirect: 'follow', cache: 'no-store' });
+    return r.json();
+  }
+  function endIncomingAsMissed(msg) {
+    const caller = currentPeerLabel;
+    window.logCall('Tak Terjawab', '@' + caller);
+    notifyParent({ type: 'missed-call', caller });
+    cleanupAllCallState(msg || `Panggilan tak terjawab dari @${caller}`, false);
+  }
+  // Dering dibatasi 45 detik dan berhenti begitu server menyatakan panggilan sudah selesai
+  function startRingWatch() {
+    stopRingWatch();
+    const cid = activeCallId;
+    ringTm = setTimeout(() => { if (callState === 'ringing_in' && activeCallId === cid) endIncomingAsMissed(); }, 45000);
+    ringPollIv = setInterval(async () => {
+      try {
+        const j = await fetchPendingCall(resolveOwnShortId());
+        if (callState !== 'ringing_in' || activeCallId !== cid) return;
+        const c = j && j.success && j.call;
+        if (c && c.callId === cid && /^(cancel|cancelled|rejected|ended|missed|expired)$/.test(c.status)) endIncomingAsMissed();
+      } catch (e) {}
+    }, 3000);
+  }
+  // Kirim penolakan dalam dua bentuk: bentuk aplikasi, dan bentuk yang dipakai tombol Tolak di notifikasi
+  function sendReject(caller, isVideo, callId) {
+    sendWebCallSignal(caller, isVideo, 'reject', callId);
+    sendWebCallSignal(resolveOwnShortId(), isVideo, 'reject', callId, caller);
+  }
+
+  // ===== Server ICE (STUN + TURN) =====
+  // Isi dengan alamat Cloudflare Worker (tools/turn-worker). Kosong = hanya STUN.
+  const TURN_ENDPOINT = 'https://andu-turn.andhuvatamourgana.workers.dev/';
+  const ICE_SERVERS = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+  const STUN_ONLY = ICE_SERVERS.slice();
+  let iceExpiry = 0;
+  let iceJob = null;
+  function ensureIce() {
+    if (!TURN_ENDPOINT || Date.now() < iceExpiry) return Promise.resolve();
+    if (!iceJob) {
+      iceJob = (async () => {
+        const ctl = new AbortController();
+        const tm = setTimeout(() => ctl.abort(), 4000);
+        try {
+          const res = await fetch(TURN_ENDPOINT, { signal: ctl.signal, cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const list = [].concat((await res.json()).iceServers || [])
+            // port 53 diblokir browser dan hanya memperlambat penyambungan
+            .map(x => Object.assign({}, x, { urls: [].concat(x.urls).filter(u => !/:53(\?|$)/.test(u)) }))
+            .filter(x => x.urls.length);
+          if (!list.length) throw new Error('kosong');
+          // diubah di tempat agar koneksi PeerJS berikutnya memakai daftar baru
+          ICE_SERVERS.splice(0, ICE_SERVERS.length, ...STUN_ONLY, ...list);
+          iceExpiry = Date.now() + 3 * 3600000;
+        } catch (e) {
+          console.warn('[Telepon] TURN tidak tersedia, memakai STUN:', e.message);
+        } finally {
+          clearTimeout(tm);
+          iceJob = null;
+        }
+      })();
+    }
+    return iceJob;
+  }
 
   function resolveOwnShortId() {
     try {
@@ -951,9 +1012,9 @@
     }
   }
 
-  async function sendWebCallSignal(toUsername, withVideo, eventType, callId) {
+  async function sendWebCallSignal(toUsername, withVideo, eventType, callId, fromUsername) {
     const targetClean = String(toUsername || '').trim().toLowerCase().replace(/^@/, '');
-    const fromClean = String(myShortId || resolveOwnShortId() || '').trim().toLowerCase().replace(/^@/, '');
+    const fromClean = String(fromUsername || myShortId || resolveOwnShortId() || '').trim().toLowerCase().replace(/^@/, '');
     if (!targetClean || !fromClean) return { pushSent: false };
     if (eventType !== 'test' && targetClean === fromClean) return { pushSent: false };
     const payload = {
@@ -991,7 +1052,7 @@
     const timerEl = document.getElementById('callTimer');
 
     if (badge) {
-      badge.textContent = statusText;
+      badge.textContent = isConnected ? String(statusText).replace(/^Terhubung • /, '') : statusText;
       badge.classList.toggle('wait', !isConnected);
     }
     if (av) av.classList.toggle('ringing', !isConnected);
@@ -1008,6 +1069,8 @@
     clearTimeout(connectTm);
     clearInterval(retryIv); retryIv = null;
     clearInterval(cachePollIv); cachePollIv = null;
+    stopRingWatch();
+    clearTimeout(answerTm); answerTm = null;
     callSec = 0;
 
     const tick = () => {
@@ -1027,19 +1090,85 @@
   function showActiveCallCard(peerShort, withVideo, initialStatus) {
     currentPeerLabel = peerShort;
     callWithVideo = !!withVideo;
-    document.getElementById('activeCallCard').style.display = '';
+    const card = document.getElementById('activeCallCard');
+    card.classList.remove('ended');
+    card.style.display = 'flex';
     document.getElementById('voicePeerName').textContent = '@' + peerShort;
-    document.getElementById('voiceAvatar').textContent = peerShort.slice(0, 1).toUpperCase();
+    const av = document.getElementById('voiceAvatar');
+    av.textContent = peerShort.slice(0, 1).toUpperCase();
+    av.style.background = avBg(peerShort);
     document.getElementById('voiceStage').classList.toggle('show', !withVideo);
     document.getElementById('videoStage').classList.toggle('show', !!withVideo);
-    document.getElementById('btnCam').style.display = withVideo ? '' : 'none';
-    document.getElementById('btnFlip').style.display = withVideo ? '' : 'none';
-    document.getElementById('btnMute').textContent = '🎙️ Mute';
-    document.getElementById('btnCam').textContent = '📷 Kamera';
+    document.getElementById('csSpacer').style.display = withVideo ? '' : 'none';
+    document.getElementById('ctlCam').style.display = withVideo ? '' : 'none';
+    document.getElementById('ctlFlip').style.display = withVideo ? '' : 'none';
+    spkLoud = true;
+    document.getElementById('btnSpk').classList.remove('off');
+    document.getElementById('lblSpk').textContent = 'Speaker';
+    document.getElementById('btnMute').classList.remove('off');
+    document.getElementById('btnCam').classList.remove('off');
+    document.getElementById('lblMute').textContent = 'Senyapkan';
+    document.getElementById('lblCam').textContent = 'Kamera';
     setCallHudUI(initialStatus, false);
   }
 
+  // Pindah speaker telepon (earpiece) <-> loudspeaker. Hanya jalan bila browser/HP menyediakan earpiece sebagai output.
+  let spkLoud = true;
+  window.toggleSpeaker = async function () {
+    const els = [document.getElementById('remoteAudio'), document.getElementById('remoteVideo')].filter(x => x && typeof x.setSinkId === 'function');
+    let outs = [];
+    try { outs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audiooutput'); } catch (e) {}
+    const isEar = d => /earpiece|handset|receiver|telepon|phone/i.test(d.label) && !/speaker/i.test(d.label);
+    const ear = outs.find(isEar);
+    const loud = outs.find(d => /speaker/i.test(d.label) && !isEar(d)) || outs.find(d => d.deviceId === 'default' || !isEar(d));
+    if (!els.length || !ear || !loud) {
+      toast('HP/browser ini belum mengizinkan pindah ke speaker telepon. Pakai headset, atau turunkan volume panggilan.');
+      return;
+    }
+    const to = spkLoud ? ear : loud;
+    try {
+      await Promise.all(els.map(el => el.setSinkId(to.deviceId)));
+      spkLoud = !spkLoud;
+      document.getElementById('btnSpk').classList.toggle('off', !spkLoud);
+      document.getElementById('lblSpk').textContent = spkLoud ? 'Speaker' : 'Telepon';
+    } catch (e) {
+      toast('Gagal memindahkan suara: ' + (e && e.message || e));
+    }
+  };
+
+  let redialInfo = null;
+  function showCallEnded(target, video, msg) {
+    let label = msg;
+    if (/tidak dijawab|tidak merespons|offline/i.test(msg)) label = 'Tidak dijawab';
+    else if (/ditolak|menolak/i.test(msg)) label = 'Ditolak';
+    else if (/panggilan lain/i.test(msg)) label = 'Sedang sibuk';
+    else label = 'Tidak tersambung';
+    redialInfo = { target, video };
+    const card = document.getElementById('activeCallCard');
+    document.getElementById('voicePeerName').textContent = '@' + target;
+    const av = document.getElementById('voiceAvatar');
+    av.textContent = target.slice(0, 1).toUpperCase(); av.style.background = avBg(target); av.classList.remove('ringing');
+    document.getElementById('voiceStatusBadge').textContent = label;
+    card.classList.add('ended');
+    card.style.display = 'flex';
+  }
+  window.closeCallEnded = function () {
+    const card = document.getElementById('activeCallCard');
+    if (!card) return;
+    card.classList.remove('ended');
+    if (callState === 'idle') card.style.display = 'none';
+  };
+  window.redialCall = function () {
+    if (!redialInfo) return;
+    const info = redialInfo; redialInfo = null;
+    closeCallEnded();
+    document.getElementById('peerTargetInput').value = info.target;
+    window.startWebRtcCall(!!info.video);
+  };
+
   function cleanupAllCallState(noticeMsg, isErr) {
+    const wasOutgoing = callState === 'calling';
+    const endTarget = currentPeerLabel, endVideo = callWithVideo;
     stopRingback();
     stopRingtone();
     stopVoiceVisualizer();
@@ -1048,6 +1177,9 @@
     clearTimeout(connectTm); connectTm = null;
     clearInterval(retryIv); retryIv = null;
     clearInterval(cachePollIv); cachePollIv = null;
+    stopRingWatch();
+    clearTimeout(answerTm); answerTm = null;
+    if (activeCallId) window.AnduCalls.done(activeCallId, currentPeerLabel);
     pendingAccept = false;
     pushSentForCall = false;
     activeCallId = '';
@@ -1070,6 +1202,7 @@
     document.getElementById('activeCallCard').style.display = 'none';
     notifyParent({ type: 'call-ended' });
 
+    if (wasOutgoing && isErr && noticeMsg && endTarget) { showCallEnded(endTarget, endVideo, noticeMsg); return; }
     if (noticeMsg) {
       showNotice(noticeMsg, !!isErr);
       toast(noticeMsg);
@@ -1101,18 +1234,25 @@
     });
   }
 
-  function triggerIncomingRing(from, isVid, callId, callerName) {
+  function triggerIncomingRing(from, isVid, callId, callerName, sentAt) {
     if (callState !== 'idle') return;
+    if (window.AnduCalls.isDead(callId, String(from || '').replace(/^@/, ''), sentAt)) return;
     callState = 'ringing_in';
     callWithVideo = !!isVid;
     currentPeerLabel = String(from || '').replace(/^@/, '');
     activeCallId = String(callId || ('call_' + Date.now()));
     const disp = callerName || ('@' + currentPeerLabel);
 
-    document.getElementById('ringTypeLabel').textContent = callWithVideo ? 'Panggilan Video Masuk • andu OS' : 'Panggilan Suara Masuk • andu OS';
+    document.getElementById('ringTypeLabel').textContent = callWithVideo ? 'Panggilan video andu' : 'Panggilan suara andu';
     document.getElementById('ringCallerName').textContent = disp;
+    const rav = document.getElementById('ringAvatar');
+    rav.textContent = String(disp).replace(/^@/, '').slice(0, 1).toUpperCase() || '?';
+    rav.style.background = avBg(currentPeerLabel);
+    closeCallEnded();
     document.getElementById('ringModal').classList.add('show');
     startRingtone();
+    startRingWatch();
+    ensureIce();
     notifyParent({ type: 'incoming-call', caller: currentPeerLabel, callerName: disp, video: callWithVideo, callId: activeCallId });
   }
 
@@ -1124,6 +1264,14 @@
       const from = msg.from || toShortId(conn.peer);
 
       if (sig === 'ring' && !isCaller) {
+        if (callState === 'connecting' && msg.callId === activeCallId) {
+          try { conn.send({ sig: 'accepted', from: myShortId }); } catch (e) {}
+          return;
+        }
+        if (callState === 'idle' && window.AnduCalls.wasRejected(msg.callId)) {
+          try { conn.send({ sig: 'rejected', from: myShortId }); } catch (e) {}
+          return;
+        }
         if (callState !== 'idle' && activeCallId && msg.callId && activeCallId !== msg.callId) {
           try { conn.send({ sig: 'busy', from: myShortId }); } catch (e) {}
           setTimeout(() => { try { conn.close(); } catch (e) {} }, 150);
@@ -1154,11 +1302,7 @@
         setCallHudUI(`Menyambungkan suara @${currentPeerLabel}…`, false);
       }
       else if (sig === 'cancelled' && !isCaller) {
-        if (callState === 'ringing_in') {
-          window.logCall('Tak Terjawab', '@' + currentPeerLabel);
-          notifyParent({ type: 'missed-call', caller: currentPeerLabel });
-          cleanupAllCallState(`Panggilan tak terjawab dari @${currentPeerLabel}`, false);
-        }
+        if (callState === 'ringing_in' || callState === 'connecting') endIncomingAsMissed();
       }
       else if (sig === 'ended') {
         if (callState !== 'idle') {
@@ -1169,10 +1313,8 @@
 
     conn.on('close', () => {
       if (sigConn !== conn) return;
-      if (callState === 'ringing_in') {
-        window.logCall('Tak Terjawab', '@' + currentPeerLabel);
-        notifyParent({ type: 'missed-call', caller: currentPeerLabel });
-        cleanupAllCallState(`Panggilan dibatalkan oleh @${currentPeerLabel}`, false);
+      if (callState === 'ringing_in' || callState === 'connecting') {
+        endIncomingAsMissed(`Panggilan dibatalkan oleh @${currentPeerLabel}`);
       } else if (callState === 'calling') {
         playRejectBeep();
         cleanupAllCallState(`@${currentPeerLabel} menutup atau menolak panggilan`, true);
@@ -1189,7 +1331,9 @@
     }
     const desiredShort = resolveOwnShortId();
     const desiredFull = PEER_PREFIX + desiredShort;
-    if (peer && !peer.destroyed && !forceRebuild && myPeerId === desiredFull) return;
+    if (peer && !peer.destroyed && !forceRebuild && peer.anduWanted === desiredFull) return;
+    clearTimeout(peerRetryTm);
+    myPeerId = '';
     if (peer && !peer.destroyed) { try { peer.destroy(); } catch (e) {} }
 
     myShortId = desiredShort;
@@ -1198,14 +1342,13 @@
 
     peer = new window.Peer(desiredFull, {
       debug: 0,
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' },
-          { urls: 'stun:stun3.l.google.com:19302' }
-        ]
-      }
+      config: { iceServers: ICE_SERVERS }
+    });
+
+    peer.anduWanted = desiredFull;
+    peer.on('disconnected', () => {
+      const p = peer;
+      setTimeout(() => { if (p === peer && !p.destroyed && p.disconnected) p.reconnect(); }, 1500);
     });
 
     peer.on('open', (id) => {
@@ -1234,15 +1377,10 @@
         return;
       }
       if (err && err.type === 'unavailable-id') {
-        const altShort = desiredShort + '-' + Math.floor(10 + Math.random() * 89);
-        try { peer.destroy(); } catch (e) {}
-        peer = new window.Peer(PEER_PREFIX + altShort, { debug: 0 });
-        peer.on('open', (id) => {
-          myPeerId = id;
-          myShortId = toShortId(id);
-          document.getElementById('myCallId').textContent = myShortId;
-          document.getElementById('rtcDot').className = 'dot-online';
-        });
+        // ID lama masih dipegang sesi sebelumnya: coba lagi dengan ID yang SAMA agar penelpon tetap menemukan kita
+        document.getElementById('myCallId').textContent = 'Menunggu sesi lama / tab lain…';
+        clearTimeout(peerRetryTm);
+        peerRetryTm = setTimeout(() => initPeer(true), 4000);
         return;
       }
       if (callState === 'idle') {
@@ -1254,11 +1392,13 @@
     peer.on('connection', (conn) => bindSignalConn(conn, false));
 
     peer.on('call', (call) => {
-      if (callState === 'connected' || callState === 'calling') {
+      const sameCall = call.metadata && call.metadata.callId === activeCallId;
+      if (callState === 'connected' || callState === 'calling' || (callState !== 'idle' && !sameCall && call.metadata && call.metadata.callId)) {
         try { call.close(); } catch (e) {}
         return;
       }
       incomingMediaCall = call;
+      call.on('close', () => { if (incomingMediaCall === call) incomingMediaCall = null; });
       const from = (call.metadata && call.metadata.from) || toShortId(call.peer);
       const isVid = !!(call.metadata && call.metadata.video);
       const cid = (call.metadata && call.metadata.callId) || '';
@@ -1286,6 +1426,8 @@
 
     window.hideNotice();
     facingMode = 'user';
+    await ensureIce();
+    if (callState !== 'idle') return;
     try {
       localStream = await navigator.mediaDevices.getUserMedia({
         audio: true,
@@ -1351,6 +1493,12 @@
           playRejectBeep();
           window.logCall('Ditolak Penerima', '@' + targetShort);
           cleanupAllCallState(`Panggilan ditolak oleh @${targetShort}`, true);
+        } else if (j && j.success && j.call && j.call.callId === activeCallId && j.call.status === 'accepted' && callState === 'calling') {
+          // Penerima sedang menyambung: jangan dianggap tidak dijawab
+          clearTimeout(unansweredTm);
+          stopRingback();
+          setCallHudUI(`Menyambungkan @${targetShort}…`, false);
+          if (!answerTm) answerTm = setTimeout(() => { if (callState === 'calling') cleanupAllCallState(`Gagal tersambung ke @${targetShort}`, true); }, 30000);
         }
       } catch (e) {}
     }, 2500);
@@ -1373,28 +1521,44 @@
   };
 
   window.acceptIncomingCall = async function () {
-    if (callState !== 'ringing_in') return;
+    if (callState !== 'ringing_in') return; // klik/pesan ganda diabaikan
+    callState = 'connecting';
+    const cid = activeCallId;
     stopRingtone();
+    stopRingWatch();
     document.getElementById('ringModal').classList.remove('show');
     window.hideNotice();
 
+    let stream;
     try {
-      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!callWithVideo });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!callWithVideo });
     } catch (e) {
-      sendSig({ sig: 'rejected', from: myShortId });
-      sendWebCallSignal(currentPeerLabel, callWithVideo, 'reject', activeCallId);
-      cleanupAllCallState('Gagal mengakses mikrofon/kamera perangkat Anda', true);
+      if (callState !== 'connecting' || activeCallId !== cid) return;
+      // Jangan menolak otomatis: beri kesempatan mengizinkan mikrofon lalu ketuk Terima lagi
+      callState = 'ringing_in';
+      document.getElementById('ringModal').classList.add('show');
+      showNotice('Mikrofon/kamera belum bisa diakses. Izinkan aksesnya lalu ketuk Terima lagi.', true);
+      toast('Izinkan mikrofon, lalu ketuk Terima lagi');
+      startRingWatch();
       return;
     }
+    if (callState !== 'connecting' || activeCallId !== cid) { stream.getTracks().forEach(t => t.stop()); return; }
+    await ensureIce();
+    if (callState !== 'connecting' || activeCallId !== cid) { stream.getTracks().forEach(t => t.stop()); return; }
+    localStream = stream;
+    window.AnduCalls.done(cid, currentPeerLabel, 'accept');
 
     const lv = document.getElementById('localVideo');
     if (lv && callWithVideo) lv.srcObject = localStream;
 
     sendSig({ sig: 'accepted', from: myShortId });
-    sendWebCallSignal(currentPeerLabel, callWithVideo, 'accept', activeCallId);
+    sendWebCallSignal(currentPeerLabel, callWithVideo, 'accept', cid);
     showActiveCallCard(currentPeerLabel, callWithVideo, `Menyambungkan @${currentPeerLabel}…`);
     window.logCall(callWithVideo ? 'andu Video Masuk' : 'andu Suara Masuk', '@' + currentPeerLabel);
     window.switchTab('webrtc');
+    answerTm = setTimeout(() => {
+      if (callState === 'connecting') cleanupAllCallState('Panggilan tidak tersambung — penelpon mungkin sudah menutup', true);
+    }, 30000);
 
     if (incomingMediaCall) {
       const c = incomingMediaCall;
@@ -1409,10 +1573,9 @@
   window.rejectIncomingCall = function () {
     if (callState !== 'ringing_in') return;
     const caller = currentPeerLabel;
-    const cid = activeCallId;
-    const isVid = callWithVideo;
+    window.AnduCalls.done(activeCallId, caller, 'reject');
     sendSig({ sig: 'rejected', from: myShortId });
-    sendWebCallSignal(caller, isVid, 'reject', cid);
+    sendReject(caller, callWithVideo, activeCallId);
     window.logCall('Ditolak', '@' + caller);
     cleanupAllCallState(`Anda menolak panggilan dari @${caller}`, false);
   };
@@ -1425,7 +1588,7 @@
       sendSig({ sig: 'cancelled', from: myShortId });
       if (pushSentForCall && target) sendWebCallSignal(target, isVid, 'cancel', cid);
       cleanupAllCallState('Panggilan dibatalkan', false);
-    } else if (callState === 'connected') {
+    } else if (callState === 'connected' || callState === 'connecting') {
       sendSig({ sig: 'ended', from: myShortId });
       cleanupAllCallState('Panggilan diakhiri', false);
     } else {
@@ -1437,13 +1600,15 @@
     if (!localStream) return;
     const track = localStream.getAudioTracks()[0]; if (!track) return;
     track.enabled = !track.enabled;
-    document.getElementById('btnMute').textContent = track.enabled ? '🎙️ Mute' : '🔇 Unmute';
+    document.getElementById('btnMute').classList.toggle('off', !track.enabled);
+    document.getElementById('lblMute').textContent = track.enabled ? 'Senyapkan' : 'Bunyikan';
   };
   window.toggleCamera = function () {
     if (!localStream) return;
     const track = localStream.getVideoTracks()[0]; if (!track) return;
     track.enabled = !track.enabled;
-    document.getElementById('btnCam').textContent = track.enabled ? '📷 Kamera' : '🚫 Kamera Mati';
+    document.getElementById('btnCam').classList.toggle('off', !track.enabled);
+    document.getElementById('lblCam').textContent = track.enabled ? 'Kamera' : 'Kamera mati';
   };
   window.flipCamera = async function () {
     if (!localStream || !callWithVideo) return;
@@ -1488,35 +1653,40 @@
     if (!caller) return;
     document.getElementById('peerTargetInput').value = caller;
     window.switchTab('webrtc');
-    if (callState === 'ringing_in') {
-      window.acceptIncomingCall();
-      return;
-    }
-    // Tampilkan status langsung dan tunggu panggilan PeerJS masuk (max ~5 detik), atau callback otomatis
-    triggerIncomingRing(caller, !!isVideo, callId || '', callerName || caller);
-    window.acceptIncomingCall();
+    if (callState === 'idle') triggerIncomingRing(caller, !!isVideo, callId || '', callerName || caller);
+    if (callState === 'ringing_in') window.acceptIncomingCall();
+    else if (callState === 'idle') showNotice(`Panggilan dari @${caller} sudah berakhir`, true);
   }
 
   function handleParentMsg(d) {
     if (!d) return;
+    const sameCall = !d.callId || d.callId === activeCallId;
     if (d.type === 'theme') {
       document.documentElement.setAttribute('data-theme', d.osTheme || d.theme || 'dark');
       if (d.accent) document.documentElement.setAttribute('data-accent', d.accent);
       if (d.easyMode !== undefined) document.documentElement.setAttribute('data-easy', d.easyMode ? '1' : '0');
     } else if (d.type === 'accept-call') {
       if (callState === 'ringing_in') window.acceptIncomingCall();
-      else if (d.caller) handleAutoIncomingFromPush(d.caller, !!d.video, d.callId || '', d.callerName || '');
+      else if (callState === 'idle' && d.caller) handleAutoIncomingFromPush(d.caller, !!d.video, d.callId || '', d.callerName || '');
     } else if (d.type === 'reject-call') {
-      if (callState === 'ringing_in') window.rejectIncomingCall();
-      else if (d.caller) sendWebCallSignal(d.caller, !!d.video, 'reject', d.callId || '');
+      if (callState === 'ringing_in' && sameCall) window.rejectIncomingCall();
+      else if (d.caller) {
+        window.AnduCalls.done(d.callId || '', d.caller, 'reject');
+        sendReject(d.caller, !!d.video, d.callId || '');
+      }
     } else if (d.type === 'andu-call-push') {
-      if (d.callEvent === 'cancel') {
-        if (callState === 'ringing_in') cleanupAllCallState(`Panggilan tak terjawab dari @${d.caller || ''}`, false);
-      } else if (d.caller && callState === 'idle') {
-        triggerIncomingRing(d.caller, !!d.video, d.callId || '', d.callerName || '');
+      const ev = d.callEvent || 'ring';
+      if (ev === 'ring') {
+        if (d.caller && callState === 'idle') triggerIncomingRing(d.caller, !!d.video, d.callId || '', d.callerName || '', d.sentAt);
+      } else if (ev === 'cancel') {
+        window.AnduCalls.done(d.callId || '', d.caller);
+        if ((callState === 'ringing_in' || callState === 'connecting') && sameCall) endIncomingAsMissed();
+      } else if (ev === 'reject' && callState === 'calling' && sameCall) {
+        playRejectBeep();
+        cleanupAllCallState(`Panggilan ditolak oleh @${currentPeerLabel}`, true);
       }
     } else if (d.type === 'session-changed') {
-      if (callState === 'idle') initPeer(true);
+      if (callState === 'idle') initPeer(false); // hanya dibangun ulang bila akun berubah
       if (typeof window.checkCallReadiness === 'function') window.checkCallReadiness();
       if (typeof window.renderContacts === 'function') window.renderContacts();
     } else if (d.type === 'set-call-target' && d.target) {
@@ -1537,10 +1707,25 @@
 
   // Boot
   window.syncDialLinks();
+  (function () {
+    const bs = document.getElementById('btnBackspace'); let tm = null;
+    if (!bs) return;
+    const stop = () => { clearTimeout(tm); tm = null; };
+    bs.addEventListener('pointerdown', () => { tm = setTimeout(() => { const i = document.getElementById('dialInput'); if (i) { i.value = ''; window.syncDialLinks(); } tm = null; }, 600); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => bs.addEventListener(ev, stop));
+  })();
   renderContacts();
   renderLogs();
-  initPeer(false);
+  // Ambil TURN lebih dulu; koneksi masuk dibuat begitu penelpon menghubungi
+  ensureIce().then(() => initPeer(false));
   window.checkCallReadiness();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !peer) return;
+    ensureIce();
+    if (peer.destroyed) initPeer(true);
+    else if (peer.disconnected) peer.reconnect();
+  });
+  notifyParent({ type: 'phone-listening' });
 
   try {
     const q = new URLSearchParams(location.search);
