@@ -398,13 +398,46 @@ function setLoading(id, show) {
   if (el) el.classList.toggle('hidden', !show);
 }
 
+// Ringkas halaman error HTML dari Google (mis. kuota habis / perlu otorisasi) menjadi satu kalimat pendek.
+function describeServerText(text) {
+  const t = String(text || '').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return t.substring(0, 140) || 'balasan kosong';
+}
+// Alasan singkat yang aman ditampilkan ke pengguna
+function failReason(e) {
+  const m = String((e && e.message) || e || '');
+  if (/abort|timeout/i.test(m)) return 'server lambat merespons';
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'koneksi ke server terputus';
+  return m.replace(/^Server error:\s*/, '').substring(0, 120);
+}
+// Toast error dengan alasan; maksimal 1x per 20 detik per jenis supaya tidak menumpuk saat polling
+const _errToastAt = {};
+function errToast(key, e) {
+  try { console.error('[Pesaner]', key, e); window.__lastApiError = { key, message: String((e && e.message) || e), at: new Date().toISOString() }; } catch (x) {}
+  const now = Date.now(); if (now - (_errToastAt[key] || 0) < 20000) return; _errToastAt[key] = now;
+  const why = failReason(e);
+  showToast(t(key) + (why ? ' — ' + why : ''), 'error');
+}
 async function apiCall(action, data = {}) {
   const params = new URLSearchParams({ action, ...data });
   const url = SCRIPT_URL + '?' + params.toString();
-  const resp = await fetch(url, { method: 'GET', redirect: 'follow' });
-  const text = await resp.text();
-  try { return JSON.parse(text); }
-  catch(e) { throw new Error('Server error: ' + text.substring(0,200)); }
+  // Hanya permintaan BACA yang boleh diulang otomatis (menulis bisa terkirim dobel).
+  const tries = /^(get|search|list)/i.test(action) ? 3 : 1;
+  let lastErr;
+  for (let i = 0; i < tries; i++) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const to = ctrl ? setTimeout(() => ctrl.abort(), 25000) : 0;
+    try {
+      const resp = await fetch(url, { method: 'GET', redirect: 'follow', signal: ctrl ? ctrl.signal : undefined });
+      const text = await resp.text();
+      try { return JSON.parse(text); }
+      catch (e) { throw new Error('Server error: ' + describeServerText(text)); }
+    } catch (e) {
+      lastErr = e;
+      if (i < tries - 1) await new Promise(r => setTimeout(r, 700 * (i + 1)));
+    } finally { if (to) clearTimeout(to); }
+  }
+  throw lastErr;
 }
 
 // Pencarian user yang JUJUR terhadap error server: kalau backend membalas
@@ -1256,6 +1289,7 @@ async function loadChatList() {
       apiCall('getConversations', { username: currentUser.username }),
       apiCall('getGroups', { username: currentUser.username }).catch(() => ({ groups: [] }))
     ]);
+    if (convRes && convRes.success === false) throw new Error(convRes.message || 'Server menolak permintaan');
     const conversations = (convRes.conversations || []).map(c => Object.assign({ kind: 'user' }, c));
     const groups = (groupRes.groups || []).map(g => Object.assign({ kind: 'group' }, g));
     const full = conversations.concat(groups).sort((a, b) => new Date(b.lastAt || 0) - new Date(a.lastAt || 0));
@@ -1294,7 +1328,7 @@ async function loadChatList() {
       </div>`;
     }).join('');
   } catch (e) {
-    showToast(t('toast_chatlist_fail'), 'error');
+    errToast('toast_chatlist_fail', e);
   }
   loading.classList.add('hidden');
 }
@@ -1355,13 +1389,14 @@ async function loadChatThread(scrollToBottom) {
   loading.classList.remove('hidden');
   try {
     const res = await apiCall('getConversation', { username: currentUser.username, otherUsername: activeChatUsername, offset: 0, limit: CHAT_PAGE_SIZE });
+    if (res && res.success === false) throw new Error(res.message || 'Server menolak permintaan');
     chatMessages = (res.messages || []).map(m => Object.assign({ status: 'sent' }, m));
     chatHasMoreOlder = !!res.hasMore;
     renderChatMessages();
     document.getElementById('btn-load-more-chat').classList.toggle('hidden', !chatHasMoreOlder);
     if (scrollToBottom) scrollChatToBottom();
   } catch (e) {
-    showToast(t('toast_msgs_fail'), 'error');
+    errToast('toast_msgs_fail', e);
   }
   loading.classList.add('hidden');
 }
@@ -1623,7 +1658,7 @@ async function loadGroupThread(scrollToBottom) {
       if (scrollToBottom) scrollGroupToBottom();
     }
   } catch (e) {
-    showToast(t('toast_msgs_fail'), 'error');
+    errToast('toast_msgs_fail', e);
   }
   loading.classList.add('hidden');
 }
