@@ -2590,10 +2590,21 @@ function CHAT_IS_TOUCH() { return window.matchMedia && window.matchMedia('(point
 
 function autoGrowTextarea(el) {
   if (!el) return;
-  el.style.height = 'auto';
-  const max = parseInt(getComputedStyle(el).maxHeight, 10) || 168;
-  el.style.height = Math.min(el.scrollHeight + 2, max) + 'px';
-  el.style.overflowY = el.scrollHeight + 2 > max ? 'auto' : 'hidden';
+  if (el._agRaf) return;   // gabungkan beberapa ketikan dalam satu frame
+  el._agRaf = requestAnimationFrame(function () { el._agRaf = 0; agApply(el); });
+}
+// Hanya menyentuh layout bila perlu: teks masih muat -> tidak ada tulis/ukur ulang (inilah penyebab lag saat mengetik)
+function agApply(el) {
+  const max = el._agMax || (el._agMax = parseInt(getComputedStyle(el).maxHeight, 10) || 168);
+  const len = el.value.length, shrink = len === 0 || len < (el._agLen || 0);
+  el._agLen = len;
+  if (!shrink && el._agH && el.scrollHeight <= el.clientHeight) return;
+  if (shrink || !el._agH) el.style.height = 'auto';
+  const need = el.scrollHeight + 2, h = Math.min(need, max);
+  el.style.height = h + 'px';
+  el.style.overflowY = need > max ? 'auto' : 'hidden';
+  if (h === el._agH) return;
+  el._agH = h;
   // tinggi area input berubah -> jaga posisi bawah chat
   const kind = el.id === 'group-input' ? 'group' : 'chat';
   const sc = document.getElementById(kind + '-scroll');
@@ -2703,9 +2714,11 @@ function chatMaybeAutoScroll(kind, newCount, force) {
 
 function updateChatInputMode() {
   const hasText = document.getElementById('chat-input').value.trim().length > 0;
-  document.getElementById('btn-send-chat').classList.toggle('hidden', !hasText);
-  document.getElementById('chat-mic-btn').classList.toggle('hidden', hasText);
-  document.getElementById('chat-mic-btn').classList.toggle('flex', !hasText);
+  const send = document.getElementById('btn-send-chat'), mic = document.getElementById('chat-mic-btn');
+  if (send.classList.contains('hidden') === !hasText) return;   // tampilan sudah sesuai -> tidak ada kerja DOM
+  send.classList.toggle('hidden', !hasText);
+  mic.classList.toggle('hidden', hasText);
+  mic.classList.toggle('flex', !hasText);
 }
 
 async function chatStartVoiceNote() {
