@@ -580,6 +580,11 @@
     .opc-act { display: flex; flex-direction: column; gap: 4px; flex: none; }
     .opc-act button { border: 0; cursor: pointer; font-weight: 700; font-size: 12px; border-radius: 11px; padding: 7px 12px; white-space: nowrap; }
     .opc-go { background: var(--accent); color: #fff; }
+    /* Mode terang: kartu berlatar putih, jadi teks wajib memakai warna gelap (sebelumnya mewarisi putih) */
+    html[data-theme="light"] .os-pwa-card { color: var(--app-text); border-color: rgba(15, 23, 42, 0.12); box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22); }
+    html[data-theme="light"] .opc-tx b { color: var(--app-text); }
+    html[data-theme="light"] .opc-tx p { color: var(--app-subtext); }
+    html[data-theme="light"] .opc-no { color: var(--app-subtext); }
     .opc-no { background: transparent; color: var(--text-secondary); padding: 3px 12px !important; font-size: 11px !important; }
     .music-app { display: flex; flex-direction: column; gap: 12px; max-width: 560px; margin: 0 auto; width: 100%; }
     .music-stage { display: flex; flex-direction: column; align-items: stretch; }
@@ -1365,4 +1370,119 @@
 body.app-open .wallpaper-layer::before { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   .wallpaper-layer::before, .wallpaper-layer::after, .os-call-av, .app-icon, .app-window { animation: none !important; transition: none !important; }
+}
+
+
+/* ============================================================
+ * andu OS v6.2 — optimasi scroll GPU, sentuhan & mode ringan
+ * ============================================================ */
+/* Elemen yang ikut ter-scroll: tanpa blur, tetap terlihat seperti kaca */
+.glass-card, .page-nav-arrow {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.glass-card { background: rgba(20, 27, 45, 0.72); }
+html[data-theme="light"] .glass-card { background: rgba(255, 255, 255, 0.86); }
+.app-icon { contain: layout style paint; }
+a.app-item, .app-icon, .dock-item, .page-nav-arrow { touch-action: manipulation; }
+/* iframe latar: lewati layout & paint tanpa mematikan JS-nya */
+.app-embed.is-bg { content-visibility: hidden; }
+/* Hindari kilatan putih saat iframe dimuat */
+.app-embed { background-color: #0b1020; }
+html[data-theme="light"] .app-embed { background-color: #f4f6fb; }
+/* Mode ringan otomatis (RAM ≤4 GB / CPU ≤4 inti / Save-Data) */
+html[data-perf="low"] *, html[data-perf="low"] *::before, html[data-perf="low"] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-perf="low"] .status-bar, html[data-perf="low"] .dynamic-island {
+  background: rgba(15, 23, 42, 0.94) !important;
+}
+html[data-perf="low"][data-theme="light"] .status-bar { background: rgba(248, 250, 252, 0.96) !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+
+/* ============================================================
+ * andu OS v6.12 — Task Manager (aplikasi terbuka di latar belakang)
+ * ============================================================ */
+.ts-overlay {
+  position: absolute; inset: 0; z-index: 88; display: flex; flex-direction: column; justify-content: center; gap: 14px;
+  padding: calc(env(safe-area-inset-top, 0px) + 56px) 0 calc(env(safe-area-inset-bottom, 0px) + 22px);
+  background: rgba(6, 9, 18, 0.82); color: #fff;
+  opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+}
+html[data-perf="normal"] .ts-overlay { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.ts-overlay.open { opacity: 1; pointer-events: auto; }
+.ts-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 22px; }
+.ts-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+.ts-mem { font-size: 11px; opacity: 0.62; }
+.ts-list {
+  display: flex; gap: 14px; overflow-x: auto; overflow-y: hidden; padding: 8px 22px 12px;
+  scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; min-height: 236px; align-items: center;
+}
+.ts-card {
+  position: relative; flex: 0 0 168px; height: 216px; scroll-snap-align: center; border-radius: 22px; padding: 14px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; cursor: pointer;
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+  touch-action: pan-x; transition: transform 0.2s ease, opacity 0.2s ease; will-change: transform;
+}
+.ts-card.is-fg { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 8px 22px rgba(0, 0, 0, 0.3); }
+.ts-card.is-leaving { transform: translateY(-120%) scale(0.9); opacity: 0; }
+.ts-ico { width: 66px; height: 66px; border-radius: 20px; display: flex; align-items: center; justify-content: center; color: #fff; background: #4f46e5; }
+.ts-name { font-size: 14px; font-weight: 700; line-height: 1.25; }
+.ts-sub { font-size: 11px; opacity: 0.66; line-height: 1.3; }
+.ts-chip { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); }
+.ts-chip.sys { background: rgba(250, 204, 21, 0.22); color: #fde68a; }
+.ts-chip.fg { background: rgba(99, 102, 241, 0.35); }
+.ts-x {
+  position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(255, 255, 255, 0.16); color: #fff; display: flex; align-items: center; justify-content: center;
+}
+.ts-x:active { transform: scale(0.9); }
+.ts-empty { margin: 0 auto; text-align: center; font-size: 13px; opacity: 0.75; line-height: 1.6; padding: 24px; }
+.ts-note { padding: 0 22px; font-size: 11px; line-height: 1.5; opacity: 0.6; text-align: center; min-height: 16px; }
+.ts-foot { display: flex; gap: 10px; justify-content: center; padding: 0 22px; }
+.ts-btn { border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.1); color: #fff; font-weight: 700; font-size: 13px; padding: 11px 22px; border-radius: 99px; cursor: pointer; }
+.ts-btn-main { background: #ef4444; border-color: #ef4444; }
+.ts-btn:disabled { opacity: 0.4; cursor: default; }
+.ts-badge { background: #6366f1; }
+html[data-theme="light"] .ts-overlay { background: rgba(236, 240, 250, 0.9); color: #0f172a; }
+html[data-theme="light"] .ts-card { background: rgba(255, 255, 255, 0.85); border-color: rgba(15, 23, 42, 0.12); }
+html[data-theme="light"] .ts-x, html[data-theme="light"] .ts-btn { background: rgba(15, 23, 42, 0.08); color: #0f172a; border-color: rgba(15, 23, 42, 0.14); }
+html[data-theme="light"] .ts-btn-main { background: #ef4444; color: #fff; }
+@media (min-width: 900px) { .ts-list { justify-content: center; } }
+
+/* ============================================================
+ * v6.15 — Status bar terbaca di mode terang (teks sebelumnya putih di atas latar putih)
+ * ============================================================ */
+html[data-theme="light"] .status-bar {
+  color: #0f172a; text-shadow: none; border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+html[data-theme="light"] body:not(.phone-frame-mode) .status-bar { background: rgba(255, 255, 255, 0.72); }
+html[data-theme="light"] .brand-badge,
+html[data-theme="light"] .sys-indicators-pill,
+html[data-theme="light"] .notif-bell-btn {
+  background: rgba(15, 23, 42, 0.07); border-color: rgba(15, 23, 42, 0.14); color: #0f172a;
+}
+html[data-theme="light"] .brand-badge:hover,
+html[data-theme="light"] .sys-indicators-pill:hover,
+html[data-theme="light"] .notif-bell-btn:hover { background: rgba(15, 23, 42, 0.13); }
+html[data-theme="light"] .signal-bars span { background: #0f172a; }
+html[data-theme="light"] .battery-icon { border-color: rgba(15, 23, 42, 0.8); }
+html[data-theme="light"] .battery-icon::after { background: rgba(15, 23, 42, 0.7); }
+html[data-theme="light"] .sb-date-mini,
+html[data-theme="light"] .net-speed-tag { opacity: 0.8; }
+
+
+/* v6.17 — Zoom bawaan aplikasi web yang dirancang untuk layar HP agar tidak terlalu besar di jendela desktop.
+   `zoom` pada iframe mengecilkan tampilan isi (viewport isi menjadi lebih luas) tanpa mengubah ukuran jendela.
+   Hanya berlaku di layar lebar; di HP tetap 100%. Ubah angkanya untuk menyetel ukuran. */
+@media (min-width: 900px) {
+  .app-embed.is-fg[data-app="siplokal"]  { zoom: 0.8; }
+  .app-embed.is-fg[data-app="progita"]   { zoom: 0.8; }
+  .app-embed.is-fg[data-app="perlinsos"] { zoom: 0.8; }
+  .app-embed.is-fg[data-app="sijadwal"]  { zoom: 0.8; }
+  .app-embed.is-fg[data-app="weather"]   { zoom: 0.8; }
 }

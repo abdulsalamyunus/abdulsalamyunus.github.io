@@ -40,7 +40,9 @@ html,body{background:var(--os-bg) fixed!important}
 .bar>i{background:linear-gradient(90deg,var(--ac),var(--ac2))}
 .big{font-size:42px;font-weight:900;text-align:center;background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
 a.lnk{color:var(--ac);font-weight:700;text-decoration:none}
-</style></head>
+</style><link rel="stylesheet" href="../../assets/piner/piner-loader.css">
+<script src="../../assets/piner/piner-busy.js" defer></script>
+</head>
 <body>
 <div class="wrap" id="app">
   <div class="hero"><h1>SITEMANTINI</h1><p>Sistem Informasi Bansos &amp; Verifikasi DTKS</p><span class="pill">Kel. Jatikarya · Kec. Jatisampurna · Kota Bekasi</span></div>
@@ -75,9 +77,37 @@ function api(action,data){
     if(!j.ok){if(j.auth===false&&S.token){logout(true)}throw new Error(j.error||'Terjadi kesalahan')}return j});
 }
 function toast(m,e){AO.toast(m,e)}
+/* ===== v6.6: cache data — tampilkan data terakhir seketika, perbarui diam-diam =====
+   Data agregat/publik (ringkasan, statistik, jadwal) disimpan di perangkat.
+   Data pribadi (daftar NIK, riwayat, pengajuan) hanya di memori selama aplikasi terbuka,
+   dan semua cache dihapus saat keluar akun atau setelah ada perubahan data. */
+var apiNet=api, CMEM={}, CBG={}, CREF={};
+var CREAD={summary:'L',stats:'L',jadwal:'L',list:'M',riwayatSaya:'M',pengajuanSaya:'M'};
+var CNOCLR={me:1,ping:1,login:1,pesanerLogin:1,cek:1,cekAntrian:1,export:1};
+function cKey(a,d){return a+'|'+JSON.stringify(d||{})+'|'+((S.user&&(S.user.username||S.user.email))||'-')}
+function cGet(k,l){if(CMEM[k])return CMEM[k];if(l){try{var v=localStorage.getItem('stm_c:'+k);if(v){CMEM[k]=v;return v}}catch(e){}}return null}
+function cSet(k,v,l){CMEM[k]=v;if(l){try{localStorage.setItem('stm_c:'+k,v)}catch(e){}}}
+function cClear(){CMEM={};try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('stm_c:')===0)localStorage.removeItem(k)})}catch(e){}}
+function cBusyInput(){var a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
+function cRefresh(a,tab){clearTimeout(CREF[a]);CREF[a]=setTimeout(function(){
+  if(S.tab!==tab||cBusyInput()||($('sbg')&&$('sbg').classList.contains('open')))return;
+  if(a==='list'){if($('dl'))loadList()}else if(a==='jadwal'){if($('sv')&&typeof sJadwal==='function')sJadwal()}else render();
+ },120)}
+api=function(action,data){
+  var mode=CREAD[action];
+  if(!mode){var wp=apiNet(action,data).then(function(j){if(!CNOCLR[action])cClear();return j});if(action!=='ping'&&action!=='me'&&window.PinerBusy)window.PinerBusy.wrap(wp,'Memproses…');return wp}
+  var k=cKey(action,data),l=mode==='L',hit=cGet(k,l),tab=S.tab;
+  var fetchFresh=function(){CBG[k]=Date.now();return apiNet(action,data).then(function(j){var t=JSON.stringify(j),old=cGet(k,l);cSet(k,t,l);return {j:j,changed:old!==t}})};
+  if(hit){
+    if(!CBG[k]||Date.now()-CBG[k]>4000)fetchFresh().then(function(r){if(r.changed)cRefresh(action,tab)}).catch(function(){});
+    return Promise.resolve(JSON.parse(hit));
+  }
+  return fetchFresh().then(function(r){return r.j});
+};
+
 function badge(v){v=String(v||'');var c='b-wr';if(/^(valid|sudah terima|sudah terjawab|selesai|sudah ditindaklanjuti|aktif|admin|terdaftar|disetujui)/i.test(v))c='b-ok';else if(/^(tidak|nonaktif|ditolak)/i.test(v))c='b-bd';else if(/^(karyawan|non dtks|warga)/i.test(v))c='b-in';return v?'<span class="badge '+c+'">'+E(v)+'</span>':''}
 function busy(btn,on){if(btn){btn.disabled=on;btn.dataset.t=btn.dataset.t||btn.textContent;btn.textContent=on?'Memproses…':btn.dataset.t}}
-function loading(){$('view').innerHTML='<div class="card empty">Memuat…</div>'}
+function loading(){$('view').innerHTML='<div class="card empty"><div class="piner-loading"><span class="piner-loader pl-md"></span><span>Memuat…</span></div></div>'}
 function openSheet(h){$('sheet').innerHTML=h;$('sbg').classList.add('open')}
 function closeSheet(){$('sbg').classList.remove('open')}
 $('sbg').addEventListener('click',function(e){if(e.target===$('sbg'))closeSheet()});
@@ -114,11 +144,11 @@ function doCek(b){busy(b,1);api('cek',{nik:$('n1').value}).then(function(j){
   $('r1').innerHTML=!j.found?'<div class="hint mt">NIK tidak ditemukan pada data verifikasi kelurahan.</div>':
    '<div class="mt"><div class="kv"><span>Nama</span><b>'+E(j.nama)+'</b></div><div class="kv"><span>RT/RW</span><b>'+E(j.rt)+'/'+E(j.rw)+'</b></div><div class="kv"><span>Status</span>'+badge(j.status)+'</div><div class="kv"><span>Program</span><span>'+((j.program||[]).map(function(p){return '<span class="badge b-in">'+E(p)+'</span> '}).join('')||'-')+'</span></div>'+(j.keterangan?'<div class="hint mt2">'+E(j.keterangan)+'</div>':'')+'</div>'
  }).catch(function(e){toast(e.message,1)}).then(function(){busy(b,0)})}
-function sJadwal(){$('sv').innerHTML='<div class="card empty">Memuat…</div>';api('jadwal').then(function(j){
+function sJadwal(){$('sv').innerHTML='<div class="card empty"><div class="piner-loading"><span class="piner-loader pl-md"></span><span>Memuat…</span></div></div>';api('jadwal').then(function(j){
   $('sv').innerHTML=j.items.length?j.items.map(function(r){var p=r.pendaftar?Math.round(r.diterima/r.pendaftar*100):0;
    return '<div class="card mt2"><div class="row sp"><b>'+E(r.nama)+'</b>'+badge(r.daftar)+'</div><div class="sub">'+AO.date(r.tanggal)+' · '+E(r.lokasi||'-')+'</div><div class="sub">Sumber: '+E(r.sumber||'-')+(r.tahun?' · TA '+E(r.tahun):'')+'</div>'+(r.pendaftar?'<div class="bar mt2"><i style="width:'+p+'%"></i></div><div class="sub">'+r.diterima+' dari '+r.pendaftar+' pendaftar telah menerima</div>':'')+'</div>'}).join(''):'<div class="card empty">Belum ada jadwal</div>'
  }).catch(function(e){$('sv').innerHTML='<div class="card empty">'+E(e.message)+'</div>'})}
-function sAntrian(){$('sv').innerHTML='<div class="card empty">Memuat…</div>';api('antrianOpen').then(function(j){
+function sAntrian(){$('sv').innerHTML='<div class="card empty"><div class="piner-loading"><span class="piner-loader pl-md"></span><span>Memuat…</span></div></div>';api('antrianOpen').then(function(j){
   var h='<div class="card"><h2>Daftar antrian bansos</h2>';
   if(!j.items.length)h+='<div class="hint">Saat ini tidak ada pendaftaran bansos yang dibuka.</div>';
   else h+='<label class="f">Pilih bansos</label><select id="a1">'+j.items.map(function(x){return '<option value="'+E(x.label)+'">'+E(x.label)+'</option>'}).join('')+'</select><label class="f">NIK</label>'+nikBox('a2')+'<label class="f">Nama</label><input class="input" id="a3"/><label class="f">No. WhatsApp</label><input class="input" id="a4" inputmode="tel"/><label class="f">Informasi tambahan</label><input class="input" id="a5"/><button class="btn pri mt" style="width:100%" onclick="doDaftar(this)">Daftar antrian</button>';
@@ -130,7 +160,7 @@ function doDaftar(b){busy(b,1);api('daftarAntrian',{label:$('a1').value,nik:$('a
 function doCekAntri(b){busy(b,1);api('cekAntrian',{nik:$('a6').value}).then(function(j){
   $('a7').innerHTML=j.items.length?j.items.map(function(r){return '<div class="kv mt2"><span>'+E(r.label)+'<br><span class="sub">No. antrian '+r.nomor+'</span></span>'+badge(r.status)+'</div>'}).join(''):'<div class="hint mt">Belum ada pendaftaran untuk NIK ini.</div>'
  }).catch(function(e){toast(e.message,1)}).then(function(){busy(b,0)})}
-function sKonsul(){$('sv').innerHTML='<div class="card empty">Memuat…</div>';api('konsultasi').then(function(j){
+function sKonsul(){$('sv').innerHTML='<div class="card empty"><div class="piner-loading"><span class="piner-loader pl-md"></span><span>Memuat…</span></div></div>';api('konsultasi').then(function(j){
   $('sv').innerHTML='<button class="btn pri" style="width:100%" onclick="formKonsul()">✍️ Ajukan pertanyaan</button>'+(j.items.length?j.items.map(function(r){return '<div class="card mt2"><div class="row sp"><b>'+E(r.nama)+'</b><span class="sub">'+AO.date(r.tanggal)+'</span></div><p style="margin:6px 0">'+E(r.uraian)+'</p><div class="hint"><b>Jawaban</b>'+(r.petugas?' · '+E(r.petugas):'')+'<br>'+E(r.jawaban)+'</div></div>'}).join(''):'<div class="card empty mt2">Belum ada konsultasi terjawab</div>')
  }).catch(function(e){$('sv').innerHTML='<div class="card empty">'+E(e.message)+'</div>'})}
 function fileField(id,label){return '<label class="f">'+label+' (opsional, maks 2 MB)</label><input class="input" id="'+id+'" placeholder="Tautan berkas" readonly/><input type="file" id="'+id+'_f" accept="image/*,application/pdf" style="margin-top:6px;font-size:12px" onchange="upFile(this,\''+id+'\',\'uploadPub\')"/>'}
@@ -146,7 +176,7 @@ function isStaff(){return S.user&&S.user.role!=='Warga'}
 function vData(){if(!isStaff()){go('acc');return}var keys=Object.keys(SH).filter(function(k){return !SH[k].admin||isAdmin()});
   $('view').innerHTML='<div class="row wrapx" style="margin-bottom:10px">'+keys.map(function(k){return '<button class="chip '+(S.sheet===k?'on':'')+'" onclick="S.sheet=\''+k+'\';S.q=\'\';S.page=1;S.filter=\'\';vData()">'+SH[k].ic+' '+SH[k].n+'</button>'}).join('')+'</div>'+
   '<div class="sbar"><input class="input" id="dq" type="search" placeholder="Cari…" value="'+E(S.q)+'" onkeydown="if(event.key===\'Enter\'){S.q=this.value;S.page=1;loadList()}"/><select id="df" style="width:auto" onchange="S.filter=this.value;S.page=1;loadList()"><option value="">Semua</option>'+SH[S.sheet].filt[1].map(function(o){return '<option'+(S.filter===o?' selected':'')+'>'+E(o)+'</option>'}).join('')+'</select></div>'+
-  '<div class="row mt2">'+(S.sheet==='pengajuan'?'':'<button class="btn pri sm" onclick="editRow()">＋ Tambah</button>')+(isAdmin()?'<button class="btn sm" onclick="exportCsv(this)">⬇️ Ekspor CSV</button>':'')+'<span class="sub grow" id="dtot" style="text-align:right"></span></div><div class="card mt2 lst" id="dl"><div class="empty">Memuat…</div></div><div class="pager" id="dp"></div>';
+  '<div class="row mt2">'+(S.sheet==='pengajuan'?'':'<button class="btn pri sm" onclick="editRow()">＋ Tambah</button>')+(isAdmin()?'<button class="btn sm" onclick="exportCsv(this)">⬇️ Ekspor CSV</button>':'')+'<span class="sub grow" id="dtot" style="text-align:right"></span></div><div class="card mt2 lst" id="dl"><div class="empty"><div class="piner-loading"><span class="piner-loader pl-md"></span><span>Memuat…</span></div></div></div><div class="pager" id="dp"></div>';
   loadList()}
 var ROWS=[];
 function loadList(){var sh=SH[S.sheet],f={};if(S.filter)f[sh.filt[0]]=S.filter;
@@ -197,7 +227,7 @@ function saveSession(j){S.token=j.token;S.user=j.user;try{localStorage.setItem('
 function vAcc(){var h='',pu=pesU();
   if(S.user){
    h+='<div class="card"><div class="row"><div class="avatar" style="width:50px;height:50px;font-size:24px">👤</div><div class="grow"><b>'+E(S.user.name)+'</b><div class="sub">'+(S.user.username?'@'+E(S.user.username)+' · Pesaner':E(S.user.title||'-')+' · '+E(S.user.email))+'</div></div>'+badge(S.user.role)+'</div></div>';
-   if(S.user.role==='Warga')h+='<div id="pj"><div class="card mt empty">Memuat…</div></div>';
+   if(S.user.role==='Warga')h+='<div id="pj"><div class="card mt empty"><div class="piner-loading"><span class="piner-loader pl-md"></span><span>Memuat…</span></div></div></div>';
    else if(S.user.via)h+='<div class="hint mt">Anda masuk sebagai petugas melalui akun Pesaner.</div>';
    if(!S.user.via)h+='<div class="card mt"><h2>Ganti kata sandi</h2><label class="f">Sandi lama</label><input class="input" type="password" id="c1"/><label class="f">Sandi baru (min. 6 karakter)</label><input class="input" type="password" id="c2"/><button class="btn pri mt2" onclick="chPw(this)">Simpan sandi</button></div>';
    h+='<button class="btn bad mt" style="width:100%" onclick="logout()">Keluar</button>';
@@ -232,5 +262,6 @@ function syncSession(){var pu=pesU();
 function refreshMe(){if(!S.token||!base())return;api('me').then(function(j){var old=S.user&&S.user.role;S.user=j.user;saveSession({token:S.token,user:j.user});
   if(old!==j.user.role){toast('Peran akun diperbarui: '+j.user.role);render()}}).catch(function(){})}
 try{AO.onSessionChange(function(){syncSession();render()})}catch(e){}
+(function(){var lo=logout,sl=silentLogout;logout=function(x){cClear();return lo(x)};silentLogout=function(){cClear();return sl()}})();
 syncSession();render();refreshMe();
 </script></body></html>

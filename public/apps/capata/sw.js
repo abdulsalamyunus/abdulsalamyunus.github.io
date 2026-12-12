@@ -2,7 +2,7 @@
  * 1) Cache agar Cuaca & Gempa tetap tampil saat offline (halaman network-first, aset stale-while-revalidate).
  * Tidak ada push di sini: notifikasi gempa dikirim oleh Pesaner; Capata hanya menampilkan data di halaman Gempa.
  * Data BMKG (api/data.bmkg.go.id) TIDAK di-cache di sini: cache datanya sudah dikelola Capata di IndexedDB. */
-const VERSION = 'capata-v1';
+const VERSION = 'capata-v2';
 const CORE = ['/apps/capata/', '/apps/capata/capata.css'];
 const ASSET_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 

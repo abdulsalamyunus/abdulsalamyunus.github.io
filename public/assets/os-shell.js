@@ -140,6 +140,16 @@
         clearTimeout(tm);
         if (show) tm = setTimeout(() => { fg.dataset.ready = '1'; update(); }, 15000);
       };
+      // v6.2: sembunyikan loader begitu DOM sub-aplikasi siap (sinyal app-ready / bridge Pesaner), tanpa menunggu semua aset CDN.
+      window.addEventListener('message', (ev) => {
+        if (ev.origin !== window.location.origin) return;
+        const d = ev.data;
+        if (!d || typeof d !== 'object') return;
+        const ready = (d.source === 'andu-app' && d.type === 'app-ready') || d.type === 'PESANER_BRIDGE_READY';
+        if (!ready) return;
+        const f = frames.find(x => x.contentWindow === ev.source);
+        if (f && f.getAttribute('src') && f.dataset.ready !== '1') { f.dataset.ready = '1'; update(); }
+      });
       frames.forEach(f => {
         f.addEventListener('load', () => { if (f.getAttribute('src')) f.dataset.ready = '1'; update(); });
         new MutationObserver(list => { list.forEach(r => { if (r.attributeName === 'data-app') f.dataset.ready = '0'; }); update(); })
@@ -317,14 +327,146 @@
         pf.setAttribute('data-app', 'phone');
         pf.title = pa.name;
         const qCall = (location.search.includes('call=') || location.search.includes('incoming=')) ? location.search : '';
+        phoneListening = false;
         pf.src = `${base}${pa.embedPath}${qCall}`;
       }
       return pf;
     }
+    function registerAppsSW() {
+      // v6.6: SW bersama untuk /apps/ (Pesaner & Capata tetap memakai SW masing-masing)
+      if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+      const go = () => navigator.serviceWorker.register(`${base}apps/sw.js`, { scope: `${base}apps/` }).catch(() => {});
+      const later = () => ('requestIdleCallback' in window) ? window.requestIdleCallback(go, { timeout: 6000 }) : setTimeout(go, 3000);
+      if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
+    }
+    registerAppsSW();
+
+    /* ===== v6.12 Task Manager: lihat & tutup aplikasi yang masih hidup di latar belakang ===== */
+    const TM_FRAMES = { appEmbed: { sys: true }, appEmbedExt: { sys: false }, appEmbedPhone: { sys: true } };
+    function tmAlive(fr) { const src = fr && fr.getAttribute('src'); return !!(fr && fr.getAttribute('data-app') && src && src !== 'about:blank'); }
+    function tmCollect() {
+      const out = [];
+      Object.keys(TM_FRAMES).forEach((fid) => {
+        const fr = document.getElementById(fid);
+        if (!tmAlive(fr)) return;
+        const id = fr.getAttribute('data-app');
+        const app = ALL_APPS.find(a => a.id === id);
+        if (!app) return;
+        out.push({ kind: 'frame', fid, id, name: app.name, icon: app.icon, bg: app.bg, sys: TM_FRAMES[fid].sys, fg: fr.classList.contains('is-fg') && state.activeApp === id });
+      });
+      if (typeof MUSIC !== 'undefined' && MUSIC.now) {
+        out.push({ kind: 'music', id: 'music', name: 'Musik', sub: String(MUSIC.now.title || 'Sedang diputar').slice(0, 40), icon: 'music', bg: '', sys: false, fg: state.activeApp === 'music' });
+      }
+      return out;
+    }
+    function tmBadge() {
+      const b = document.getElementById('tsBadge'); if (!b) return;
+      const n = tmCollect().length;
+      b.textContent = String(n); b.classList.toggle('hidden', n === 0);
+    }
+    function tmFreeFrame(fid) {
+      const fr = document.getElementById(fid); if (!fr) return;
+      if (fr.classList.contains('is-fg') && state.activeApp) goHome();
+      if (fid === 'appEmbed') PES.ready = false;
+      if (fid === 'appEmbedPhone') phoneListening = false;
+      if (fid === 'appEmbedExt') clearTimeout(window.__anduExtCleanupTm);
+      fr.removeAttribute('data-app'); fr.dataset.ready = '0';
+      fr.classList.remove('is-fg'); fr.classList.add('is-bg');
+      fr.src = 'about:blank';
+    }
+    function tmRenderMem() {
+      const el = document.getElementById('tsMem'); if (!el) return;
+      const m = performance && performance.memory;
+      el.textContent = m && m.usedJSHeapSize ? `Memori halaman ±${Math.round(m.usedJSHeapSize / 1048576)} MB` : '';
+    }
+    function tmRender() {
+      const list = document.getElementById('tsList'); if (!list) return;
+      const items = tmCollect();
+      window.__tmItems = items;
+      const hasSys = items.some(i => i.sys);
+      document.getElementById('tsCloseAll').disabled = !items.length;
+      document.getElementById('tsNote').textContent = hasSys
+        ? 'Pesan & Telepon adalah layanan latar (menjaga chat dan panggilan masuk siap). Boleh ditutup untuk melegakan memori; dimuat ulang otomatis saat dibuka lagi. Notifikasi tetap masuk lewat push.'
+        : (items.length ? '' : 'Tidak ada aplikasi di latar belakang. andu OS sedang ringan.');
+      if (!items.length) { list.innerHTML = '<div class="ts-empty">Tidak ada aplikasi terbuka.<br>Semua aplikasi sudah ditutup.</div>'; tmBadge(); return; }
+      list.innerHTML = items.map((it, i) => `
+        <div class="ts-card${it.fg ? ' is-fg' : ''}" data-i="${i}">
+          <button type="button" class="ts-x" data-x="${i}" aria-label="Tutup ${escapeHTML(it.name)}"><i data-lucide="x" size="14"></i></button>
+          <div class="ts-ico" style="${it.bg ? 'background:' + it.bg : ''}"><i data-lucide="${escapeHTML(it.icon || 'square')}" size="30"></i></div>
+          <div class="ts-name">${escapeHTML(it.name)}</div>
+          ${it.sub ? `<div class="ts-sub">${escapeHTML(it.sub)}</div>` : ''}
+          <span class="ts-chip${it.fg ? ' fg' : it.sys ? ' sys' : ''}">${it.fg ? 'Sedang dibuka' : it.sys ? 'Layanan latar' : 'Di latar belakang'}</span>
+        </div>`).join('');
+      refreshIcons();
+      tmBadge();
+    }
+    function tmCloseItem(i, cardEl) {
+      const it = (window.__tmItems || [])[i]; if (!it) return;
+      const done = () => {
+        if (it.kind === 'music') { try { stopMusic(); } catch (e) {} }
+        else tmFreeFrame(it.fid);
+        tmRender();
+      };
+      if (cardEl) { cardEl.classList.add('is-leaving'); setTimeout(done, 190); } else done();
+    }
+    function toggleTaskSwitcher(force) {
+      const el = document.getElementById('taskSwitcher'); if (!el) return;
+      const open = typeof force === 'boolean' ? force : !el.classList.contains('open');
+      if (open) { toggleNotifDrawer(false); tmRender(); tmRenderMem(); }
+      el.classList.toggle('open', open);
+    }
+    function closeAllTasks() {
+      tmCollect().forEach((it) => { if (it.kind === 'music') { try { stopMusic(); } catch (e) {} } else tmFreeFrame(it.fid); });
+      tmRender();
+      try { toastOS('Semua aplikasi latar ditutup'); } catch (e) {}
+    }
+    (function setupTaskSwitcher() {
+      const list = document.getElementById('tsList'); if (!list) return;
+      // Ketuk kartu = buka aplikasi; ketuk ✕ = tutup; seret kartu ke atas = tutup (seperti recents HP)
+      let sx = 0, sy = 0, dragEl = null, dy = 0;
+      list.addEventListener('click', (e) => {
+        const x = e.target.closest('[data-x]');
+        if (x) { e.stopPropagation(); tmCloseItem(+x.dataset.x, x.closest('.ts-card')); return; }
+        const card = e.target.closest('.ts-card'); if (!card) return;
+        const it = (window.__tmItems || [])[+card.dataset.i]; if (!it) return;
+        toggleTaskSwitcher(false);
+        if (it.kind === 'music') openMusicApp(); else navigateToApp(it.id, true);
+      });
+      list.addEventListener('touchstart', (e) => { const c = e.target.closest('.ts-card'); if (!c || e.target.closest('[data-x]')) return; dragEl = c; sx = e.touches[0].clientX; sy = e.touches[0].clientY; dy = 0; }, { passive: true });
+      list.addEventListener('touchmove', (e) => {
+        if (!dragEl) return;
+        const ddx = e.touches[0].clientX - sx, ddy = e.touches[0].clientY - sy;
+        if (Math.abs(ddy) > Math.abs(ddx) && ddy < 0) { dy = ddy; dragEl.style.transition = 'none'; dragEl.style.transform = `translateY(${ddy}px)`; dragEl.style.opacity = String(Math.max(0.25, 1 + ddy / 260)); }
+      }, { passive: true });
+      list.addEventListener('touchend', () => {
+        if (!dragEl) return;
+        const c = dragEl; dragEl = null; c.style.transition = '';
+        if (dy < -90) { c.style.transform = ''; c.style.opacity = ''; tmCloseItem(+c.dataset.i, c); }
+        else { c.style.transform = ''; c.style.opacity = ''; }
+        dy = 0;
+      });
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleTaskSwitcher(false); });
+      // lencana jumlah aplikasi hidup di status bar
+      ['appEmbed', 'appEmbedExt', 'appEmbedPhone'].forEach((id) => {
+        const f = document.getElementById(id);
+        if (f) new MutationObserver(tmBadge).observe(f, { attributes: true, attributeFilter: ['data-app', 'src'] });
+      });
+      // (lencana dihitung saat iframe berubah; MUSIC baru dibuat di bawah, jadi tidak dipanggil langsung di sini)
+    })();
+    Object.assign(window, { toggleTaskSwitcher, closeAllTasks });
+
+    function isLowEndDevice() { return document.documentElement.getAttribute('data-perf') === 'low'; }
+
     function preloadPhone() {
-      const run = () => ensurePhoneLoaded();
-      if (document.readyState === 'complete') setTimeout(run, 250);
-      else window.addEventListener('load', () => setTimeout(run, 250));
+      // v6.2: tanpa login Pesaner tidak ada panggilan masuk → tidak perlu memuat Telepon. Ditunda ke idle agar boot & scroll beranda lega.
+      const run = () => {
+        if (!pesanerSession()) return;
+        if ('requestIdleCallback' in window) window.requestIdleCallback(() => ensurePhoneLoaded(), { timeout: 4000 });
+        else ensurePhoneLoaded();
+      };
+      const delay = isLowEndDevice() ? 4000 : 1800;
+      if (document.readyState === 'complete') setTimeout(run, delay);
+      else window.addEventListener('load', () => setTimeout(run, delay));
       setTimeout(checkPendingCallOnBoot, 600);
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') checkPendingCallOnBoot();
@@ -339,13 +481,19 @@
         if (typeof BroadcastChannel !== 'undefined') { const sb = new BroadcastChannel('andu-session-bus'); sb.postMessage(payload); sb.close(); }
       } catch (e) {}
     }
+    // Perintah panggilan ditahan sampai iframe Telepon benar-benar siap (penting saat dibuka dari notifikasi)
+    let phoneListening = false;
+    const phoneQueue = [];
     function postToPhone(msg) {
       const payload = Object.assign({ source: 'andu-os', ts: Date.now() }, msg);
       const pf = document.getElementById('appEmbedPhone');
+      const isCommand = /^(accept-call|reject-call|set-call-target)$/.test(msg.type);
+      if (isCommand && !phoneListening) { phoneQueue.push(msg); ensurePhoneLoaded(); return; }
       if (pf && pf.contentWindow) {
         try { pf.contentWindow.postMessage(payload, window.location.origin); } catch (e) {}
       }
-      try { if (OS_PHONE_BUS) OS_PHONE_BUS.postMessage(payload); } catch (e) {}
+      // Perintah tidak disiarkan lewat bus agar tab lain tidak ikut menerima/menolak
+      try { if (OS_PHONE_BUS && !isCommand) OS_PHONE_BUS.postMessage(payload); } catch (e) {}
     }
 
     // Cek panggilan aktif saat andu OS baru dibuka (Cold Start dari Push Notif HP/Windows)
@@ -356,6 +504,8 @@
         const res = await pesanerApi('getPendingCall', { username: u.username });
         if (res && res.success && res.call && res.call.status === 'ringing') {
           const c = res.call;
+          const sentAt = c.sentAt || c.timestamp || c.createdAt || 0;
+          if (window.AnduCalls.isDead(c.callId || '', c.caller, sentAt)) return;
           ensurePhoneLoaded();
           showGlobalIncomingCall(c.caller, !!c.video, c.callerName || c.caller, c.callId || '');
           postToPhone({
@@ -372,6 +522,7 @@
 
     let osRingAudioCtx = null;
     let osRingIv = null;
+    let osRingTm = null;
     function startOsRingChime() {
       stopOsRingChime();
       const beep = () => {
@@ -423,6 +574,9 @@
       if (!overlay) return;
       const cleanCaller = String(caller || 'pengguna').replace(/^@/, '');
       const display = String(callerName || ('@' + cleanCaller));
+      if (window.AnduCalls.isDead(callId || '', cleanCaller)) return;
+      clearTimeout(osRingTm);
+      osRingTm = setTimeout(hideGlobalIncomingCall, 45000);
       pendingGlobalCall = { caller: cleanCaller, callerName: display, video: !!isVideo, callId: String(callId || '') };
 
       // Jeda musik OS otomatis saat ada panggilan masuk
@@ -450,6 +604,7 @@
 
     function hideGlobalIncomingCall() {
       stopOsRingChime();
+      clearTimeout(osRingTm);
       pendingGlobalCall = null;
       const overlay = document.getElementById('osCallOverlay');
       if (overlay) overlay.classList.remove('show');
@@ -475,7 +630,9 @@
     function rejectGlobalPhoneCall() {
       const info = pendingGlobalCall || {};
       hideGlobalIncomingCall();
-      postToPhone({ type: 'reject-call', caller: info.caller || '', callId: info.callId || '' });
+      if (!info.caller || window.AnduCalls.wasRejected(info.callId)) return;
+      window.AnduCalls.done(info.callId, info.caller, 'reject');
+      postToPhone({ type: 'reject-call', caller: info.caller, callId: info.callId || '', video: !!info.video });
       toastOS('Panggilan ditolak');
       if (musicPausedByCall && typeof playerPlay === 'function') {
         musicPausedByCall = false;
@@ -499,7 +656,10 @@
 
     function handlePhoneEvent(d) {
       if (!d || d.source !== 'andu-phone') return;
-      if (d.type === 'incoming-call') {
+      if (d.type === 'phone-listening') {
+        phoneListening = true;
+        phoneQueue.splice(0).forEach(postToPhone);
+      } else if (d.type === 'incoming-call') {
         showGlobalIncomingCall(d.caller, !!d.video, d.callerName || '', d.callId || '');
       } else if (d.type === 'call-connected') {
         hideGlobalIncomingCall();
@@ -515,6 +675,13 @@
           musicPausedByCall = false;
           playerPlay();
         }
+      } else if (d.type === 'open-chat') {
+        // Dari Telepon: buka menu Pesan langsung ke percakapan dengan pengguna tsb.
+        const uname = String(d.username || '').replace(/^@/, '');
+        if (!uname) return;
+        navigateToApp('messages', true);
+        // Dikirim setelah pesan 'open' bawaan navigateToApp; bila Pesaner belum siap, antrean menjaga urutannya.
+        setTimeout(() => postToPesaner({ type: 'open-chat', username: uname, name: String(d.name || '') }), 120);
       } else if (d.type === 'missed-call') {
         hideGlobalIncomingCall();
         updateDynamicIslandCallState(null);
@@ -542,23 +709,25 @@
         if (d.source === 'andu-phone') {
           handlePhoneEvent(d);
         } else if (d.source === 'andu-sw') {
-          ensurePhoneLoaded();
-          if (d.type === 'andu-call-push') {
-            if (d.callEvent === 'cancel') hideGlobalIncomingCall();
-            else showGlobalIncomingCall(d.caller || '', !!d.video, d.callerName || '', d.callId || '');
-            postToPhone(d);
-          } else if (d.type === 'andu-call-action') {
-            if (d.action === 'reject') rejectGlobalPhoneCall();
-            else {
-              pendingGlobalCall = { caller: d.caller || '', callerName: d.callerName || '', callId: d.callId || '', video: !!d.video };
-              acceptGlobalPhoneCall();
-            }
-          } else if (d.type === 'andu-open-telepon') {
-            if (state.activeApp !== 'phone') navigateToApp('phone', true);
-            if (d.caller) setTimeout(() => postToPhone({ type: 'set-call-target', target: d.caller }), 260);
-          }
+          handleSwCallMessage(d);
         }
       };
+    }
+    function handleSwCallMessage(m) {
+      ensurePhoneLoaded();
+      if (m.type === 'andu-call-push') {
+        const ev = m.callEvent || 'ring';
+        if (ev === 'ring') showGlobalIncomingCall(m.caller || '', !!m.video, m.callerName || '', m.callId || '');
+        else if (ev === 'cancel') { window.AnduCalls.done(m.callId, m.caller); hideGlobalIncomingCall(); }
+        postToPhone(m);
+      } else if (m.type === 'andu-call-action') {
+        pendingGlobalCall = { caller: m.caller || '', callerName: m.callerName || '', callId: m.callId || '', video: !!m.video };
+        if (m.action === 'reject') rejectGlobalPhoneCall();
+        else acceptGlobalPhoneCall();
+      } else if (m.type === 'andu-open-telepon') {
+        if (state.activeApp !== 'phone') navigateToApp('phone', true);
+        if (m.caller) postToPhone({ type: 'set-call-target', target: m.caller });
+      }
     }
     function preloadPesaner() {
       if (!pesanerSession()) return;
@@ -793,22 +962,7 @@
           navigator.serviceWorker.addEventListener('message', (ev) => {
             const m = ev.data;
             if (m && m.type === 'pesaner-open') openPesanerFromNotification(m.data || {}, m.ts);
-            else if (m && m.type === 'andu-call-push') {
-              ensurePhoneLoaded();
-              if (m.callEvent === 'cancel') hideGlobalIncomingCall();
-              else showGlobalIncomingCall(m.caller || '', !!m.video, m.callerName || '', m.callId || '');
-              postToPhone(m);
-            } else if (m && m.type === 'andu-call-action') {
-              ensurePhoneLoaded();
-              if (m.action === 'reject') rejectGlobalPhoneCall();
-              else {
-                pendingGlobalCall = { caller: m.caller || '', callerName: m.callerName || '', callId: m.callId || '', video: !!m.video };
-                acceptGlobalPhoneCall();
-              }
-            } else if (m && m.type === 'andu-open-telepon') {
-              if (state.activeApp !== 'phone') navigateToApp('phone', true);
-              if (m.caller) setTimeout(() => postToPhone({ type: 'set-call-target', target: m.caller }), 260);
-            }
+            else if (m && /^andu-(call-push|call-action|open-telepon)$/.test(m.type)) handleSwCallMessage(m);
           });
           if (navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages();
         } catch (e) {}
@@ -918,12 +1072,14 @@
       document.body.classList.remove('app-open');
       const extCleanup = document.getElementById('appEmbedExt');
       if (extCleanup && extCleanup.getAttribute('data-app') !== 'store') {
-        setTimeout(() => {
+        // v6.2 keep-alive: aplikasi terakhir tetap hidup 45 dtk (buka ulang instan); HP low-end tetap dibersihkan cepat.
+        clearTimeout(window.__anduExtCleanupTm);
+        window.__anduExtCleanupTm = setTimeout(() => {
           if (!state.activeApp && extCleanup.classList.contains('is-bg')) {
             extCleanup.removeAttribute('data-app');
             extCleanup.src = 'about:blank';
           }
-        }, 320);
+        }, isLowEndDevice() ? 320 : 45000);
       }
       state.activeApp = null;
       if (window.history && window.history.pushState) {
@@ -1585,6 +1741,7 @@
     function playTrack(track) {
       if (!track) return;
       MUSIC.now = track;
+      setTimeout(() => { try { tmBadge(); } catch (e) {} }, 0);
       if (!track.local) lsJsonSet('andu_music_last', track.id);
       layoutYtHost(); startYtLayoutLoop();
       updateMusicUI(); setMediaSessionTrack(track);
@@ -1657,6 +1814,7 @@
     }
     function selectTrack(i) { const t = MUSIC.list[i]; if (t) playTrack(t); }
     function stopMusic() {
+      setTimeout(() => { try { tmBadge(); } catch (e) {} }, 0);
       localStop();
       try { if (MUSIC.yt && MUSIC.yt.stopVideo) MUSIC.yt.stopVideo(); } catch (e) {}
       MUSIC.now = null; state.isPlaying = false; state.progress = 0;
