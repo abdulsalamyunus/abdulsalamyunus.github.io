@@ -1005,14 +1005,17 @@
       if (!dr.configured) {
         driveRows = `<div class="setting-row"><div><div style="font-weight:600;font-size:13.5px;">Google Drive</div><div style="${sub}">Belum dikonfigurasi (Client ID Google belum diisi).</div></div></div>`;
       } else if (!dr.connected) {
-        driveRows = `<div class="setting-row"><div><div style="font-weight:600;font-size:13.5px;">Google Drive</div><div style="${sub}">Simpan foto &amp; video Kamera/Galeri ke Drive Anda sendiri. andu OS hanya bisa melihat berkas yang ia buat.</div></div><button class="btn-primary" style="${btn}" onclick="driveConnect()">Hubungkan</button></div>`;
+        driveRows = `<div class="setting-row"><div><div style="font-weight:600;font-size:13.5px;">Google Drive</div><div style="${sub}">Login dengan akun Google Anda sendiri. Berkas &amp; cadangan Kamera/Galeri disimpan di Drive <b>Anda</b>. andu OS hanya bisa melihat berkas yang ia buat.</div></div><button class="btn-primary" style="${btn}" onclick="driveConnect()">Hubungkan</button></div>`;
       } else {
         const bits = [dr.email ? escapeHTML(dr.email) : 'Terhubung', `${dr.backed} berkas tercadang`];
         if (dr.pending) bits.push(`${dr.pending} menunggu`);
+        if (dr.limit) bits.push(`Drive ${(dr.used / 1073741824).toFixed(1)} / ${Math.round(dr.limit / 1073741824)} GB`);
         driveRows = `
           <div class="setting-row"><div><div style="font-weight:600;font-size:13.5px;">Google Drive</div><div style="${sub}">${bits.join(' · ')}</div>${dr.error ? `<div style="${sub}color:#f87171;">${escapeHTML(dr.error)}</div>` : ''}</div>${dr.needsReconnect ? `<button class="btn-primary" style="${btn}" onclick="driveReconnect()">Sambungkan ulang</button>` : '<span style="font-size:12px;color:#34d399;font-weight:700;">Terhubung ✓</span>'}</div>
-          <div class="setting-row"><div><div style="font-weight:600;font-size:13.5px;">Cadangkan otomatis</div><div style="${sub}">Foto &amp; video baru langsung diunggah (butuh internet)</div></div><button class="btn-primary" style="${btn}${dr.auto ? '' : 'background:var(--app-card-hover);'}" onclick="driveToggleAuto()">${dr.auto ? 'Aktif' : 'Mati'}</button></div>
-          <div class="setting-row"><div><div style="font-weight:600;font-size:13.5px;">Cadangkan sekarang</div><div style="${sub}">${dr.backing ? 'Sedang mencadangkan…' : 'Unggah item Galeri yang belum ada di Drive'}</div></div><button class="btn-primary" style="${btn}" onclick="driveBackupAll()">Mulai</button></div>
+          <div class="setting-row"><div><div style="font-weight:600;font-size:13.5px;">Berkas di Drive</div><div style="${sub}">Lihat &amp; kelola folder <b>andu OS › Berkas</b> dari menu Berkas</div></div><button class="btn-primary" style="${btn}" onclick="driveOpenBerkas()">Buka</button></div>
+          <div class="setting-row"><div><div style="font-weight:600;font-size:13.5px;">Cadangkan otomatis</div><div style="${sub}">Foto &amp; video baru langsung diunggah ke <b>andu OS › Galeri</b> (butuh internet)</div></div><button class="btn-primary" style="${btn}${dr.auto ? '' : 'background:var(--app-card-hover);'}" onclick="driveToggleAuto()">${dr.auto ? 'Aktif' : 'Mati'}</button></div>
+          <div class="setting-row"><div><div style="font-weight:600;font-size:13.5px;">Cadangkan sekarang</div><div style="${sub}">${dr.backing ? `Sedang mencadangkan… (${dr.done}/${dr.total})` : 'Unggah item Galeri yang belum ada di Drive'}</div></div><button class="btn-primary" style="${btn}" onclick="driveBackupAll()">Mulai</button></div>
+          <div class="setting-row"><div><div style="font-weight:600;font-size:13.5px;">Pulihkan dari Drive</div><div style="${sub}">${dr.restoring ? `Memulihkan… ${dr.restored} berkas` : 'Unduh foto &amp; video Drive yang belum ada di Galeri perangkat ini'}</div></div><button class="btn-primary" style="${btn}" onclick="driveRestoreAll()">Pulihkan</button></div>
           <div class="setting-row"><span style="font-size:13.5px;color:#f87171;">Putuskan Google Drive</span><button class="btn-primary" style="${btn}background:var(--app-card-hover);color:#f87171;" onclick="driveDisconnect()">Putuskan</button></div>`;
       }
       return `
@@ -2714,7 +2717,7 @@
       if (!driveLoad) {
         driveLoad = new Promise((res, rej) => {
           const s = document.createElement('script'), root = base.endsWith('/') ? base : base + '/';
-          s.src = `${root}assets/andu-media/drive.js?v=1`; s.onload = () => res(); s.onerror = () => { driveLoad = null; rej(new Error('drive.js')); };
+          s.src = `${root}assets/andu-media/drive.js?v=3`; s.onload = () => res(); s.onerror = () => { driveLoad = null; rej(new Error('drive.js')); };
           document.head.appendChild(s);
         });
       }
@@ -2747,6 +2750,16 @@
     }
     async function driveToggleAuto() {
       try { await loadDriveModule(); const st = window.AnduDrive.status(); window.AnduDrive.setAuto(!st.auto); } catch (e) {}
+      rerenderSettings();
+    }
+    function driveOpenBerkas() { window.__berkasTab = 'drive'; navigateToApp('files', true); }
+    async function driveRestoreAll() {
+      try {
+        await loadDriveModule(); await loadMediaModule();
+        toastOS('Memulihkan dari Drive…');
+        const n = await window.AnduDrive.restoreAll();
+        toastOS(n ? `${n} berkas dipulihkan ke Galeri` : 'Tidak ada berkas baru di Drive');
+      } catch (e) { toastOS((e && e.message) || 'Gagal memulihkan dari Drive'); }
       rerenderSettings();
     }
     async function driveBackupAll() {
@@ -3871,7 +3884,7 @@
       openMusicApp, stopMusic, musicSeek, musicAdd, musicRemove, musicMove, musicShuffle, musicClear, musicSync, musicToggleAuto,
       musicAddFiles, eqPickFile, eqCapToggle, eqTogglePower, eqPreset, eqReset, eqBand, eqSl, eqRvbMode, eqEchoMode, eqSetViz, eqExport,
       openPesanerProfile, closePesanerProfile, confirmLogout, installApp, enableNotifications, pwaCardGo, dismissPwaCard,
-      driveConnect, driveReconnect, driveDisconnect, driveToggleAuto, driveBackupAll,
+      driveConnect, driveReconnect, driveDisconnect, driveToggleAuto, driveBackupAll, driveRestoreAll, driveOpenBerkas,
       applyTheme, setAccentColor, toggleEasyMode, exportOsBackup, importOsBackup,
       openPinerOnboarding, stepPinerOnboarding, completePinerOnboarding,
       toggleSpotlight, runSpotlightQuery, renderSpotlightResults,

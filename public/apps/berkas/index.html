@@ -125,6 +125,7 @@
   @media (prefers-reduced-motion: no-preference) { .it, .btn, .chip { transition: background .15s; } }
 </style>
 <script>document.addEventListener('DOMContentLoaded',function(){if(window.parent!==window){try{window.parent.postMessage({source:'andu-app',type:'app-ready'},location.origin);}catch(e){}}},{once:true});</script>
+<script src="../../assets/andu-media/drive.js?v=3"></script>
 </head>
 <body>
 <div class="app" id="app">
@@ -142,6 +143,7 @@
   </div>
   <div class="places" role="group" aria-label="Lokasi">
     <button class="chip" id="pFiles" type="button" aria-pressed="true">📁 Berkas</button>
+    <button class="chip" id="pDrive" type="button" aria-pressed="false">☁️ Google Drive</button>
     <button class="chip" id="pTrash" type="button" aria-pressed="false">🗑️ Sampah</button>
   </div>
   <nav class="crumbs" id="crumbs" aria-label="Lokasi folder"></nav>
@@ -241,7 +243,7 @@ async function removeMany(ids) {
 const isQuota = (e) => e && (e.name === 'QuotaExceededError' || /quota/i.test(e.message || ''));
 
 /* ---------- Helper node ---------- */
-const S = { cwd: 'root', view: 'list', sort: 'name-asc', q: '', trash: false, sel: new Set(), selMode: false };
+const S = { cwd: 'root', view: 'list', sort: 'name-asc', q: '', trash: false, drive: false, sel: new Set(), selMode: false };
 const EXT = {
   image: 'jpg jpeg png gif webp avif bmp svg ico heic', video: 'mp4 webm mov mkv m4v ogv', audio: 'mp3 m4a aac wav ogg oga opus flac weba',
   pdf: 'pdf', text: 'txt md markdown json csv tsv log xml yaml yml ini js mjs ts css html htm sql sh py java c cpp h php rb go rs tex srt vtt',
@@ -295,6 +297,7 @@ async function ensurePath(parent, parts, cache) {
   return pid;
 }
 async function upload(list, parent = S.cwd) {
+  if (S.drive) return driveUpload(list);
   const files = list.filter((x) => !x.dir); if (!list.length) return;
   if (S.trash) { toast('Buka folder di Berkas untuk mengunggah'); return; }
   toast(`Mengunggah ${files.length} berkas…`, { sticky: true });
@@ -388,6 +391,7 @@ function sorter() {
   };
 }
 function visible() {
+  if (S.drive) return driveVisible();
   let arr;
   if (S.trash) arr = [...NODES.values()].filter((n) => n.trashed);
   else if (S.q) { const q = S.q.toLowerCase(); arr = [...NODES.values()].filter((n) => !hidden(n) && n.name.toLowerCase().includes(q)); }
@@ -397,6 +401,7 @@ function visible() {
 let thumbURLs = [], io = null;
 function clearThumbs() { thumbURLs.forEach((u) => URL.revokeObjectURL(u)); thumbURLs = []; if (io) io.disconnect(); io = null; }
 function metaOf(n) {
+  if (S.drive && !S.trash) return n.type === 'folder' ? 'Folder' : fmtSize(n.size) + ' • ' + fmtDate(n.mtime);
   if (S.trash) return 'Dihapus ' + fmtDate(n.trashed) + (n.type === 'file' ? ' • ' + fmtSize(n.size) : '');
   if (n.type === 'folder') { const c = children(n.id).length; return (c ? c + ' item' : 'Kosong') + (S.q ? ' • ' + pathOf(n) : ''); }
   return fmtSize(n.size) + ' • ' + fmtDate(n.mtime) + (S.q ? ' • ' + pathOf(NODES.get(n.parent) || { name: 'Berkas' }) : '');
@@ -406,10 +411,11 @@ function render() {
   list.className = S.view === 'grid' ? 'grid' : 'list'; list.classList.toggle('selmode', S.selMode);
   $('#main').classList.toggle('selmode', S.selMode);
   list.replaceChildren();
-  $('#pFiles').setAttribute('aria-pressed', String(!S.trash)); $('#pTrash').setAttribute('aria-pressed', String(S.trash));
-  const nTrash = [...NODES.values()].filter((n) => n.trashed).length; $('#pTrash').textContent = '🗑️ Sampah' + (nTrash ? ' (' + nTrash + ')' : '');
+  $('#pFiles').setAttribute('aria-pressed', String(!S.trash && !S.drive)); $('#pDrive').setAttribute('aria-pressed', String(!S.trash && S.drive)); $('#pTrash').setAttribute('aria-pressed', String(S.trash));
+  const nTrash = S.drive ? (D.trashLoaded ? D.trashItems.length : 0) : [...NODES.values()].filter((n) => n.trashed).length; $('#pTrash').textContent = '🗑️ Sampah' + (nTrash ? ' (' + nTrash + ')' : '');
   renderCrumbs(); renderBar(items);
   if (!items.length) {
+    const de = driveEmpty(); if (de) { list.append(de); return; }
     list.append(h('div', { class: 'empty' }, h('big', { text: S.trash ? '🗑️' : S.q ? '🔍' : '📂' }),
       S.trash ? 'Sampah kosong' : S.q ? `Tidak ada hasil untuk “${S.q}”` : 'Folder ini kosong. Unggah berkas atau seret ke sini.'));
     return;
@@ -417,7 +423,7 @@ function render() {
   const thumbs = [];
   items.forEach((n) => {
     const kind = kindOf(n), ico = h('span', { class: 'ico', 'aria-hidden': 'true' }, ICON[kind]);
-    if (kind === 'image' && n.size < 8e6 && n.type === 'file' && !S.trash && (S.view === 'grid' || n.size < 3e6)) { ico.dataset.thumb = n.id; thumbs.push(ico); }
+    if (kind === 'image' && !S.drive && n.size < 8e6 && n.type === 'file' && !S.trash && (S.view === 'grid' || n.size < 3e6)) { ico.dataset.thumb = n.id; thumbs.push(ico); }
     const row = h('div', { class: 'it' + (S.sel.has(n.id) ? ' sel' : ''), role: 'listitem', tabindex: '0', 'data-id': n.id, 'aria-label': n.name + (n.type === 'folder' ? ', folder' : '') },
       h('span', { class: 'chk', 'aria-hidden': 'true', text: S.sel.has(n.id) ? '✓' : '' }), ico,
       h('div', { class: 'nm' }, h('b', { text: n.name }), h('small', { text: metaOf(n) })),
@@ -434,7 +440,8 @@ function render() {
 }
 function renderCrumbs() {
   const c = $('#crumbs'); c.replaceChildren();
-  if (S.trash) { c.append(h('button', { type: 'button', 'aria-current': 'page', text: 'Sampah' }), h('i', { text: '•' }), h('span', { class: 'sub', style: 'color:var(--sub);font-size:12px;padding-left:6px', text: 'Dihapus permanen setelah 30 hari' })); return; }
+  if (S.drive && !S.trash && !S.q) { driveCrumbs(c); return; }
+  if (S.trash) { c.append(h('button', { type: 'button', 'aria-current': 'page', text: 'Sampah' }), h('i', { text: '•' }), h('span', { class: 'sub', style: 'color:var(--sub);font-size:12px;padding-left:6px', text: S.drive ? 'Google Drive • dihapus permanen oleh Google setelah 30 hari' : 'Dihapus permanen setelah 30 hari' })); return; }
   if (S.q) { c.append(h('button', { type: 'button', 'aria-current': 'page', text: `Hasil pencarian` }), h('button', { type: 'button', text: '✕ Hapus pencarian', onclick: () => { $('#q').value = ''; S.q = ''; render(); } })); return; }
   const chain = []; for (let p = NODES.get(S.cwd); p; p = NODES.get(p.parent)) chain.unshift(p);
   const parts = [{ id: 'root', name: 'Berkas' }, ...chain];
@@ -445,6 +452,7 @@ function renderCrumbs() {
 }
 function renderBar(items) {
   const b = $('#bar'); b.replaceChildren();
+  if (S.drive) { driveBar(b, items); return; }
   if (S.selMode) {
     const n = S.sel.size;
     b.append(h('span', { class: 'grow', text: n + ' dipilih' }),
@@ -453,6 +461,7 @@ function renderBar(items) {
       h('button', { class: 'btn sm bad', type: 'button', disabled: !n, text: 'Hapus permanen', onclick: () => deleteForever([...S.sel]) }));
     else b.append(h('button', { class: 'btn sm', type: 'button', disabled: !n, text: 'Pindahkan', onclick: () => actMove([...S.sel]) }),
       h('button', { class: 'btn sm', type: 'button', disabled: !n, text: 'Unduh', onclick: () => actDownload([...S.sel]) }),
+      dStatus().connected ? h('button', { class: 'btn sm', type: 'button', disabled: !n, text: '☁️ Ke Drive', onclick: () => sendToDrive([...S.sel]) }) : null,
       h('button', { class: 'btn sm bad', type: 'button', disabled: !n, text: 'Hapus', onclick: () => trashItems([...S.sel]) }));
     b.append(h('button', { class: 'btn sm', type: 'button', text: 'Selesai', onclick: clearSel }));
     return;
@@ -478,12 +487,14 @@ function clearSel(noRender) { S.sel.clear(); S.selMode = false; if (!noRender) r
 
 /* ---------- Aksi ---------- */
 function itemSheet(id) {
+  if (S.drive) return dItemSheet(id);
   const n = NODES.get(id); if (!n) return; const isF = n.type === 'file', acts = [];
   if (S.trash) {
     acts.push({ icon: '♻️', label: 'Pulihkan', fn: () => restoreItems([id]) }, { icon: 'ℹ️', label: 'Info', fn: () => actInfo(id) }, { icon: '🗑️', label: 'Hapus permanen', bad: true, fn: () => deleteForever([id]) });
   } else {
     acts.push({ icon: isF ? '👁️' : '📂', label: 'Buka', fn: () => openItem(id) });
     if (isF) acts.push({ icon: '⬇️', label: 'Unduh', fn: () => actDownload([id]) });
+    if (dStatus().connected) acts.push({ icon: '☁️', label: 'Kirim ke Google Drive', fn: () => sendToDrive([id]) });
     if (isF && navigator.canShare) acts.push({ icon: '📤', label: 'Bagikan', fn: () => actShare(id) });
     acts.push({ icon: '✏️', label: 'Ganti nama', fn: () => actRename(id) }, { icon: '📦', label: 'Pindahkan ke…', fn: () => actMove([id]) },
       { icon: '☑️', label: 'Pilih beberapa', fn: () => { S.selMode = true; S.sel.add(id); render(); } }, { icon: 'ℹ️', label: 'Info', fn: () => actInfo(id) },
@@ -492,9 +503,9 @@ function itemSheet(id) {
   openSheet(n.name, acts);
 }
 function openItem(id) {
-  const n = NODES.get(id); if (!n) return;
+  const n = nodeOf(id); if (!n) return;
   if (S.trash) { itemSheet(id); return; }
-  if (n.type === 'folder') { go(id); return; }
+  if (n.type === 'folder') { if (S.drive) dGo(id, n.name); else go(id); return; }
   openViewer(id);
 }
 async function actNewFolder() { const nm = await askName({ title: 'Folder baru', ok: 'Buat', value: 'Folder baru' }); if (nm) { await mkdir(S.cwd, nm); render(); } }
@@ -522,7 +533,7 @@ async function actDownload(ids) {
   if (files.length < ids.length) toast('Folder dilewati; hanya berkas yang diunduh');
 }
 async function actShare(id) {
-  const n = NODES.get(id), b = await getBlob(id); if (!b) return;
+  const n = nodeOf(id), b = await blobOf(id); if (!b) return;
   const f = new File([b], n.name, { type: n.mime || b.type || 'application/octet-stream' });
   try { if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: n.name }); else toast('Peramban ini tidak bisa membagikan berkas tersebut'); } catch (e) { if (e && e.name !== 'AbortError') toast('Gagal membagikan'); }
 }
@@ -537,9 +548,9 @@ const V = { id: null, list: [], url: null, dirty: false, ta: null };
 const VIEWABLE = ['image', 'video', 'audio', 'pdf', 'text'];
 function vClean() { if (V.url) { URL.revokeObjectURL(V.url); V.url = null; } V.ta = null; V.dirty = false; $('#vBody').replaceChildren(); $('#vSave').hidden = true; }
 async function openViewer(id, keepList) {
-  const n = NODES.get(id); if (!n) return;
+  const n = nodeOf(id); if (!n) return;
   if (!keepList) V.list = visible().filter((x) => x.type === 'file' && VIEWABLE.includes(kindOf(x))).map((x) => x.id);
-  const blob = await getBlob(id); if (!blob) { toast('Isi berkas tidak ditemukan'); return; }
+  const blob = await blobOf(id); if (!blob) { if (!DNODES.has(id)) toast('Isi berkas tidak ditemukan'); return; }
   vClean(); V.id = id; const kind = kindOf(n), body = $('#vBody'), d = $('#viewer');
   $('#vName').textContent = n.name; $('#vFoot').textContent = `${fmtSize(n.size)} • ${fmtDate(n.mtime)}`;
   $('#vShare').hidden = !navigator.canShare;
@@ -565,9 +576,9 @@ async function openViewer(id, keepList) {
   if (!d.open) d.showModal();
 }
 async function vSaveNow() {
-  if (!V.ta || !V.dirty) return true; const n = NODES.get(V.id); if (!n) return true;
-  try { const b = new Blob([V.ta.value], { type: n.mime || 'text/plain' }); n.size = b.size; n.mtime = Date.now(); await put(n, b); V.dirty = false; $('#vSave').hidden = true; $('#vFoot').textContent = 'Tersimpan • ' + fmtSize(n.size); render(); meter(); return true; }
-  catch (e) { toast(isQuota(e) ? 'Penyimpanan penuh, tidak bisa menyimpan' : 'Gagal menyimpan'); return false; }
+  if (!V.ta || !V.dirty) return true; const n = nodeOf(V.id); if (!n) return true;
+  try { const b = new Blob([V.ta.value], { type: n.mime || 'text/plain' }); n.size = b.size; n.mtime = Date.now(); if (DNODES.has(n.id)) { await DD().call('write_text', { id: n.id, text: V.ta.value }); dCache.set(n.id, { m: n.mtime, blob: b }); } else await put(n, b); V.dirty = false; $('#vSave').hidden = true; $('#vFoot').textContent = 'Tersimpan • ' + fmtSize(n.size); render(); meter(); return true; }
+  catch (e) { toast(isQuota(e) ? 'Penyimpanan penuh, tidak bisa menyimpan' : 'Gagal menyimpan' + (DNODES.has(V.id) && e && e.message ? ': ' + e.message : '')); return false; }
 }
 async function vGuard() {
   if (!V.dirty) return true;
@@ -583,7 +594,7 @@ async function vClose() { if (!(await vGuard())) return; vClean(); $('#viewer').
 $('#vClose').addEventListener('click', vClose);
 $('#viewer').addEventListener('cancel', (e) => { e.preventDefault(); vClose(); });
 $('#vSave').addEventListener('click', vSaveNow);
-$('#vDl').addEventListener('click', async () => { const n = NODES.get(V.id); if (!n) return; const b = V.ta && V.dirty ? new Blob([V.ta.value], { type: n.mime || 'text/plain' }) : await getBlob(V.id); if (b) triggerDownload(n.name, b); });
+$('#vDl').addEventListener('click', async () => { const n = nodeOf(V.id); if (!n) return; const b = V.ta && V.dirty ? new Blob([V.ta.value], { type: n.mime || 'text/plain' }) : await blobOf(V.id); if (b) triggerDownload(n.name, b); });
 $('#vShare').addEventListener('click', () => V.id && actShare(V.id));
 $('#viewer').addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); vSaveNow(); }
@@ -602,8 +613,8 @@ list.addEventListener('keydown', (e) => {
   const it = e.target.closest('.it'); if (!it) return; const id = it.dataset.id;
   if (e.key === 'Enter') { e.preventDefault(); it.click(); }
   else if (e.key === ' ') { e.preventDefault(); if (!S.selMode) { S.selMode = true; S.sel.add(id); } else { S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); } render(); const t = $(`.it[data-id="${id}"]`); t && t.focus(); }
-  else if (e.key === 'F2' && !S.trash) actRename(id);
-  else if (e.key === 'Delete') { S.trash ? deleteForever([id]) : trashItems(S.sel.size ? [...S.sel] : [id]); }
+  else if (e.key === 'F2' && !S.trash) { S.drive ? dRename(id) : actRename(id); }
+  else if (e.key === 'Delete') { const ids = S.sel.size ? [...S.sel] : [id]; if (S.drive) { S.trash ? dPurge([id]) : dTrash(ids); } else { S.trash ? deleteForever([id]) : trashItems(ids); } }
   else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const all = [...list.querySelectorAll('.it')], i = all.indexOf(it); const t = all[i + (e.key === 'ArrowDown' ? 1 : -1)]; t && t.focus(); }
 });
 list.addEventListener('contextmenu', (e) => { const it = e.target.closest('.it'); if (!it) return; e.preventDefault(); itemSheet(it.dataset.id); });
@@ -650,9 +661,11 @@ function setView(v) { S.view = v; $('#vList').setAttribute('aria-pressed', Strin
 $('#vList').addEventListener('click', () => setView('list')); $('#vGrid').addEventListener('click', () => setView('grid'));
 $('#sort').addEventListener('change', (e) => { S.sort = e.target.value; savePrefs(); render(); });
 let qT = 0; $('#q').addEventListener('input', (e) => { clearTimeout(qT); qT = setTimeout(() => { S.q = e.target.value.trim(); S.trash = false; clearSel(true); render(); }, 150); });
-$('#pFiles').addEventListener('click', () => { S.trash = false; clearSel(true); render(); });
-$('#pTrash').addEventListener('click', () => { S.trash = true; S.q = ''; $('#q').value = ''; clearSel(true); render(); });
+$('#pFiles').addEventListener('click', () => setDrive(false));
+$('#pDrive').addEventListener('click', () => setDrive(true));
+$('#pTrash').addEventListener('click', () => { S.trash = true; S.q = ''; $('#q').value = ''; clearSel(true); render(); if (S.drive) dLoad(); });
 async function meter() {
+  if (S.drive) { driveMeter(); return; }
   const mine = [...NODES.values()].reduce((s, n) => s + (n.size || 0), 0); let used = 0, quota = 0;
   try { const e = await navigator.storage.estimate(); used = e.usage || 0; quota = e.quota || 0; } catch (e) {}
   $('#meterFill').style.width = quota ? Math.max(1, Math.min(100, (used / quota) * 100)) + '%' : '0';
@@ -660,6 +673,264 @@ async function meter() {
   try { if (navigator.storage && navigator.storage.persisted && !(await navigator.storage.persisted())) $('#persistBtn').hidden = false; else $('#persistBtn').hidden = true; } catch (e) {}
 }
 $('#persistBtn').addEventListener('click', async () => { try { const ok = await navigator.storage.persist(); toast(ok ? 'Data dijaga dari pembersihan otomatis' : 'Peramban belum mengizinkan. Coba pasang andu OS atau gunakan situs ini lebih sering.'); meter(); } catch (e) { toast('Tidak didukung peramban ini'); } });
+
+/* ---------- Google Drive (lewat Code.gs + AnduDrive) ---------- */
+const DNODES = new Map();
+const D = { cwd: 'root', cwdId: '', path: [{ id: 'root', name: 'Google Drive' }], items: [], trashItems: [], loaded: false, trashLoaded: false, loading: false, err: '', quotaAt: 0, quota: null };
+const dCache = new Map();
+const DD = () => window.AnduDrive;
+const dStatus = () => (DD() ? DD().status() : { connected: false });
+const nodeOf = (id) => NODES.get(id) || DNODES.get(id);
+const toNode = (it, parent) => ({ id: it.id, parent, name: it.name, type: it.folder ? 'folder' : 'file', size: it.size || 0, mime: it.mime || '', mtime: it.mtime, ctime: it.ctime, trashed: it.trashedAt || 0, drive: true });
+const errMsg = (e) => { let m = (e && e.message) || 'Terjadi kesalahan'; if (DD() && DD().isAuthErr(e)) m += ' Buka Pengaturan lalu sambungkan ulang.'; return m; };
+function openSettings() { try { parent.navigateToApp('settings', true); } catch (e) { toast('Buka Pengaturan → Google Drive'); } }
+
+async function blobOf(id) {
+  if (!DNODES.has(id)) return getBlob(id);
+  const n = DNODES.get(id), c = dCache.get(id);
+  if (c && c.m === n.mtime) return c.blob;
+  try {
+    toast('Mengunduh dari Drive…', { sticky: true });
+    const blob = await DD().download(id, n.size, { mime: n.mime, onProgress: (a, b) => toast(`Mengunduh ${n.name} (${b ? Math.round((a / b) * 100) : 100}%)`, { sticky: true }) });
+    $('#toast').hidden = true;
+    dCache.set(id, { m: n.mtime, blob });
+    let tot = 0; for (const [k, v] of [...dCache].reverse()) { tot += v.blob.size; if (tot > 60e6 && k !== id) dCache.delete(k); }
+    return blob;
+  } catch (e) { toast(errMsg(e)); return null; }
+}
+
+function driveVisible() {
+  let arr = (S.trash ? D.trashItems : D.items).slice();
+  if (S.q) { const q = S.q.toLowerCase(); arr = arr.filter((n) => n.name.toLowerCase().includes(q)); }
+  return arr.sort(sorter());
+}
+function driveEmpty() {
+  if (!S.drive) return null;
+  const st = dStatus();
+  if (!st.connected) return h('div', { class: 'empty' }, h('big', { text: '☁️' }), 'Google Drive belum terhubung.', h('br'), h('button', { class: 'btn pri', style: 'margin-top:12px', type: 'button', text: 'Buka Pengaturan', onclick: openSettings }));
+  if (D.loading) return h('div', { class: 'empty' }, h('big', { text: '⏳' }), 'Memuat dari Google Drive…');
+  if (D.err) return h('div', { class: 'err' }, D.err, h('br'), h('button', { class: 'btn', style: 'margin-top:12px', type: 'button', text: 'Coba lagi', onclick: () => dLoad() }));
+  return null;
+}
+function driveCrumbs(c) {
+  D.path.forEach((p, i) => {
+    if (i) c.append(h('i', { 'aria-hidden': 'true', text: '›' }));
+    c.append(h('button', { type: 'button', 'aria-current': i === D.path.length - 1 ? 'page' : null, text: i === 0 ? '☁️ ' + p.name : p.name, onclick: () => { D.path = D.path.slice(0, i + 1); D.cwd = p.id; S.q = ''; $('#q').value = ''; clearSel(true); dLoad(); } }));
+  });
+  c.append(h('button', { type: 'button', 'aria-label': 'Muat ulang', title: 'Muat ulang', text: '↻', onclick: () => dLoad() }));
+}
+function dGo(id, name) { D.path.push({ id, name }); D.cwd = id; S.q = ''; $('#q').value = ''; clearSel(true); dLoad(); $('#main').scrollTop = 0; }
+
+async function dLoad() {
+  if (!S.drive) return;
+  if (!dStatus().connected) { render(); driveMeter(); return; }
+  D.loading = true; D.err = ''; render();
+  try {
+    if (S.trash) {
+      const r = await DD().call('trash_list', {}); D.trashItems = r.items.map((i) => toNode(i, 'trash')); D.trashLoaded = true;
+    } else {
+      const r = await DD().call('list', { parent: D.cwd, area: 'berkas' }); D.cwdId = r.parent; D.items = r.items.map((i) => toNode(i, r.parent)); D.loaded = true;
+      if (r.truncated) toast('Folder sangat besar: hanya sebagian item ditampilkan');
+    }
+    D.items.concat(D.trashItems).forEach((n) => DNODES.set(n.id, n));
+  } catch (e) {
+    D.err = errMsg(e);
+    if (D.path.length > 1 && /tidak ditemukan/i.test(D.err)) { D.path = [D.path[0]]; D.cwd = 'root'; }   // folder dihapus dari luar
+  }
+  D.loading = false; render(); driveMeter();
+}
+function setDrive(on) {
+  S.drive = !!on; S.trash = false; S.q = ''; $('#q').value = ''; clearSel(true);
+  if (on) { render(); dLoad(); } else render();
+  meter();
+}
+function checkTabFlag() {
+  try { if (parent !== window && parent.__berkasTab === 'drive') { parent.__berkasTab = ''; if (!S.drive) setDrive(true); } } catch (e) {}
+}
+async function driveMeter() {
+  const fill = $('#meterFill'), tx = $('#meterText'), st = dStatus(); $('#persistBtn').hidden = true;
+  if (!st.connected) { fill.style.width = '0'; tx.textContent = 'Google Drive belum terhubung — hubungkan di Pengaturan'; return; }
+  const paint = () => { const q = D.quota; if (!q) return; fill.style.width = q.limit ? Math.max(1, Math.min(100, (q.used / q.limit) * 100)) + '%' : '0'; tx.textContent = `Google Drive${st.email ? ' • ' + st.email : ''} • ${fmtSize(q.used)}${q.limit ? ' dari ' + fmtSize(q.limit) : ''} terpakai`; };
+  paint();
+  if (Date.now() - D.quotaAt > 60000) {
+    D.quotaAt = Date.now();
+    try { const r = await DD().call('hello', {}); D.quota = { used: r.used || 0, limit: r.limit || 0 }; if (S.drive) paint(); } catch (e) {}
+  }
+}
+
+/* --- bar (tombol aksi) --- */
+function driveBar(b, items) {
+  if (S.selMode) {
+    const n = S.sel.size;
+    b.append(h('span', { class: 'grow', text: n + ' dipilih' }), h('button', { class: 'btn sm', type: 'button', text: 'Pilih semua', onclick: () => { items.forEach((x) => S.sel.add(x.id)); render(); } }));
+    if (S.trash) b.append(h('button', { class: 'btn sm', type: 'button', disabled: !n, text: 'Pulihkan', onclick: () => dRestore([...S.sel]) }), h('button', { class: 'btn sm bad', type: 'button', disabled: !n, text: 'Hapus permanen', onclick: () => dPurge([...S.sel]) }));
+    else b.append(h('button', { class: 'btn sm', type: 'button', disabled: !n, text: 'Pindahkan', onclick: () => dMove([...S.sel]) }), h('button', { class: 'btn sm', type: 'button', disabled: !n, text: 'Unduh', onclick: () => dDownload([...S.sel]) }), h('button', { class: 'btn sm bad', type: 'button', disabled: !n, text: 'Hapus', onclick: () => dTrash([...S.sel]) }));
+    b.append(h('button', { class: 'btn sm', type: 'button', text: 'Selesai', onclick: clearSel }));
+    return;
+  }
+  if (S.trash) {
+    b.append(h('span', { class: 'grow', text: items.length ? items.length + ' item' : '' }),
+      h('button', { class: 'btn sm', type: 'button', disabled: !items.length, text: 'Pilih', onclick: () => { S.selMode = true; render(); } }),
+      h('button', { class: 'btn sm bad', type: 'button', disabled: !items.length, text: 'Kosongkan Sampah', onclick: () => dPurge(items.map((x) => x.id), true) }));
+    return;
+  }
+  const on = dStatus().connected;
+  const menu = h('div', { class: 'menu' }), pop = h('div', { class: 'pop', role: 'menu', hidden: true });
+  const mk = (t, fn) => h('button', { type: 'button', role: 'menuitem', text: t, onclick: () => { pop.hidden = true; fn(); } });
+  pop.append(mk('📁  Folder baru', dMkdir), mk('📄  Berkas teks baru', dNewText), mk('⬆️  Unggah berkas', () => $('#inFiles').click()), mk('🗂️  Unggah folder', () => $('#inDir').click()));
+  const trig = h('button', { class: 'btn pri', type: 'button', disabled: !on, 'aria-haspopup': 'menu', 'aria-expanded': 'false', text: '＋ Baru', onclick: (e) => { e.stopPropagation(); pop.hidden = !pop.hidden; trig.setAttribute('aria-expanded', String(!pop.hidden)); } });
+  menu.append(trig, pop);
+  b.append(menu, h('button', { class: 'btn', type: 'button', disabled: !on, text: '⬆️ Unggah', onclick: () => $('#inFiles').click() }),
+    h('span', { class: 'grow', text: items.length ? items.length + ' item' : '' }),
+    h('button', { class: 'btn sm', type: 'button', disabled: !items.length, text: 'Pilih', onclick: () => { S.selMode = true; render(); } }));
+}
+
+/* --- menu item --- */
+function dItemSheet(id) {
+  const n = nodeOf(id); if (!n) return; const isF = n.type === 'file', acts = [];
+  if (S.trash) {
+    acts.push({ icon: '♻️', label: 'Pulihkan', fn: () => dRestore([id]) }, { icon: 'ℹ️', label: 'Info', fn: () => dInfo(id) }, { icon: '🗑️', label: 'Hapus permanen', bad: true, fn: () => dPurge([id]) });
+  } else {
+    acts.push({ icon: isF ? '👁️' : '📂', label: 'Buka', fn: () => openItem(id) });
+    if (isF) acts.push({ icon: '⬇️', label: 'Unduh', fn: () => dDownload([id]) }, { icon: '💾', label: 'Simpan ke Berkas lokal', fn: () => dToLocal([id]) });
+    if (isF && navigator.canShare) acts.push({ icon: '📤', label: 'Bagikan', fn: () => actShare(id) });
+    acts.push({ icon: '✏️', label: 'Ganti nama', fn: () => dRename(id) }, { icon: '📦', label: 'Pindahkan ke…', fn: () => dMove([id]) },
+      { icon: '☑️', label: 'Pilih beberapa', fn: () => { S.selMode = true; S.sel.add(id); render(); } }, { icon: 'ℹ️', label: 'Info', fn: () => dInfo(id) },
+      { icon: '🗑️', label: 'Pindahkan ke Sampah', bad: true, fn: () => dTrash([id]) });
+  }
+  openSheet(n.name, acts);
+}
+function dInfo(id) {
+  const n = nodeOf(id); if (!n) return;
+  ask({ title: n.name, info: true, ok: 'Tutup', text: `Jenis: ${n.type === 'folder' ? 'Folder' : (n.mime || 'Berkas')}\nUkuran: ${n.type === 'folder' ? '—' : fmtSize(n.size)}\nLokasi: Google Drive › andu OS › Berkas${S.trash ? ' (Sampah)' : ''}\nDibuat: ${fmtDate(n.ctime)}\nDiubah: ${fmtDate(n.mtime)}` });
+}
+
+/* --- operasi --- */
+async function dRun(fn, okMsg) {
+  try { const r = await fn(); if (okMsg) toast(okMsg); return r; } catch (e) { toast(errMsg(e)); return null; }
+}
+async function dMkdir() {
+  const nm = await askName({ title: 'Folder baru di Drive', ok: 'Buat', value: 'Folder baru' }); if (!nm) return;
+  toast('Membuat folder…', { sticky: true });
+  if (await dRun(() => DD().call('mkdir', { parent: D.cwd, area: 'berkas', name: nm }), 'Folder dibuat')) await dLoad();
+}
+async function dNewText() {
+  const nm = await askName({ title: 'Berkas teks baru di Drive', ok: 'Buat', value: 'Catatan.txt', selectBase: true }); if (!nm) return;
+  toast('Membuat berkas…', { sticky: true });
+  const r = await dRun(() => DD().call('create_empty', { parent: D.cwd, area: 'berkas', name: nm, mime: 'text/plain' }));
+  if (!r) return; await dLoad(); $('#toast').hidden = true;
+  const n = toNode(r.item, D.cwdId); DNODES.set(n.id, n); openViewer(n.id);
+}
+async function dRename(id) {
+  const n = nodeOf(id); if (!n) return;
+  const nm = await askName({ title: 'Ganti nama', ok: 'Simpan', value: n.name, selectBase: n.type === 'file' }); if (!nm || nm === n.name) return;
+  if (await dRun(() => DD().call('rename', { id, name: nm }), 'Nama diganti')) await dLoad();
+}
+async function dTrash(ids) {
+  clearSel(true);
+  if (!(await dRun(() => DD().call('trash', { ids })))) return;
+  await dLoad();
+  toast(`${ids.length} item dipindah ke Sampah Drive`, { action: 'Urungkan', fn: async () => { if (await dRun(() => DD().call('restore', { ids }), 'Dipulihkan')) dLoad(); } });
+}
+async function dRestore(ids) { clearSel(true); if (await dRun(() => DD().call('restore', { ids }), `${ids.length} item dipulihkan`)) dLoad(); }
+async function dPurge(ids, all) {
+  const ok = await ask({ title: all ? 'Kosongkan Sampah Drive?' : 'Hapus permanen?', text: `${ids.length} item akan dihapus selamanya dari Google Drive dan tidak bisa dikembalikan.`, ok: 'Hapus', danger: true }); if (!ok) return;
+  clearSel(true); toast('Menghapus…', { sticky: true });
+  if (await dRun(() => DD().call('purge', { ids }, { timeout: 240000 }), 'Dihapus permanen')) dLoad();
+}
+async function dMove(ids) {
+  const t = await dPickFolder(ids); if (t == null) return; clearSel(true); toast('Memindahkan…', { sticky: true });
+  if (await dRun(() => DD().call('move', { ids, target: t, area: 'berkas' }), `${ids.length} item dipindahkan`)) dLoad();
+}
+function dPickFolder(exclude) {
+  return new Promise((res) => {
+    const d = $('#pick'), pl = $('#pickList'); let cur = { id: 'root', name: 'Google Drive' }; const stack = [];
+    const draw = async () => {
+      pl.replaceChildren(h('div', { class: 'empty', style: 'padding:16px', text: 'Memuat…' }));
+      try {
+        const r = await DD().call('list', { parent: cur.id, area: 'berkas' }), rows = [];
+        if (stack.length) rows.push(h('button', { type: 'button', onclick: () => { cur = stack.pop(); draw(); } }, '⬆️ Naik ke folder induk'));
+        rows.push(h('button', { type: 'button', role: 'radio', 'aria-checked': 'true' }, '📍 ' + cur.name + ' (tujuan)'));
+        r.items.filter((i) => i.folder && !exclude.includes(i.id)).sort((a, b) => a.name.localeCompare(b.name, 'id', { numeric: true }))
+          .forEach((f) => rows.push(h('button', { type: 'button', style: 'padding-left:28px', onclick: () => { stack.push(cur); cur = { id: f.id, name: f.name }; draw(); } }, '📁 ' + f.name)));
+        pl.replaceChildren(...rows);
+      } catch (e) { pl.replaceChildren(h('div', { class: 'err', text: errMsg(e) })); }
+    };
+    d.returnValue = '';
+    const onClose = () => { d.removeEventListener('close', onClose); res(d.returnValue === 'ok' ? cur.id : null); };
+    d.addEventListener('close', onClose); d.showModal(); draw();
+  });
+}
+async function dDownload(ids) {
+  const files = ids.map((i) => nodeOf(i)).filter((n) => n && n.type === 'file');
+  if (!files.length) { toast('Folder belum bisa diunduh langsung. Pilih berkas di dalamnya.'); return; }
+  for (const n of files) { const b = await blobOf(n.id); if (b) { triggerDownload(n.name, b); await new Promise((r) => setTimeout(r, 250)); } }
+  if (files.length < ids.length) toast('Folder dilewati; hanya berkas yang diunduh');
+}
+async function dToLocal(ids) {
+  if (!db) { toast('Penyimpanan lokal tidak tersedia'); return; }
+  const dest = [...NODES.values()].find((n) => n.parent === 'root' && n.type === 'folder' && !n.trashed && n.name === 'Unduhan');
+  let ok = 0;
+  for (const id of ids) {
+    const n = nodeOf(id); if (!n || n.type !== 'file') continue;
+    const b = await blobOf(id); if (!b) continue;
+    try { await addFile(dest ? dest.id : 'root', new File([b], n.name, { type: n.mime || b.type, lastModified: n.mtime })); ok++; }
+    catch (e) { toast(isQuota(e) ? 'Penyimpanan perangkat penuh' : 'Gagal menyimpan'); break; }
+  }
+  clearSel(true); render(); toast(ok ? `${ok} berkas disimpan ke Berkas lokal (${dest ? 'Unduhan' : 'Berkas'})` : 'Tidak ada berkas yang disimpan');
+}
+
+/* --- unggah ke Drive --- */
+const uniqueIn = (items, name) => {
+  const used = new Set(items.map((n) => n.name.toLowerCase())); if (!used.has(name.toLowerCase())) return name;
+  const dot = name.lastIndexOf('.'), base = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : '';
+  for (let i = 2; ; i++) { const c = `${base} (${i})${ext}`; if (!used.has(c.toLowerCase())) return c; }
+};
+async function dEnsurePath(parentId, parts, cache) {
+  let pid = parentId, key = parentId;
+  for (const part of parts) {
+    key += '/' + part;
+    if (cache.has(key)) { pid = cache.get(key); continue; }
+    const ex = (pid === D.cwd || pid === D.cwdId) ? D.items.find((n) => n.type === 'folder' && n.name === part) : null;
+    pid = ex ? ex.id : (await DD().call('mkdir', { parent: pid, area: 'berkas', name: part })).item.id;
+    cache.set(key, pid);
+  }
+  return pid;
+}
+// entries: [{ file, path:[...], dir? }]  -> unggah ke folder Drive 'target'
+async function pushToDrive(entries, target) {
+  const files = entries.filter((x) => !x.dir); if (!entries.length) return;
+  let ok = 0, fail = 0, i = 0, last = ''; const cache = new Map();
+  for (const it of entries) {
+    try {
+      const pid = await dEnsurePath(target, it.path, cache); if (it.dir) continue;
+      i++; let name = it.file.name || 'berkas';
+      if (!it.path.length && (pid === D.cwd || pid === D.cwdId)) name = uniqueIn(D.items, name);
+      const tag = `Mengunggah ${i}/${files.length}: ${name}`; toast(tag, { sticky: true });
+      await DD().upload(it.file, { name, mime: it.file.type, parent: pid, area: 'berkas', created: it.file.lastModified, onProgress: (a, b) => toast(`${tag} (${Math.round((a / b) * 100)}%)`, { sticky: true }) });
+      ok++;
+      if (!it.path.length) D.items.push({ id: 'tmp' + i, name, type: 'file', size: 0 });
+    } catch (e) { fail++; last = errMsg(e); if (DD().isAuthErr(e)) break; }
+  }
+  toast(fail ? `${ok} terunggah, ${fail} gagal: ${last}` : `${ok} berkas terunggah ke Google Drive`);
+}
+async function driveUpload(list) {
+  if (!dStatus().connected) { toast('Hubungkan Google Drive di Pengaturan dulu'); return; }
+  if (S.trash) { toast('Buka folder di Google Drive untuk mengunggah'); return; }
+  await pushToDrive(list, D.cwd); await dLoad();
+}
+async function sendToDrive(ids) {
+  if (!dStatus().connected) { toast('Hubungkan Google Drive di Pengaturan dulu'); return; }
+  const out = [];
+  const collect = async (n, prefix) => {
+    if (n.type === 'folder') { const p = [...prefix, n.name]; out.push({ dir: true, path: p }); for (const c of children(n.id)) await collect(c, p); }
+    else { const b = await getBlob(n.id); if (b) out.push({ file: new File([b], n.name, { type: n.mime || b.type, lastModified: n.mtime }), path: prefix }); }
+  };
+  for (const id of ids) { const n = NODES.get(id); if (n) await collect(n, []); }
+  clearSel(true);
+  await pushToDrive(out, D.cwd);
+  D.loaded = false; if (S.drive) dLoad();
+}
 
 /* ---------- Mulai ---------- */
 (async () => {
@@ -674,8 +945,9 @@ $('#persistBtn').addEventListener('click', async () => { try { const ok = await 
   } catch (e) {
     $('#main').replaceChildren(h('div', { class: 'err' }, 'Penyimpanan peramban tidak tersedia (mode privat atau diblokir), sehingga Berkas tidak bisa dipakai.')); return;
   }
-  render(); meter();
+  render(); meter(); checkTabFlag();
 })();
+addEventListener('focus', checkTabFlag);
 })();
 </script>
 </body>
