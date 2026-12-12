@@ -3425,52 +3425,109 @@
       toastOS(state.easyMode ? 'Mode Mudah Aktif' : 'Mode Mudah Nonaktif');
     }
 
-    function exportOsBackup() {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        osVersion: '4.0.0',
-        prefs: { theme: state.theme, accent: state.accent, easyMode: state.easyMode, wallpaperIndex: state.wallpaperIndex },
-        notes: state.notes,
-        contacts: JSON.parse(localStorage.getItem('andu_contacts_v1') || '[]'),
-        stocks: JSON.parse(localStorage.getItem('andu_stocks_v2') || 'null'),
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `andu-os-backup-${Date.now()}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toastOS('Cadangan JSON andu OS diunduh');
+    /* ===== Cadangan data andu OS (JSON) v2 =====
+       Isi: tema/aksen/mode mudah, wallpaper (termasuk gambar kustom), catatan, kontak, saham,
+       chat andu AI, pengaturan kalender, dan brankas.
+       Brankas di perangkat hanya disamarkan (base64 dibalik), BUKAN dienkripsi. Karena itu brankas hanya
+       masuk ke cadangan jika Anda memberi kata sandi: seluruh berkas lalu dienkripsi AES-256-GCM (PBKDF2). */
+    const BK_MAX_WP = 3 * 1024 * 1024;
+    const bkB64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+    const bkUnB64 = (b) => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+    function bkLsJson(k, fb) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v === null ? fb : v; } catch (e) { return fb; } }
+    async function bkKey(pass, salt) {
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }
+    async function bkEncrypt(obj, pass) {
+      const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await bkKey(pass, salt), new TextEncoder().encode(JSON.stringify(obj)));
+      return { andu: 'os-backup', encrypted: true, v: 2, kdf: 'PBKDF2-SHA256-250000', salt: bkB64(salt), iv: bkB64(iv), data: bkB64(new Uint8Array(ct)) };
+    }
+    async function bkDecrypt(env, pass) {
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bkUnB64(env.iv) }, await bkKey(pass, bkUnB64(env.salt)), bkUnB64(env.data));
+      return JSON.parse(new TextDecoder().decode(pt));
+    }
+    const bkBlobToDataUrl = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => res(null); r.readAsDataURL(blob); });
+
+    async function exportOsBackup() {
+      try {
+        const notes = [];
+        const payload = {
+          andu: 'os-backup', v: 2, exportedAt: new Date().toISOString(),
+          prefs: { theme: state.theme, accent: state.accent, easyMode: state.easyMode, wallpaperIndex: state.wallpaperIndex },
+          wallpaper: { mode: state.wallpaperCustom ? 'custom' : 'preset', index: state.wallpaperIndex },
+          notes: state.notes,
+          contacts: bkLsJson('andu_contacts_v1', []),
+          stocks: bkLsJson('andu_stocks_v2', null),
+          aiChats: Array.isArray(state.aiMessages) ? state.aiMessages.slice(-50) : [],
+          calendar: bkLsJson('andu_cal_prefs', null),
+        };
+        if (state.wallpaperCustom) {
+          try {
+            const blob = await wpGet();
+            if (blob && blob.size <= BK_MAX_WP) payload.wallpaper.dataUrl = await bkBlobToDataUrl(blob);
+            else if (blob) notes.push('wallpaper kustom terlalu besar (>3 MB) sehingga tidak ikut');
+          } catch (e) {}
+        }
+        const hasVault = Array.isArray(state.vaultItems) && state.vaultItems.length > 0;
+        let pass = '';
+        if (hasVault) {
+          pass = (window.prompt('Brankas berisi ' + state.vaultItems.length + ' catatan rahasia.\nIsi KATA SANDI cadangan untuk mengenkripsi seluruh berkas (jangan sampai lupa, tidak bisa dipulihkan).\nKosongkan untuk MELEWATKAN brankas.', '') || '').trim();
+          if (pass && pass.length < 6) { toastOS('Kata sandi minimal 6 karakter'); return; }
+          if (pass) payload.vault = state.vaultItems;
+          else notes.push('brankas tidak ikut (tanpa kata sandi)');
+        }
+        let out = payload;
+        if (pass) out = await bkEncrypt(payload, pass);
+        const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `andu-os-backup-${new Date().toISOString().slice(0, 10)}${pass ? '-terenkripsi' : ''}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toastOS('Cadangan andu OS diunduh' + (pass ? ' (terenkripsi)' : '') + (notes.length ? ' — ' + notes.join('; ') : ''));
+      } catch (e) { toastOS('Gagal membuat cadangan'); }
     }
 
-    function importOsBackup(input) {
+    async function importOsBackup(input) {
       const file = input && input.files && input.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || '{}'));
-          if (parsed.notes && Array.isArray(parsed.notes)) {
-            state.notes = parsed.notes;
-            localStorage.setItem('andu_notes', JSON.stringify(state.notes));
-          }
-          if (parsed.contacts && Array.isArray(parsed.contacts)) {
-            localStorage.setItem('andu_contacts_v1', JSON.stringify(parsed.contacts));
-          }
-          if (parsed.prefs) {
-            if (parsed.prefs.theme) state.theme = parsed.prefs.theme;
-            if (parsed.prefs.accent) state.accent = parsed.prefs.accent;
-            if (typeof parsed.prefs.easyMode === 'boolean') state.easyMode = parsed.prefs.easyMode;
-            saveV4Prefs();
-          }
-          toastOS('Cadangan andu OS berhasil dipulihkan');
-          if (state.activeApp === 'settings') navigateToApp('settings', false);
-        } catch (e) {
-          toastOS('Berkas cadangan tidak valid');
+      const reset = () => { try { input.value = ''; } catch (e) {} };
+      try {
+        let parsed = JSON.parse(await file.text());
+        if (parsed && parsed.encrypted) {
+          const pass = (window.prompt('Cadangan ini terenkripsi. Masukkan kata sandi cadangan:', '') || '');
+          if (!pass) { toastOS('Pemulihan dibatalkan'); reset(); return; }
+          try { parsed = await bkDecrypt(parsed, pass); } catch (e) { toastOS('Kata sandi salah atau berkas rusak'); reset(); return; }
         }
-      };
-      reader.readAsText(file);
+        if (!parsed || typeof parsed !== 'object') throw new Error('bad');
+        const done = [];
+        const isArr = Array.isArray;
+        if (isArr(parsed.notes)) { state.notes = parsed.notes; lsRawSet('andu_notes', JSON.stringify(state.notes)); done.push('catatan'); }
+        if (isArr(parsed.contacts)) { lsRawSet('andu_contacts_v1', JSON.stringify(parsed.contacts)); done.push('kontak'); }
+        if (parsed.stocks && typeof parsed.stocks === 'object') { lsRawSet('andu_stocks_v2', JSON.stringify(parsed.stocks)); done.push('saham'); }
+        if (isArr(parsed.aiChats) && parsed.aiChats.length) { state.aiMessages = parsed.aiChats.slice(-50); lsRawSet('andu_ai_chats_v1', JSON.stringify(state.aiMessages)); done.push('chat AI'); }
+        if (parsed.calendar && typeof parsed.calendar === 'object') { lsRawSet('andu_cal_prefs', JSON.stringify(parsed.calendar)); try { calInit(); } catch (e) {} done.push('kalender'); }
+        if (isArr(parsed.vault)) { state.vaultItems = parsed.vault.filter(v => v && typeof v.label === 'string' && typeof v.encoded === 'string'); lsRawSet('andu_vault_v1', JSON.stringify(state.vaultItems)); done.push('brankas'); }
+        if (parsed.prefs) {
+          const pr = parsed.prefs;
+          if (['dark', 'light', 'oled'].includes(pr.theme)) state.theme = pr.theme;
+          if (typeof pr.accent === 'string') state.accent = pr.accent;
+          if (typeof pr.easyMode === 'boolean') state.easyMode = pr.easyMode;
+          saveV4Prefs(); done.push('tampilan');
+        }
+        const wp = parsed.wallpaper || (parsed.prefs && typeof parsed.prefs.wallpaperIndex === 'number' ? { mode: 'preset', index: parsed.prefs.wallpaperIndex } : null);
+        if (wp) {
+          if (wp.mode === 'custom' && typeof wp.dataUrl === 'string' && wp.dataUrl.indexOf('data:image/') === 0) {
+            try { await setWallpaperBlob(await (await fetch(wp.dataUrl)).blob()); done.push('wallpaper'); } catch (e) {}
+          } else if (Number.isInteger(wp.index) && WALLPAPERS[wp.index]) { applyWallpaper(wp.index); saveV4Prefs(); done.push('wallpaper'); }
+        }
+        reset();
+        toastOS(done.length ? 'Dipulihkan: ' + done.join(', ') : 'Tidak ada data yang bisa dipulihkan');
+        if (state.activeApp) navigateToApp(state.activeApp, false);
+      } catch (e) {
+        reset(); toastOS('Berkas cadangan tidak valid');
+      }
     }
 
     // Piner Onboarding
