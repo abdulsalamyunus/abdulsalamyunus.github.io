@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Berkas — andu OS</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b1020; --card:#151b30; --card2:#1d2440; --text:#eef1fa; --sub:#97a0bd; --bd:rgba(255,255,255,.12); --accent:#3b82f6; --bad:#f87171; --ok:#34d399; }
+  html[data-theme="light"] { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .app { display: flex; flex-direction: column; height: 100%; max-width: 980px; margin: 0 auto; padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom); }
+  .top { display: flex; gap: 8px; align-items: center; padding: 12px 0 8px; }
+  .search { flex: 1; min-width: 0; position: relative; }
+  .search input { width: 100%; padding: 9px 12px 9px 34px; border-radius: 12px; border: 1px solid var(--bd); background: var(--card); }
+  .search::before { content: '🔍'; position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 13px; opacity: .7; pointer-events: none; }
+  .btn { border: 1px solid var(--bd); background: var(--card); border-radius: 12px; padding: 8px 13px; font-weight: 600; font-size: 13px; white-space: nowrap; }
+  .btn:hover { background: var(--card2); }
+  .btn.pri { background: var(--accent); border-color: transparent; color: #fff; }
+  .btn.bad { color: var(--bad); }
+  .btn.pri.bad, .btn.bad.solid { background: var(--bad); color: #fff; border-color: transparent; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.sm { padding: 6px 10px; font-size: 12px; }
+  .seg { display: inline-flex; border: 1px solid var(--bd); border-radius: 12px; overflow: hidden; background: var(--card); }
+  .seg button { border: 0; background: transparent; padding: 8px 11px; font-size: 14px; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  select.sort { border: 1px solid var(--bd); background: var(--card); border-radius: 12px; padding: 8px 8px; font-size: 13px; max-width: 130px; }
+
+  .places { display: flex; gap: 6px; padding-bottom: 6px; }
+  .chip { border: 1px solid var(--bd); background: var(--card); border-radius: 99px; padding: 5px 12px; font-size: 12.5px; font-weight: 600; }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: transparent; color: #fff; }
+  .crumbs { display: flex; align-items: center; gap: 2px; overflow-x: auto; white-space: nowrap; padding: 2px 0 8px; scrollbar-width: none; min-height: 34px; }
+  .crumbs::-webkit-scrollbar { display: none; }
+  .crumbs button { border: 0; background: transparent; padding: 4px 7px; border-radius: 8px; color: var(--sub); font-weight: 600; font-size: 13px; }
+  .crumbs button:hover { background: var(--card2); }
+  .crumbs button[aria-current="page"] { color: var(--text); }
+  .crumbs i { color: var(--sub); font-style: normal; opacity: .6; }
+
+  .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding-bottom: 10px; min-height: 44px; }
+  .bar .grow { flex: 1; font-size: 12.5px; color: var(--sub); white-space: nowrap; }
+  .menu { position: relative; }
+  .pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 190px; background: var(--card); border: 1px solid var(--bd); border-radius: 14px; padding: 6px; box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+  .pop button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 9px 11px; border-radius: 9px; font-size: 13px; }
+  .pop button:hover { background: var(--card2); }
+
+  .main { flex: 1; overflow-y: auto; min-height: 0; border-radius: 16px; position: relative; }
+  .main.drag::after { content: 'Lepaskan untuk mengunggah'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--accent) 22%, transparent); border: 2px dashed var(--accent); border-radius: 16px; font-weight: 700; z-index: 5; pointer-events: none; }
+  .list { display: flex; flex-direction: column; gap: 2px; }
+  .it { display: flex; align-items: center; gap: 10px; padding: 8px 8px; border-radius: 12px; cursor: pointer; position: relative; user-select: none; -webkit-user-select: none; }
+  .it:hover { background: var(--card); }
+  .it.sel { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+  .ico { width: 40px; height: 40px; flex: none; border-radius: 11px; background: var(--card); display: flex; align-items: center; justify-content: center; font-size: 21px; overflow: hidden; }
+  .ico img { width: 100%; height: 100%; object-fit: cover; }
+  .nm { flex: 1; min-width: 0; }
+  .nm b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nm small { display: block; color: var(--sub); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chk { width: 20px; height: 20px; flex: none; border-radius: 6px; border: 2px solid var(--sub); display: none; align-items: center; justify-content: center; font-size: 12px; color: #fff; }
+  .selmode .chk { display: flex; }
+  .it.sel .chk { background: var(--accent); border-color: var(--accent); }
+  .more { border: 0; background: transparent; width: 34px; height: 34px; border-radius: 10px; font-size: 18px; color: var(--sub); flex: none; }
+  .more:hover { background: var(--card2); color: var(--text); }
+  .selmode .more { display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+  .grid .it { flex-direction: column; align-items: stretch; text-align: center; padding: 8px; gap: 6px; }
+  .grid .ico { width: 100%; height: 84px; font-size: 36px; }
+  .grid .nm b { font-size: 12.5px; }
+  .grid .more { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+  .grid .chk { position: absolute; top: 10px; left: 10px; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+  .grid .it.sel .chk { background: var(--accent); }
+  .empty { text-align: center; color: var(--sub); padding: 48px 16px; }
+  .empty big { display: block; font-size: 44px; margin-bottom: 8px; }
+
+  .foot { padding: 10px 2px 12px; font-size: 11.5px; color: var(--sub); }
+  .meter { height: 5px; border-radius: 99px; background: var(--card2); overflow: hidden; margin-bottom: 6px; }
+  .meter i { display: block; height: 100%; background: var(--accent); width: 0; }
+  .foot button { border: 0; background: transparent; color: var(--accent); font-weight: 700; padding: 0 0 0 6px; font-size: 11.5px; }
+
+  dialog { border: 1px solid var(--bd); border-radius: 18px; background: var(--card); color: var(--text); padding: 0; max-width: calc(100vw - 24px); }
+  dialog::backdrop { background: rgba(0,0,0,.55); }
+  .dlg { width: 360px; max-width: 100%; padding: 18px; }
+  .dlg h2 { margin: 0 0 6px; font-size: 16px; }
+  .dlg p { margin: 0 0 12px; color: var(--sub); font-size: 13px; white-space: pre-line; word-break: break-word; }
+  .dlg input[type=text] { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--bd); background: var(--bg); margin-bottom: 12px; }
+  .dlg .acts, .acts { display: flex; gap: 8px; justify-content: flex-end; }
+  .sheet { width: 340px; padding: 8px; }
+  .sheet h3 { margin: 8px 10px 6px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sheet button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; padding: 11px 12px; border-radius: 11px; text-align: left; font-size: 14px; }
+  .sheet button:hover { background: var(--card2); }
+  .sheet button.bad { color: var(--bad); }
+  .pick { width: 380px; padding: 16px; }
+  .pick h2 { margin: 0 0 10px; font-size: 16px; }
+  .pick .pl { max-height: 52vh; overflow-y: auto; margin-bottom: 12px; border: 1px solid var(--bd); border-radius: 12px; }
+  .pick .pl button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 10px 12px; font-size: 13px; }
+  .pick .pl button:hover { background: var(--card2); }
+  .pick .pl button[aria-checked="true"] { background: color-mix(in srgb, var(--accent) 22%, transparent); font-weight: 700; }
+  .pick .pl button small { color: var(--sub); }
+
+  .viewer { width: min(900px, calc(100vw - 16px)); height: min(720px, calc(100vh - 16px)); max-height: none; }
+  .viewer[open] { display: flex; flex-direction: column; }
+  .vhead { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--bd); }
+  .vhead b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+  .vbody { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: var(--bg); position: relative; }
+  .vbody img, .vbody video { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .vbody audio { width: min(520px, 90%); }
+  .vbody iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+  .vbody textarea { width: 100%; height: 100%; resize: none; border: 0; padding: 14px; background: var(--bg); color: var(--text); font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; }
+  .vbody textarea:focus-visible { outline: none; }
+  .vinfo { text-align: center; padding: 20px; color: var(--sub); }
+  .vinfo big { display: block; font-size: 56px; margin-bottom: 8px; }
+  .vnav { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 56px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--card) 85%, transparent); font-size: 20px; }
+  .vnav.l { left: 8px; } .vnav.r { right: 8px; }
+  .vfoot { padding: 6px 12px; border-top: 1px solid var(--bd); font-size: 11.5px; color: var(--sub); min-height: 28px; }
+
+  #toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; background: var(--text); color: var(--bg); padding: 10px 14px; border-radius: 14px; font-size: 13px; font-weight: 600; display: flex; gap: 12px; align-items: center; max-width: calc(100vw - 24px); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  #toast button { border: 0; background: transparent; color: var(--accent); font-weight: 800; padding: 0; }
+  .err { padding: 30px 16px; text-align: center; color: var(--bad); }
+  @media (max-width: 520px) { select.sort { flex: 1; max-width: none; } .top { flex-wrap: wrap; } .search { flex-basis: 100%; } }
+  @media (prefers-reduced-motion: no-preference) { .it, .btn, .chip { transition: background .15s; } }
+</style>
+<script>document.addEventListener('DOMContentLoaded',function(){if(window.parent!==window){try{window.parent.postMessage({source:'andu-app',type:'app-ready'},location.origin);}catch(e){}}},{once:true});</script>
+<script src="../../assets/andu-media/drive.js?v=3"></script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top">
+    <div class="search"><input id="q" type="search" placeholder="Cari berkas dan folder…" aria-label="Cari berkas dan folder" autocomplete="off" /></div>
+    <select class="sort" id="sort" aria-label="Urutkan">
+      <option value="name-asc">Nama A–Z</option><option value="name-desc">Nama Z–A</option>
+      <option value="date-desc">Terbaru</option><option value="date-asc">Terlama</option>
+      <option value="size-desc">Terbesar</option><option value="size-asc">Terkecil</option>
+    </select>
+    <div class="seg" role="group" aria-label="Tampilan">
+      <button id="vList" type="button" aria-pressed="true" aria-label="Tampilan daftar" title="Daftar">☰</button>
+      <button id="vGrid" type="button" aria-pressed="false" aria-label="Tampilan kisi" title="Kisi">▦</button>
+    </div>
+  </div>
+  <div class="places" role="group" aria-label="Lokasi">
+    <button class="chip" id="pFiles" type="button" aria-pressed="true">📁 Berkas</button>
+    <button class="chip" id="pDrive" type="button" aria-pressed="false">☁️ Google Drive</button>
+    <button class="chip" id="pTrash" type="button" aria-pressed="false">🗑️ Sampah</button>
+  </div>
+  <nav class="crumbs" id="crumbs" aria-label="Lokasi folder"></nav>
+  <div class="bar" id="bar"></div>
+  <div class="main" id="main" tabindex="-1"><div id="list" class="list" role="list"></div></div>
+  <div class="foot" id="foot"><div class="meter"><i id="meterFill"></i></div><span id="meterText"></span><button id="persistBtn" type="button" hidden>Jaga data agar tidak dihapus browser</button></div>
+</div>
+
+<input id="inFiles" type="file" multiple hidden />
+<input id="inDir" type="file" webkitdirectory multiple hidden />
+
+<dialog id="dlg"><form method="dialog" class="dlg">
+  <h2 id="dlgTitle"></h2><p id="dlgText"></p>
+  <input id="dlgInput" type="text" autocomplete="off" spellcheck="false" aria-label="Nama" />
+  <div class="acts"><button class="btn" id="dlgOk" value="ok">OK</button><button class="btn" id="dlgCancel" value="cancel" formnovalidate>Batal</button></div>
+</form></dialog>
+<dialog id="sheet" class="sheet"><h3 id="sheetTitle"></h3><div id="sheetBody"></div></dialog>
+<dialog id="pick"><form method="dialog" class="pick">
+  <h2>Pindahkan ke…</h2><div class="pl" id="pickList" role="radiogroup" aria-label="Folder tujuan"></div>
+  <div class="acts"><button class="btn pri" id="pickOk" value="ok">Pindahkan ke sini</button><button class="btn" value="cancel" formnovalidate>Batal</button></div>
+</form></dialog>
+<dialog id="viewer" class="viewer" aria-label="Pratinjau berkas">
+  <div class="vhead"><b id="vName"></b>
+    <button class="btn sm pri" id="vSave" type="button" hidden>Simpan</button>
+    <button class="btn sm" id="vShare" type="button" hidden>Bagikan</button>
+    <button class="btn sm" id="vDl" type="button">Unduh</button>
+    <button class="btn sm" id="vClose" type="button" aria-label="Tutup">✕</button></div>
+  <div class="vbody" id="vBody"></div>
+  <div class="vfoot" id="vFoot"></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const h = (tag, attrs, ...kids) => {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k]; if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  kids.flat().forEach((c) => { if (c == null || c === false) return; e.append(c.nodeType ? c : document.createTextNode(c)); });
+  return e;
+};
+
+/* ---------- Tema: mengikuti OS (iframe sama-origin) ---------- */
+const FALLBACK = {
+  dark:  { bg: '#0b1020', card: '#151b30', card2: '#1d2440', text: '#eef1fa', sub: '#97a0bd', bd: 'rgba(255,255,255,.12)', accent: '#3b82f6' },
+  light: { bg: '#f3f5f9', card: '#ffffff', card2: '#eef1f7', text: '#0f172a', sub: '#64748b', bd: 'rgba(15,23,42,.12)', accent: '#2563eb' }
+};
+function syncTheme() {
+  let mode = null, v = {};
+  try {
+    if (parent !== window) {
+      const pd = parent.document.documentElement, cs = parent.getComputedStyle(pd), g = (n) => cs.getPropertyValue(n).trim();
+      mode = pd.getAttribute('data-theme');
+      v = { bg: g('--app-bg'), card: g('--app-card'), card2: g('--app-card-hover'), text: g('--app-text'), sub: g('--app-subtext'), bd: g('--app-border'), accent: g('--accent') };
+    }
+  } catch (e) {}
+  if (mode !== 'light' && mode !== 'dark') mode = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  const fb = FALLBACK[mode], r = document.documentElement;
+  r.setAttribute('data-theme', mode);
+  for (const k in fb) r.style.setProperty('--' + k, v[k] || fb[k]);
+}
+syncTheme();
+try { if (parent !== window) new MutationObserver(syncTheme).observe(parent.document.documentElement, { attributes: true }); } catch (e) {}
+addEventListener('message', () => setTimeout(syncTheme, 30));
+
+/* ---------- Penyimpanan: IndexedDB (metadata di 'nodes', isi berkas di 'blobs') ---------- */
+let db = null;
+const NODES = new Map();
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+const req = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const done = (t) => new Promise((res, rej) => { t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort')); });
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('anduFilesDB', 1);
+    r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('nodes', { keyPath: 'id' }).createIndex('parent', 'parent'); d.createObjectStore('blobs'); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked'));
+  });
+}
+async function put(node, blob) {
+  const t = db.transaction(blob ? ['nodes', 'blobs'] : ['nodes'], 'readwrite');
+  t.objectStore('nodes').put(node); if (blob) t.objectStore('blobs').put(blob, node.id);
+  await done(t);
+}
+async function putMany(nodes) { const t = db.transaction('nodes', 'readwrite'), s = t.objectStore('nodes'); nodes.forEach((n) => s.put(n)); await done(t); }
+async function getBlob(id) { return req(db.transaction('blobs').objectStore('blobs').get(id)); }
+async function removeMany(ids) {
+  const t = db.transaction(['nodes', 'blobs'], 'readwrite');
+  ids.forEach((id) => { t.objectStore('nodes').delete(id); t.objectStore('blobs').delete(id); });
+  await done(t);
+}
+const isQuota = (e) => e && (e.name === 'QuotaExceededError' || /quota/i.test(e.message || ''));
+
+/* ---------- Helper node ---------- */
+const S = { cwd: 'root', view: 'list', sort: 'name-asc', q: '', trash: false, drive: false, sel: new Set(), selMode: false };
+const EXT = {
+  image: 'jpg jpeg png gif webp avif bmp svg ico heic', video: 'mp4 webm mov mkv m4v ogv', audio: 'mp3 m4a aac wav ogg oga opus flac weba',
+  pdf: 'pdf', text: 'txt md markdown json csv tsv log xml yaml yml ini js mjs ts css html htm sql sh py java c cpp h php rb go rs tex srt vtt',
+  archive: 'zip rar 7z tar gz tgz bz2'
+};
+const ICON = { folder: '📁', image: '🖼️', video: '🎬', audio: '🎵', pdf: '📕', text: '📄', archive: '🗜️', other: '📎' };
+function kindOf(n) {
+  if (n.type === 'folder') return 'folder';
+  const ext = (n.name.includes('.') ? n.name.split('.').pop() : '').toLowerCase(), m = n.mime || '';
+  for (const k in EXT) if (EXT[k].split(' ').includes(ext)) return k;
+  if (m.startsWith('image/')) return 'image'; if (m.startsWith('video/')) return 'video'; if (m.startsWith('audio/')) return 'audio';
+  if (m === 'application/pdf') return 'pdf'; if (m.startsWith('text/') || m === 'application/json') return 'text';
+  return 'other';
+}
+const fmtSize = (b) => { if (b < 1024) return b + ' B'; const u = ['KB', 'MB', 'GB', 'TB']; let i = -1; do { b /= 1024; i++; } while (b >= 1024 && i < 3); return b.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' ' + u[i]; };
+const fmtDate = (ms) => new Date(ms).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const hidden = (n) => { for (let p = n; p; p = NODES.get(p.parent)) if (p.trashed) return true; return false; };
+const pathOf = (n) => { const a = []; for (let p = n; p; p = NODES.get(p.parent)) a.unshift(p.name); return a.join(' / '); };
+function children(parent) { const r = []; for (const n of NODES.values()) if (n.parent === parent && !n.trashed) r.push(n); return r; }
+function descendants(id) {
+  const kids = new Map(); for (const n of NODES.values()) { if (!kids.has(n.parent)) kids.set(n.parent, []); kids.get(n.parent).push(n); }
+  const out = [], st = [id];
+  while (st.length) for (const c of kids.get(st.pop()) || []) { out.push(c); if (c.type === 'folder') st.push(c.id); }
+  return out;
+}
+function uniqueName(parent, name, ignoreId) {
+  const used = new Set(children(parent).filter((n) => n.id !== ignoreId).map((n) => n.name.toLowerCase()));
+  if (!used.has(name.toLowerCase())) return name;
+  const dot = name.lastIndexOf('.'), base = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : '';
+  for (let i = 2; ; i++) { const c = `${base} (${i})${ext}`; if (!used.has(c.toLowerCase())) return c; }
+}
+const validName = (s) => !!s && s.length <= 200 && !/[\\/\0]/.test(s) && s !== '.' && s !== '..';
+
+/* ---------- Operasi ---------- */
+async function mkdir(parent, name) {
+  const node = { id: uid(), parent, name: uniqueName(parent, name), type: 'folder', size: 0, mime: '', mtime: Date.now(), ctime: Date.now(), trashed: 0 };
+  await put(node); NODES.set(node.id, node); return node;
+}
+async function addFile(parent, file, name) {
+  const node = { id: uid(), parent, name: uniqueName(parent, name || file.name || 'berkas'), type: 'file', size: file.size, mime: file.type || '', mtime: file.lastModified || Date.now(), ctime: Date.now(), trashed: 0 };
+  await put(node, file); NODES.set(node.id, node); return node;
+}
+async function ensurePath(parent, parts, cache) {
+  let pid = parent, key = parent;
+  for (const part of parts) {
+    key += '/' + part;
+    if (cache.has(key)) { pid = cache.get(key); continue; }
+    const ex = children(pid).find((n) => n.type === 'folder' && n.name === part);
+    pid = ex ? ex.id : (await mkdir(pid, part)).id; cache.set(key, pid);
+  }
+  return pid;
+}
+async function upload(list, parent = S.cwd) {
+  if (S.drive) return driveUpload(list);
+  const files = list.filter((x) => !x.dir); if (!list.length) return;
+  if (S.trash) { toast('Buka folder di Berkas untuk mengunggah'); return; }
+  toast(`Mengunggah ${files.length} berkas…`, { sticky: true });
+  let ok = 0, fail = 0; const cache = new Map();
+  for (const it of list) {
+    try { const pid = await ensurePath(parent, it.path, cache); if (!it.dir) { await addFile(pid, it.file); ok++; } }
+    catch (e) { fail++; if (isQuota(e)) { toast('Penyimpanan penuh. Hapus beberapa berkas lalu coba lagi.'); render(); meter(); return; } }
+  }
+  render(); meter();
+  toast(fail ? `${ok} berkas terunggah, ${fail} gagal` : `${ok} berkas terunggah`);
+}
+async function trashItems(ids) {
+  const now = Date.now(), ns = ids.map((id) => NODES.get(id)).filter(Boolean);
+  ns.forEach((n) => { n.trashed = now; }); await putMany(ns); clearSel(); render(); meter();
+  toast(`${ns.length} item dipindah ke Sampah`, { action: 'Urungkan', fn: async () => { await restoreItems(ids, true); } });
+}
+async function restoreItems(ids, quiet) {
+  const ns = ids.map((id) => NODES.get(id)).filter(Boolean);
+  ns.forEach((n) => {
+    const par = NODES.get(n.parent);
+    if (n.parent !== 'root' && (!par || hidden(par))) n.parent = 'root';
+    n.trashed = 0; n.name = uniqueName(n.parent, n.name, n.id);
+  });
+  await putMany(ns); clearSel(); render(); meter(); if (!quiet) toast(`${ns.length} item dipulihkan`);
+}
+async function purge(ids) {
+  const all = new Set(); ids.forEach((id) => { all.add(id); descendants(id).forEach((d) => all.add(d.id)); });
+  await removeMany([...all]); all.forEach((id) => NODES.delete(id)); clearSel(); render(); meter();
+}
+async function moveItems(ids, target) {
+  const ns = ids.map((id) => NODES.get(id)).filter(Boolean);
+  ns.forEach((n) => { n.parent = target; n.name = uniqueName(target, n.name, n.id); });
+  await putMany(ns); clearSel(); render(); toast(`${ns.length} item dipindahkan`);
+}
+
+/* ---------- UI helper: toast, dialog ---------- */
+let toastT = 0;
+function toast(msg, o = {}) {
+  const t = $('#toast'); clearTimeout(toastT); t.replaceChildren(h('span', { text: msg }));
+  if (o.action) t.append(h('button', { type: 'button', text: o.action, onclick: () => { t.hidden = true; o.fn && o.fn(); } }));
+  t.hidden = false; if (!o.sticky) toastT = setTimeout(() => { t.hidden = true; }, o.action ? 7000 : 3200);
+}
+function ask(o) {
+  return new Promise((res) => {
+    const d = $('#dlg'), inp = $('#dlgInput');
+    $('#dlgTitle').textContent = o.title; $('#dlgText').textContent = o.text || ''; $('#dlgText').hidden = !o.text;
+    inp.hidden = !o.input; inp.value = o.value || '';
+    const ok = $('#dlgOk'); ok.textContent = o.ok || 'OK'; ok.className = 'btn ' + (o.danger ? 'bad solid' : 'pri');
+    $('#dlgCancel').hidden = !!o.info; d.returnValue = '';
+    const onClose = () => { d.removeEventListener('close', onClose); res(d.returnValue === 'ok' ? (o.input ? inp.value.trim() : true) : null); };
+    d.addEventListener('close', onClose); d.showModal();
+    if (o.input) { inp.focus(); const dot = (o.value || '').lastIndexOf('.'); inp.setSelectionRange(0, dot > 0 && o.selectBase ? dot : inp.value.length); }
+  });
+}
+async function askName(o) {
+  let v = o.value || '';
+  for (;;) {
+    const r = await ask({ ...o, input: true, value: v }); if (r == null) return null;
+    if (validName(r)) return r; v = r; toast('Nama tidak valid (kosong atau memuat / \\)');
+  }
+}
+function openSheet(title, items) {
+  const d = $('#sheet'); $('#sheetTitle').textContent = title; const b = $('#sheetBody'); b.replaceChildren();
+  items.forEach((it) => b.append(h('button', { type: 'button', class: it.bad ? 'bad' : '', onclick: () => { d.close(); setTimeout(it.fn, 0); } }, h('span', { text: it.icon }), it.label)));
+  d.showModal();
+}
+$('#sheet').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+function pickFolder(exclude) {
+  return new Promise((res) => {
+    const d = $('#pick'), pl = $('#pickList'); let chosen = 'root'; pl.replaceChildren();
+    const ex = new Set(); exclude.forEach((id) => { ex.add(id); descendants(id).forEach((x) => ex.add(x.id)); });
+    const folders = [...NODES.values()].filter((n) => n.type === 'folder' && !hidden(n) && !ex.has(n.id)).sort((a, b) => pathOf(a).localeCompare(pathOf(b), 'id'));
+    const rows = [{ id: 'root', label: '📁 Berkas', depth: 0 }, ...folders.map((f) => ({ id: f.id, label: '📁 ' + f.name, depth: pathOf(f).split(' / ').length, sub: pathOf(f) }))];
+    const paint = () => [...pl.children].forEach((b) => b.setAttribute('aria-checked', String(b.dataset.id === chosen)));
+    rows.forEach((r) => pl.append(h('button', { type: 'button', role: 'radio', 'data-id': r.id, style: `padding-left:${12 + r.depth * 14}px`, onclick: () => { chosen = r.id; paint(); } }, r.label)));
+    paint(); d.returnValue = '';
+    const onClose = () => { d.removeEventListener('close', onClose); res(d.returnValue === 'ok' ? chosen : null); };
+    d.addEventListener('close', onClose); d.showModal();
+  });
+}
+
+/* ---------- Render ---------- */
+function sorter() {
+  const [k, dir] = S.sort.split('-'), m = dir === 'asc' ? 1 : -1;
+  return (a, b) => {
+    if ((a.type === 'folder') !== (b.type === 'folder')) return a.type === 'folder' ? -1 : 1;
+    let r = 0;
+    if (k === 'name') r = a.name.localeCompare(b.name, 'id', { numeric: true, sensitivity: 'base' });
+    else if (k === 'date') r = a.mtime - b.mtime; else r = a.size - b.size;
+    return r * m || a.name.localeCompare(b.name, 'id', { numeric: true });
+  };
+}
+function visible() {
+  if (S.drive) return driveVisible();
+  let arr;
+  if (S.trash) arr = [...NODES.values()].filter((n) => n.trashed);
+  else if (S.q) { const q = S.q.toLowerCase(); arr = [...NODES.values()].filter((n) => !hidden(n) && n.name.toLowerCase().includes(q)); }
+  else arr = children(S.cwd);
+  return arr.sort(sorter());
+}
+let thumbURLs = [], io = null;
+function clearThumbs() { thumbURLs.forEach((u) => URL.revokeObjectURL(u)); thumbURLs = []; if (io) io.disconnect(); io = null; }
+function metaOf(n) {
+  if (S.drive && !S.trash) return n.type === 'folder' ? 'Folder' : fmtSize(n.size) + ' • ' + fmtDate(n.mtime);
+  if (S.trash) return 'Dihapus ' + fmtDate(n.trashed) + (n.type === 'file' ? ' • ' + fmtSize(n.size) : '');
+  if (n.type === 'folder') { const c = children(n.id).length; return (c ? c + ' item' : 'Kosong') + (S.q ? ' • ' + pathOf(n) : ''); }
+  return fmtSize(n.size) + ' • ' + fmtDate(n.mtime) + (S.q ? ' • ' + pathOf(NODES.get(n.parent) || { name: 'Berkas' }) : '');
+}
+function render() {
+  const list = $('#list'), items = visible(); clearThumbs();
+  list.className = S.view === 'grid' ? 'grid' : 'list'; list.classList.toggle('selmode', S.selMode);
+  $('#main').classList.toggle('selmode', S.selMode);
+  list.replaceChildren();
+  $('#pFiles').setAttribute('aria-pressed', String(!S.trash && !S.drive)); $('#pDrive').setAttribute('aria-pressed', String(!S.trash && S.drive)); $('#pTrash').setAttribute('aria-pressed', String(S.trash));
+  const nTrash = S.drive ? (D.trashLoaded ? D.trashItems.length : 0) : [...NODES.values()].filter((n) => n.trashed).length; $('#pTrash').textContent = '🗑️ Sampah' + (nTrash ? ' (' + nTrash + ')' : '');
+  renderCrumbs(); renderBar(items);
+  if (!items.length) {
+    const de = driveEmpty(); if (de) { list.append(de); return; }
+    list.append(h('div', { class: 'empty' }, h('big', { text: S.trash ? '🗑️' : S.q ? '🔍' : '📂' }),
+      S.trash ? 'Sampah kosong' : S.q ? `Tidak ada hasil untuk “${S.q}”` : 'Folder ini kosong. Unggah berkas atau seret ke sini.'));
+    return;
+  }
+  const thumbs = [];
+  items.forEach((n) => {
+    const kind = kindOf(n), ico = h('span', { class: 'ico', 'aria-hidden': 'true' }, ICON[kind]);
+    if (kind === 'image' && !S.drive && n.size < 8e6 && n.type === 'file' && !S.trash && (S.view === 'grid' || n.size < 3e6)) { ico.dataset.thumb = n.id; thumbs.push(ico); }
+    const row = h('div', { class: 'it' + (S.sel.has(n.id) ? ' sel' : ''), role: 'listitem', tabindex: '0', 'data-id': n.id, 'aria-label': n.name + (n.type === 'folder' ? ', folder' : '') },
+      h('span', { class: 'chk', 'aria-hidden': 'true', text: S.sel.has(n.id) ? '✓' : '' }), ico,
+      h('div', { class: 'nm' }, h('b', { text: n.name }), h('small', { text: metaOf(n) })),
+      h('button', { class: 'more', type: 'button', 'aria-label': 'Aksi untuk ' + n.name, text: '⋯', onclick: (e) => { e.stopPropagation(); itemSheet(n.id); } }));
+    list.append(row);
+  });
+  if (thumbs.length && 'IntersectionObserver' in window) {
+    io = new IntersectionObserver((es) => es.forEach(async (e) => {
+      if (!e.isIntersecting) return; const el = e.target; io && io.unobserve(el);
+      try { const b = await getBlob(el.dataset.thumb); if (!b || !el.isConnected) return; const u = URL.createObjectURL(b); thumbURLs.push(u); const im = h('img', { src: u, alt: '', loading: 'lazy' }); im.onerror = () => im.remove(); el.replaceChildren(im); } catch (x) {}
+    }), { root: $('#main'), rootMargin: '120px' });
+    thumbs.forEach((t) => io.observe(t));
+  }
+}
+function renderCrumbs() {
+  const c = $('#crumbs'); c.replaceChildren();
+  if (S.drive && !S.trash && !S.q) { driveCrumbs(c); return; }
+  if (S.trash) { c.append(h('button', { type: 'button', 'aria-current': 'page', text: 'Sampah' }), h('i', { text: '•' }), h('span', { class: 'sub', style: 'color:var(--sub);font-size:12px;padding-left:6px', text: S.drive ? 'Google Drive • dihapus permanen oleh Google setelah 30 hari' : 'Dihapus permanen setelah 30 hari' })); return; }
+  if (S.q) { c.append(h('button', { type: 'button', 'aria-current': 'page', text: `Hasil pencarian` }), h('button', { type: 'button', text: '✕ Hapus pencarian', onclick: () => { $('#q').value = ''; S.q = ''; render(); } })); return; }
+  const chain = []; for (let p = NODES.get(S.cwd); p; p = NODES.get(p.parent)) chain.unshift(p);
+  const parts = [{ id: 'root', name: 'Berkas' }, ...chain];
+  parts.forEach((p, i) => {
+    if (i) c.append(h('i', { 'aria-hidden': 'true', text: '›' }));
+    c.append(h('button', { type: 'button', 'aria-current': i === parts.length - 1 ? 'page' : null, text: p.name, onclick: () => go(p.id) }));
+  });
+}
+function renderBar(items) {
+  const b = $('#bar'); b.replaceChildren();
+  if (S.drive) { driveBar(b, items); return; }
+  if (S.selMode) {
+    const n = S.sel.size;
+    b.append(h('span', { class: 'grow', text: n + ' dipilih' }),
+      h('button', { class: 'btn sm', type: 'button', text: 'Pilih semua', onclick: () => { items.forEach((x) => S.sel.add(x.id)); render(); } }));
+    if (S.trash) b.append(h('button', { class: 'btn sm', type: 'button', disabled: !n, text: 'Pulihkan', onclick: () => restoreItems([...S.sel]) }),
+      h('button', { class: 'btn sm bad', type: 'button', disabled: !n, text: 'Hapus permanen', onclick: () => deleteForever([...S.sel]) }));
+    else b.append(h('button', { class: 'btn sm', type: 'button', disabled: !n, text: 'Pindahkan', onclick: () => actMove([...S.sel]) }),
+      h('button', { class: 'btn sm', type: 'button', disabled: !n, text: 'Unduh', onclick: () => actDownload([...S.sel]) }),
+      dStatus().connected ? h('button', { class: 'btn sm', type: 'button', disabled: !n, text: '☁️ Ke Drive', onclick: () => sendToDrive([...S.sel]) }) : null,
+      h('button', { class: 'btn sm bad', type: 'button', disabled: !n, text: 'Hapus', onclick: () => trashItems([...S.sel]) }));
+    b.append(h('button', { class: 'btn sm', type: 'button', text: 'Selesai', onclick: clearSel }));
+    return;
+  }
+  if (S.trash) {
+    b.append(h('span', { class: 'grow', text: items.length ? items.length + ' item' : '' }),
+      h('button', { class: 'btn sm', type: 'button', disabled: !items.length, text: 'Pilih', onclick: () => { S.selMode = true; render(); } }),
+      h('button', { class: 'btn sm bad', type: 'button', disabled: !items.length, text: 'Kosongkan Sampah', onclick: () => deleteForever(items.map((x) => x.id), true) }));
+    return;
+  }
+  const menu = h('div', { class: 'menu' }), pop = h('div', { class: 'pop', role: 'menu', hidden: true });
+  const mk = (t, fn) => h('button', { type: 'button', role: 'menuitem', text: t, onclick: () => { pop.hidden = true; fn(); } });
+  pop.append(mk('📁  Folder baru', actNewFolder), mk('📄  Berkas teks baru', actNewText), mk('⬆️  Unggah berkas', () => $('#inFiles').click()), mk('🗂️  Unggah folder', () => $('#inDir').click()));
+  const trig = h('button', { class: 'btn pri', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', text: '＋ Baru', onclick: (e) => { e.stopPropagation(); pop.hidden = !pop.hidden; trig.setAttribute('aria-expanded', String(!pop.hidden)); } });
+  menu.append(trig, pop);
+  b.append(menu, h('button', { class: 'btn', type: 'button', text: '⬆️ Unggah', onclick: () => $('#inFiles').click() }),
+    h('span', { class: 'grow', text: items.length ? items.length + ' item' : '' }),
+    h('button', { class: 'btn sm', type: 'button', disabled: !items.length, text: 'Pilih', onclick: () => { S.selMode = true; render(); } }));
+}
+addEventListener('click', () => { const p = $('.pop'); if (p && !p.hidden) { p.hidden = true; const t = $('[aria-haspopup]'); t && t.setAttribute('aria-expanded', 'false'); } });
+function go(id) { S.cwd = id; S.q = ''; $('#q').value = ''; S.trash = false; clearSel(true); render(); $('#main').scrollTop = 0; }
+function clearSel(noRender) { S.sel.clear(); S.selMode = false; if (!noRender) render(); }
+
+/* ---------- Aksi ---------- */
+function itemSheet(id) {
+  if (S.drive) return dItemSheet(id);
+  const n = NODES.get(id); if (!n) return; const isF = n.type === 'file', acts = [];
+  if (S.trash) {
+    acts.push({ icon: '♻️', label: 'Pulihkan', fn: () => restoreItems([id]) }, { icon: 'ℹ️', label: 'Info', fn: () => actInfo(id) }, { icon: '🗑️', label: 'Hapus permanen', bad: true, fn: () => deleteForever([id]) });
+  } else {
+    acts.push({ icon: isF ? '👁️' : '📂', label: 'Buka', fn: () => openItem(id) });
+    if (isF) acts.push({ icon: '⬇️', label: 'Unduh', fn: () => actDownload([id]) });
+    if (dStatus().connected) acts.push({ icon: '☁️', label: 'Kirim ke Google Drive', fn: () => sendToDrive([id]) });
+    if (isF && navigator.canShare) acts.push({ icon: '📤', label: 'Bagikan', fn: () => actShare(id) });
+    acts.push({ icon: '✏️', label: 'Ganti nama', fn: () => actRename(id) }, { icon: '📦', label: 'Pindahkan ke…', fn: () => actMove([id]) },
+      { icon: '☑️', label: 'Pilih beberapa', fn: () => { S.selMode = true; S.sel.add(id); render(); } }, { icon: 'ℹ️', label: 'Info', fn: () => actInfo(id) },
+      { icon: '🗑️', label: 'Pindahkan ke Sampah', bad: true, fn: () => trashItems([id]) });
+  }
+  openSheet(n.name, acts);
+}
+function openItem(id) {
+  const n = nodeOf(id); if (!n) return;
+  if (S.trash) { itemSheet(id); return; }
+  if (n.type === 'folder') { if (S.drive) dGo(id, n.name); else go(id); return; }
+  openViewer(id);
+}
+async function actNewFolder() { const nm = await askName({ title: 'Folder baru', ok: 'Buat', value: 'Folder baru' }); if (nm) { await mkdir(S.cwd, nm); render(); } }
+async function actNewText() {
+  const nm = await askName({ title: 'Berkas teks baru', ok: 'Buat', value: 'Catatan.txt', selectBase: true }); if (!nm) return;
+  const n = await addFile(S.cwd, new Blob([''], { type: 'text/plain' }), nm); render(); meter(); openViewer(n.id);
+}
+async function actRename(id) {
+  const n = NODES.get(id); const nm = await askName({ title: 'Ganti nama', ok: 'Simpan', value: n.name, selectBase: n.type === 'file' }); if (!nm || nm === n.name) return;
+  if (children(n.parent).some((x) => x.id !== id && x.name.toLowerCase() === nm.toLowerCase())) { toast('Nama itu sudah dipakai di folder ini'); return; }
+  n.name = nm; n.mtime = Date.now(); await put(n); render();
+}
+async function actMove(ids) { const t = await pickFolder(ids); if (t != null) await moveItems(ids, t); }
+async function deleteForever(ids, all) {
+  const ok = await ask({ title: all ? 'Kosongkan Sampah?' : 'Hapus permanen?', text: `${ids.length} item akan dihapus selamanya dan tidak bisa dikembalikan.`, ok: 'Hapus', danger: true });
+  if (ok) { await purge(ids); toast('Dihapus permanen'); }
+}
+function triggerDownload(name, blob) {
+  const u = URL.createObjectURL(blob), a = h('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+}
+async function actDownload(ids) {
+  const files = ids.map((i) => NODES.get(i)).filter((n) => n && n.type === 'file');
+  if (!files.length) { toast('Folder belum bisa diunduh langsung. Pilih berkas di dalamnya.'); return; }
+  for (const n of files) { const b = await getBlob(n.id); if (b) { triggerDownload(n.name, b); await new Promise((r) => setTimeout(r, 250)); } }
+  if (files.length < ids.length) toast('Folder dilewati; hanya berkas yang diunduh');
+}
+async function actShare(id) {
+  const n = nodeOf(id), b = await blobOf(id); if (!b) return;
+  const f = new File([b], n.name, { type: n.mime || b.type || 'application/octet-stream' });
+  try { if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: n.name }); else toast('Peramban ini tidak bisa membagikan berkas tersebut'); } catch (e) { if (e && e.name !== 'AbortError') toast('Gagal membagikan'); }
+}
+async function actInfo(id) {
+  const n = NODES.get(id); let size = n.size, extra = '';
+  if (n.type === 'folder') { const d = descendants(id), files = d.filter((x) => x.type === 'file'); size = files.reduce((s, x) => s + x.size, 0); extra = `\nIsi: ${files.length} berkas, ${d.length - files.length} folder`; }
+  await ask({ title: n.name, info: true, ok: 'Tutup', text: `Jenis: ${n.type === 'folder' ? 'Folder' : (n.mime || 'Berkas')}\nUkuran: ${fmtSize(size)}${extra}\nLokasi: ${pathOf(NODES.get(n.parent) || { name: 'Berkas' })}\nDibuat: ${fmtDate(n.ctime)}\nDiubah: ${fmtDate(n.mtime)}` });
+}
+
+/* ---------- Pratinjau & editor ---------- */
+const V = { id: null, list: [], url: null, dirty: false, ta: null };
+const VIEWABLE = ['image', 'video', 'audio', 'pdf', 'text'];
+function vClean() { if (V.url) { URL.revokeObjectURL(V.url); V.url = null; } V.ta = null; V.dirty = false; $('#vBody').replaceChildren(); $('#vSave').hidden = true; }
+async function openViewer(id, keepList) {
+  const n = nodeOf(id); if (!n) return;
+  if (!keepList) V.list = visible().filter((x) => x.type === 'file' && VIEWABLE.includes(kindOf(x))).map((x) => x.id);
+  const blob = await blobOf(id); if (!blob) { if (!DNODES.has(id)) toast('Isi berkas tidak ditemukan'); return; }
+  vClean(); V.id = id; const kind = kindOf(n), body = $('#vBody'), d = $('#viewer');
+  $('#vName').textContent = n.name; $('#vFoot').textContent = `${fmtSize(n.size)} • ${fmtDate(n.mtime)}`;
+  $('#vShare').hidden = !navigator.canShare;
+  const info = (msg) => body.replaceChildren(h('div', { class: 'vinfo' }, h('big', { text: ICON[kind] }), h('b', { text: n.name }), h('div', { text: msg || 'Pratinjau tidak tersedia untuk jenis berkas ini.' })));
+  if (kind === 'image' || kind === 'video' || kind === 'audio') {
+    V.url = URL.createObjectURL(blob);
+    const el = h(kind === 'image' ? 'img' : kind, { src: V.url, alt: n.name, controls: kind !== 'image', autoplay: kind === 'audio' ? false : null, playsinline: kind === 'video' });
+    el.onerror = () => info('Peramban tidak bisa menampilkan berkas ini. Unduh untuk membukanya di aplikasi lain.');
+    body.append(el);
+  } else if (kind === 'pdf') {
+    V.url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+    body.append(h('iframe', { src: V.url, title: n.name }));
+    $('#vFoot').textContent += ' • Jika PDF tidak tampil di perangkat ini, gunakan Unduh';
+  } else if (kind === 'text' && n.size <= 2e6) {
+    const ta = h('textarea', { spellcheck: 'false', 'aria-label': 'Isi ' + n.name }); ta.value = await blob.text(); V.ta = ta;
+    ta.addEventListener('input', () => { V.dirty = true; $('#vSave').hidden = false; $('#vFoot').textContent = 'Ada perubahan yang belum disimpan (Ctrl+S)'; });
+    body.append(ta);
+  } else info(kind === 'text' ? 'Berkas teks terlalu besar untuk diedit di sini (maks. 2 MB).' : null);
+  const i = V.list.indexOf(id);
+  if (V.list.length > 1 && i >= 0) {
+    body.append(h('button', { class: 'vnav l', type: 'button', 'aria-label': 'Sebelumnya', text: '‹', onclick: () => vStep(-1) }), h('button', { class: 'vnav r', type: 'button', 'aria-label': 'Berikutnya', text: '›', onclick: () => vStep(1) }));
+  }
+  if (!d.open) d.showModal();
+}
+async function vSaveNow() {
+  if (!V.ta || !V.dirty) return true; const n = nodeOf(V.id); if (!n) return true;
+  try { const b = new Blob([V.ta.value], { type: n.mime || 'text/plain' }); n.size = b.size; n.mtime = Date.now(); if (DNODES.has(n.id)) { await DD().call('write_text', { id: n.id, text: V.ta.value }); dCache.set(n.id, { m: n.mtime, blob: b }); } else await put(n, b); V.dirty = false; $('#vSave').hidden = true; $('#vFoot').textContent = 'Tersimpan • ' + fmtSize(n.size); render(); meter(); return true; }
+  catch (e) { toast(isQuota(e) ? 'Penyimpanan penuh, tidak bisa menyimpan' : 'Gagal menyimpan' + (DNODES.has(V.id) && e && e.message ? ': ' + e.message : '')); return false; }
+}
+async function vGuard() {
+  if (!V.dirty) return true;
+  const ok = await ask({ title: 'Simpan perubahan?', text: 'Teks ini diubah dan belum disimpan.', ok: 'Simpan' });
+  if (ok === true) return vSaveNow();
+  return await ask({ title: 'Buang perubahan?', ok: 'Buang', danger: true }) === true;
+}
+async function vStep(dir) {
+  if (!(await vGuard())) return; const i = V.list.indexOf(V.id); if (i < 0) return;
+  const next = V.list[(i + dir + V.list.length) % V.list.length]; openViewer(next, true);
+}
+async function vClose() { if (!(await vGuard())) return; vClean(); $('#viewer').close(); }
+$('#vClose').addEventListener('click', vClose);
+$('#viewer').addEventListener('cancel', (e) => { e.preventDefault(); vClose(); });
+$('#vSave').addEventListener('click', vSaveNow);
+$('#vDl').addEventListener('click', async () => { const n = nodeOf(V.id); if (!n) return; const b = V.ta && V.dirty ? new Blob([V.ta.value], { type: n.mime || 'text/plain' }) : await blobOf(V.id); if (b) triggerDownload(n.name, b); });
+$('#vShare').addEventListener('click', () => V.id && actShare(V.id));
+$('#viewer').addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); vSaveNow(); }
+  else if (e.key === 'ArrowLeft' && e.target.tagName !== 'TEXTAREA') vStep(-1); else if (e.key === 'ArrowRight' && e.target.tagName !== 'TEXTAREA') vStep(1);
+});
+
+/* ---------- Interaksi daftar ---------- */
+const list = $('#list');
+let pressT = 0, pressed = false;
+list.addEventListener('click', (e) => {
+  if (pressed) { pressed = false; return; }
+  const it = e.target.closest('.it'); if (!it) return; const id = it.dataset.id;
+  if (S.selMode) { S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); render(); } else openItem(id);
+});
+list.addEventListener('keydown', (e) => {
+  const it = e.target.closest('.it'); if (!it) return; const id = it.dataset.id;
+  if (e.key === 'Enter') { e.preventDefault(); it.click(); }
+  else if (e.key === ' ') { e.preventDefault(); if (!S.selMode) { S.selMode = true; S.sel.add(id); } else { S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); } render(); const t = $(`.it[data-id="${id}"]`); t && t.focus(); }
+  else if (e.key === 'F2' && !S.trash) { S.drive ? dRename(id) : actRename(id); }
+  else if (e.key === 'Delete') { const ids = S.sel.size ? [...S.sel] : [id]; if (S.drive) { S.trash ? dPurge([id]) : dTrash(ids); } else { S.trash ? deleteForever([id]) : trashItems(ids); } }
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const all = [...list.querySelectorAll('.it')], i = all.indexOf(it); const t = all[i + (e.key === 'ArrowDown' ? 1 : -1)]; t && t.focus(); }
+});
+list.addEventListener('contextmenu', (e) => { const it = e.target.closest('.it'); if (!it) return; e.preventDefault(); itemSheet(it.dataset.id); });
+list.addEventListener('touchstart', (e) => {
+  const it = e.target.closest('.it'); if (!it || S.selMode || S.trash) return; clearTimeout(pressT);
+  pressT = setTimeout(() => { pressed = true; S.selMode = true; S.sel.add(it.dataset.id); render(); if (navigator.vibrate) navigator.vibrate(15); }, 480);
+}, { passive: true });
+['touchend', 'touchmove', 'touchcancel'].forEach((ev) => list.addEventListener(ev, () => clearTimeout(pressT), { passive: true }));
+addEventListener('keydown', (e) => {
+  if (document.querySelector('dialog[open]')) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && S.selMode) { e.preventDefault(); visible().forEach((x) => S.sel.add(x.id)); render(); }
+  else if (e.key === 'Escape' && S.selMode) clearSel();
+});
+
+/* ---------- Unggah: tombol & seret-lepas ---------- */
+$('#inFiles').addEventListener('change', (e) => { const fs = [...e.target.files]; e.target.value = ''; upload(fs.map((file) => ({ file, path: [] }))); });
+$('#inDir').addEventListener('change', (e) => {
+  const fs = [...e.target.files]; e.target.value = '';
+  upload(fs.map((file) => ({ file, path: (file.webkitRelativePath || '').split('/').slice(0, -1) })));
+});
+async function walk(entry, path, out) {
+  if (entry.isFile) { const file = await new Promise((r, j) => entry.file(r, j)); out.push({ file, path }); }
+  else if (entry.isDirectory) {
+    out.push({ dir: true, path: [...path, entry.name] }); const rd = entry.createReader(); let batch;
+    do { batch = await new Promise((r, j) => rd.readEntries(r, j)); for (const c of batch) await walk(c, [...path, entry.name], out); } while (batch.length);
+  }
+}
+async function collectDrop(dt) {
+  const files = [...(dt.files || [])], items = [...(dt.items || [])], ents = items.map((i) => (i.webkitGetAsEntry ? i.webkitGetAsEntry() : null)).filter(Boolean), out = [];
+  if (ents.length) { try { for (const e of ents) await walk(e, [], out); return out; } catch (e) { out.length = 0; } }
+  files.forEach((file) => out.push({ file, path: [] })); return out;
+}
+let dragN = 0; const main = $('#main');
+const hasFiles = (e) => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragN++; main.classList.add('drag'); });
+addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
+addEventListener('dragleave', (e) => { if (!hasFiles(e)) return; if (--dragN <= 0) { dragN = 0; main.classList.remove('drag'); } });
+addEventListener('drop', async (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragN = 0; main.classList.remove('drag'); upload(await collectDrop(e.dataTransfer)); });
+
+/* ---------- Toolbar, pencarian, penyimpanan ---------- */
+const prefs = (() => { try { return JSON.parse(localStorage.getItem('andu_files_prefs') || '{}'); } catch (e) { return {}; } })();
+const savePrefs = () => { try { localStorage.setItem('andu_files_prefs', JSON.stringify({ view: S.view, sort: S.sort })); } catch (e) {} };
+function setView(v) { S.view = v; $('#vList').setAttribute('aria-pressed', String(v === 'list')); $('#vGrid').setAttribute('aria-pressed', String(v === 'grid')); savePrefs(); render(); }
+$('#vList').addEventListener('click', () => setView('list')); $('#vGrid').addEventListener('click', () => setView('grid'));
+$('#sort').addEventListener('change', (e) => { S.sort = e.target.value; savePrefs(); render(); });
+let qT = 0; $('#q').addEventListener('input', (e) => { clearTimeout(qT); qT = setTimeout(() => { S.q = e.target.value.trim(); S.trash = false; clearSel(true); render(); }, 150); });
+$('#pFiles').addEventListener('click', () => setDrive(false));
+$('#pDrive').addEventListener('click', () => setDrive(true));
+$('#pTrash').addEventListener('click', () => { S.trash = true; S.q = ''; $('#q').value = ''; clearSel(true); render(); if (S.drive) dLoad(); });
+async function meter() {
+  if (S.drive) { driveMeter(); return; }
+  const mine = [...NODES.values()].reduce((s, n) => s + (n.size || 0), 0); let used = 0, quota = 0;
+  try { const e = await navigator.storage.estimate(); used = e.usage || 0; quota = e.quota || 0; } catch (e) {}
+  $('#meterFill').style.width = quota ? Math.max(1, Math.min(100, (used / quota) * 100)) + '%' : '0';
+  $('#meterText').textContent = `Berkas Anda ${fmtSize(mine)}` + (quota ? ` • ${fmtSize(used)} terpakai dari ${fmtSize(quota)} yang tersedia di peramban` : '');
+  try { if (navigator.storage && navigator.storage.persisted && !(await navigator.storage.persisted())) $('#persistBtn').hidden = false; else $('#persistBtn').hidden = true; } catch (e) {}
+}
+$('#persistBtn').addEventListener('click', async () => { try { const ok = await navigator.storage.persist(); toast(ok ? 'Data dijaga dari pembersihan otomatis' : 'Peramban belum mengizinkan. Coba pasang andu OS atau gunakan situs ini lebih sering.'); meter(); } catch (e) { toast('Tidak didukung peramban ini'); } });
+
+/* ---------- Google Drive (lewat Code.gs + AnduDrive) ---------- */
+const DNODES = new Map();
+const D = { cwd: 'root', cwdId: '', path: [{ id: 'root', name: 'Google Drive' }], items: [], trashItems: [], loaded: false, trashLoaded: false, loading: false, err: '', quotaAt: 0, quota: null };
+const dCache = new Map();
+const DD = () => window.AnduDrive;
+const dStatus = () => (DD() ? DD().status() : { connected: false });
+const nodeOf = (id) => NODES.get(id) || DNODES.get(id);
+const toNode = (it, parent) => ({ id: it.id, parent, name: it.name, type: it.folder ? 'folder' : 'file', size: it.size || 0, mime: it.mime || '', mtime: it.mtime, ctime: it.ctime, trashed: it.trashedAt || 0, drive: true });
+const errMsg = (e) => { let m = (e && e.message) || 'Terjadi kesalahan'; if (DD() && DD().isAuthErr(e)) m += ' Buka Pengaturan lalu sambungkan ulang.'; return m; };
+function openSettings() { try { parent.navigateToApp('settings', true); } catch (e) { toast('Buka Pengaturan → Google Drive'); } }
+
+async function blobOf(id) {
+  if (!DNODES.has(id)) return getBlob(id);
+  const n = DNODES.get(id), c = dCache.get(id);
+  if (c && c.m === n.mtime) return c.blob;
+  try {
+    toast('Mengunduh dari Drive…', { sticky: true });
+    const blob = await DD().download(id, n.size, { mime: n.mime, onProgress: (a, b) => toast(`Mengunduh ${n.name} (${b ? Math.round((a / b) * 100) : 100}%)`, { sticky: true }) });
+    $('#toast').hidden = true;
+    dCache.set(id, { m: n.mtime, blob });
+    let tot = 0; for (const [k, v] of [...dCache].reverse()) { tot += v.blob.size; if (tot > 60e6 && k !== id) dCache.delete(k); }
+    return blob;
+  } catch (e) { toast(errMsg(e)); return null; }
+}
+
+function driveVisible() {
+  let arr = (S.trash ? D.trashItems : D.items).slice();
+  if (S.q) { const q = S.q.toLowerCase(); arr = arr.filter((n) => n.name.toLowerCase().includes(q)); }
+  return arr.sort(sorter());
+}
+function driveEmpty() {
+  if (!S.drive) return null;
+  const st = dStatus();
+  if (!st.connected) return h('div', { class: 'empty' }, h('big', { text: '☁️' }), 'Google Drive belum terhubung.', h('br'), h('button', { class: 'btn pri', style: 'margin-top:12px', type: 'button', text: 'Buka Pengaturan', onclick: openSettings }));
+  if (D.loading) return h('div', { class: 'empty' }, h('big', { text: '⏳' }), 'Memuat dari Google Drive…');
+  if (D.err) return h('div', { class: 'err' }, D.err, h('br'), h('button', { class: 'btn', style: 'margin-top:12px', type: 'button', text: 'Coba lagi', onclick: () => dLoad() }));
+  return null;
+}
+function driveCrumbs(c) {
+  D.path.forEach((p, i) => {
+    if (i) c.append(h('i', { 'aria-hidden': 'true', text: '›' }));
+    c.append(h('button', { type: 'button', 'aria-current': i === D.path.length - 1 ? 'page' : null, text: i === 0 ? '☁️ ' + p.name : p.name, onclick: () => { D.path = D.path.slice(0, i + 1); D.cwd = p.id; S.q = ''; $('#q').value = ''; clearSel(true); dLoad(); } }));
+  });
+  c.append(h('button', { type: 'button', 'aria-label': 'Muat ulang', title: 'Muat ulang', text: '↻', onclick: () => dLoad() }));
+}
+function dGo(id, name) { D.path.push({ id, name }); D.cwd = id; S.q = ''; $('#q').value = ''; clearSel(true); dLoad(); $('#main').scrollTop = 0; }
+
+async function dLoad() {
+  if (!S.drive) return;
+  if (!dStatus().connected) { render(); driveMeter(); return; }
+  D.loading = true; D.err = ''; render();
+  try {
+    if (S.trash) {
+      const r = await DD().call('trash_list', {}); D.trashItems = r.items.map((i) => toNode(i, 'trash')); D.trashLoaded = true;
+    } else {
+      const r = await DD().call('list', { parent: D.cwd, area: 'berkas' }); D.cwdId = r.parent; D.items = r.items.map((i) => toNode(i, r.parent)); D.loaded = true;
+      if (r.truncated) toast('Folder sangat besar: hanya sebagian item ditampilkan');
+    }
+    D.items.concat(D.trashItems).forEach((n) => DNODES.set(n.id, n));
+  } catch (e) {
+    D.err = errMsg(e);
+    if (D.path.length > 1 && /tidak ditemukan/i.test(D.err)) { D.path = [D.path[0]]; D.cwd = 'root'; }   // folder dihapus dari luar
+  }
+  D.loading = false; render(); driveMeter();
+}
+function setDrive(on) {
+  S.drive = !!on; S.trash = false; S.q = ''; $('#q').value = ''; clearSel(true);
+  if (on) { render(); dLoad(); } else render();
+  meter();
+}
+function checkTabFlag() {
+  try { if (parent !== window && parent.__berkasTab === 'drive') { parent.__berkasTab = ''; if (!S.drive) setDrive(true); } } catch (e) {}
+}
+async function driveMeter() {
+  const fill = $('#meterFill'), tx = $('#meterText'), st = dStatus(); $('#persistBtn').hidden = true;
+  if (!st.connected) { fill.style.width = '0'; tx.textContent = 'Google Drive belum terhubung — hubungkan di Pengaturan'; return; }
+  const paint = () => { const q = D.quota; if (!q) return; fill.style.width = q.limit ? Math.max(1, Math.min(100, (q.used / q.limit) * 100)) + '%' : '0'; tx.textContent = `Google Drive${st.email ? ' • ' + st.email : ''} • ${fmtSize(q.used)}${q.limit ? ' dari ' + fmtSize(q.limit) : ''} terpakai`; };
+  paint();
+  if (Date.now() - D.quotaAt > 60000) {
+    D.quotaAt = Date.now();
+    try { const r = await DD().call('hello', {}); D.quota = { used: r.used || 0, limit: r.limit || 0 }; if (S.drive) paint(); } catch (e) {}
+  }
+}
+
+/* --- bar (tombol aksi) --- */
+function driveBar(b, items) {
+  if (S.selMode) {
+    const n = S.sel.size;
+    b.append(h('span', { class: 'grow', text: n + ' dipilih' }), h('button', { class: 'btn sm', type: 'button', text: 'Pilih semua', onclick: () => { items.forEach((x) => S.sel.add(x.id)); render(); } }));
+    if (S.trash) b.append(h('button', { class: 'btn sm', type: 'button', disabled: !n, text: 'Pulihkan', onclick: () => dRestore([...S.sel]) }), h('button', { class: 'btn sm bad', type: 'button', disabled: !n, text: 'Hapus permanen', onclick: () => dPurge([...S.sel]) }));
+    else b.append(h('button', { class: 'btn sm', type: 'button', disabled: !n, text: 'Pindahkan', onclick: () => dMove([...S.sel]) }), h('button', { class: 'btn sm', type: 'button', disabled: !n, text: 'Unduh', onclick: () => dDownload([...S.sel]) }), h('button', { class: 'btn sm bad', type: 'button', disabled: !n, text: 'Hapus', onclick: () => dTrash([...S.sel]) }));
+    b.append(h('button', { class: 'btn sm', type: 'button', text: 'Selesai', onclick: clearSel }));
+    return;
+  }
+  if (S.trash) {
+    b.append(h('span', { class: 'grow', text: items.length ? items.length + ' item' : '' }),
+      h('button', { class: 'btn sm', type: 'button', disabled: !items.length, text: 'Pilih', onclick: () => { S.selMode = true; render(); } }),
+      h('button', { class: 'btn sm bad', type: 'button', disabled: !items.length, text: 'Kosongkan Sampah', onclick: () => dPurge(items.map((x) => x.id), true) }));
+    return;
+  }
+  const on = dStatus().connected;
+  const menu = h('div', { class: 'menu' }), pop = h('div', { class: 'pop', role: 'menu', hidden: true });
+  const mk = (t, fn) => h('button', { type: 'button', role: 'menuitem', text: t, onclick: () => { pop.hidden = true; fn(); } });
+  pop.append(mk('📁  Folder baru', dMkdir), mk('📄  Berkas teks baru', dNewText), mk('⬆️  Unggah berkas', () => $('#inFiles').click()), mk('🗂️  Unggah folder', () => $('#inDir').click()));
+  const trig = h('button', { class: 'btn pri', type: 'button', disabled: !on, 'aria-haspopup': 'menu', 'aria-expanded': 'false', text: '＋ Baru', onclick: (e) => { e.stopPropagation(); pop.hidden = !pop.hidden; trig.setAttribute('aria-expanded', String(!pop.hidden)); } });
+  menu.append(trig, pop);
+  b.append(menu, h('button', { class: 'btn', type: 'button', disabled: !on, text: '⬆️ Unggah', onclick: () => $('#inFiles').click() }),
+    h('span', { class: 'grow', text: items.length ? items.length + ' item' : '' }),
+    h('button', { class: 'btn sm', type: 'button', disabled: !items.length, text: 'Pilih', onclick: () => { S.selMode = true; render(); } }));
+}
+
+/* --- menu item --- */
+function dItemSheet(id) {
+  const n = nodeOf(id); if (!n) return; const isF = n.type === 'file', acts = [];
+  if (S.trash) {
+    acts.push({ icon: '♻️', label: 'Pulihkan', fn: () => dRestore([id]) }, { icon: 'ℹ️', label: 'Info', fn: () => dInfo(id) }, { icon: '🗑️', label: 'Hapus permanen', bad: true, fn: () => dPurge([id]) });
+  } else {
+    acts.push({ icon: isF ? '👁️' : '📂', label: 'Buka', fn: () => openItem(id) });
+    if (isF) acts.push({ icon: '⬇️', label: 'Unduh', fn: () => dDownload([id]) }, { icon: '💾', label: 'Simpan ke Berkas lokal', fn: () => dToLocal([id]) });
+    if (isF && navigator.canShare) acts.push({ icon: '📤', label: 'Bagikan', fn: () => actShare(id) });
+    acts.push({ icon: '✏️', label: 'Ganti nama', fn: () => dRename(id) }, { icon: '📦', label: 'Pindahkan ke…', fn: () => dMove([id]) },
+      { icon: '☑️', label: 'Pilih beberapa', fn: () => { S.selMode = true; S.sel.add(id); render(); } }, { icon: 'ℹ️', label: 'Info', fn: () => dInfo(id) },
+      { icon: '🗑️', label: 'Pindahkan ke Sampah', bad: true, fn: () => dTrash([id]) });
+  }
+  openSheet(n.name, acts);
+}
+function dInfo(id) {
+  const n = nodeOf(id); if (!n) return;
+  ask({ title: n.name, info: true, ok: 'Tutup', text: `Jenis: ${n.type === 'folder' ? 'Folder' : (n.mime || 'Berkas')}\nUkuran: ${n.type === 'folder' ? '—' : fmtSize(n.size)}\nLokasi: Google Drive › andu OS › Berkas${S.trash ? ' (Sampah)' : ''}\nDibuat: ${fmtDate(n.ctime)}\nDiubah: ${fmtDate(n.mtime)}` });
+}
+
+/* --- operasi --- */
+async function dRun(fn, okMsg) {
+  try { const r = await fn(); if (okMsg) toast(okMsg); return r; } catch (e) { toast(errMsg(e)); return null; }
+}
+async function dMkdir() {
+  const nm = await askName({ title: 'Folder baru di Drive', ok: 'Buat', value: 'Folder baru' }); if (!nm) return;
+  toast('Membuat folder…', { sticky: true });
+  if (await dRun(() => DD().call('mkdir', { parent: D.cwd, area: 'berkas', name: nm }), 'Folder dibuat')) await dLoad();
+}
+async function dNewText() {
+  const nm = await askName({ title: 'Berkas teks baru di Drive', ok: 'Buat', value: 'Catatan.txt', selectBase: true }); if (!nm) return;
+  toast('Membuat berkas…', { sticky: true });
+  const r = await dRun(() => DD().call('create_empty', { parent: D.cwd, area: 'berkas', name: nm, mime: 'text/plain' }));
+  if (!r) return; await dLoad(); $('#toast').hidden = true;
+  const n = toNode(r.item, D.cwdId); DNODES.set(n.id, n); openViewer(n.id);
+}
+async function dRename(id) {
+  const n = nodeOf(id); if (!n) return;
+  const nm = await askName({ title: 'Ganti nama', ok: 'Simpan', value: n.name, selectBase: n.type === 'file' }); if (!nm || nm === n.name) return;
+  if (await dRun(() => DD().call('rename', { id, name: nm }), 'Nama diganti')) await dLoad();
+}
+async function dTrash(ids) {
+  clearSel(true);
+  if (!(await dRun(() => DD().call('trash', { ids })))) return;
+  await dLoad();
+  toast(`${ids.length} item dipindah ke Sampah Drive`, { action: 'Urungkan', fn: async () => { if (await dRun(() => DD().call('restore', { ids }), 'Dipulihkan')) dLoad(); } });
+}
+async function dRestore(ids) { clearSel(true); if (await dRun(() => DD().call('restore', { ids }), `${ids.length} item dipulihkan`)) dLoad(); }
+async function dPurge(ids, all) {
+  const ok = await ask({ title: all ? 'Kosongkan Sampah Drive?' : 'Hapus permanen?', text: `${ids.length} item akan dihapus selamanya dari Google Drive dan tidak bisa dikembalikan.`, ok: 'Hapus', danger: true }); if (!ok) return;
+  clearSel(true); toast('Menghapus…', { sticky: true });
+  if (await dRun(() => DD().call('purge', { ids }, { timeout: 240000 }), 'Dihapus permanen')) dLoad();
+}
+async function dMove(ids) {
+  const t = await dPickFolder(ids); if (t == null) return; clearSel(true); toast('Memindahkan…', { sticky: true });
+  if (await dRun(() => DD().call('move', { ids, target: t, area: 'berkas' }), `${ids.length} item dipindahkan`)) dLoad();
+}
+function dPickFolder(exclude) {
+  return new Promise((res) => {
+    const d = $('#pick'), pl = $('#pickList'); let cur = { id: 'root', name: 'Google Drive' }; const stack = [];
+    const draw = async () => {
+      pl.replaceChildren(h('div', { class: 'empty', style: 'padding:16px', text: 'Memuat…' }));
+      try {
+        const r = await DD().call('list', { parent: cur.id, area: 'berkas' }), rows = [];
+        if (stack.length) rows.push(h('button', { type: 'button', onclick: () => { cur = stack.pop(); draw(); } }, '⬆️ Naik ke folder induk'));
+        rows.push(h('button', { type: 'button', role: 'radio', 'aria-checked': 'true' }, '📍 ' + cur.name + ' (tujuan)'));
+        r.items.filter((i) => i.folder && !exclude.includes(i.id)).sort((a, b) => a.name.localeCompare(b.name, 'id', { numeric: true }))
+          .forEach((f) => rows.push(h('button', { type: 'button', style: 'padding-left:28px', onclick: () => { stack.push(cur); cur = { id: f.id, name: f.name }; draw(); } }, '📁 ' + f.name)));
+        pl.replaceChildren(...rows);
+      } catch (e) { pl.replaceChildren(h('div', { class: 'err', text: errMsg(e) })); }
+    };
+    d.returnValue = '';
+    const onClose = () => { d.removeEventListener('close', onClose); res(d.returnValue === 'ok' ? cur.id : null); };
+    d.addEventListener('close', onClose); d.showModal(); draw();
+  });
+}
+async function dDownload(ids) {
+  const files = ids.map((i) => nodeOf(i)).filter((n) => n && n.type === 'file');
+  if (!files.length) { toast('Folder belum bisa diunduh langsung. Pilih berkas di dalamnya.'); return; }
+  for (const n of files) { const b = await blobOf(n.id); if (b) { triggerDownload(n.name, b); await new Promise((r) => setTimeout(r, 250)); } }
+  if (files.length < ids.length) toast('Folder dilewati; hanya berkas yang diunduh');
+}
+async function dToLocal(ids) {
+  if (!db) { toast('Penyimpanan lokal tidak tersedia'); return; }
+  const dest = [...NODES.values()].find((n) => n.parent === 'root' && n.type === 'folder' && !n.trashed && n.name === 'Unduhan');
+  let ok = 0;
+  for (const id of ids) {
+    const n = nodeOf(id); if (!n || n.type !== 'file') continue;
+    const b = await blobOf(id); if (!b) continue;
+    try { await addFile(dest ? dest.id : 'root', new File([b], n.name, { type: n.mime || b.type, lastModified: n.mtime })); ok++; }
+    catch (e) { toast(isQuota(e) ? 'Penyimpanan perangkat penuh' : 'Gagal menyimpan'); break; }
+  }
+  clearSel(true); render(); toast(ok ? `${ok} berkas disimpan ke Berkas lokal (${dest ? 'Unduhan' : 'Berkas'})` : 'Tidak ada berkas yang disimpan');
+}
+
+/* --- unggah ke Drive --- */
+const uniqueIn = (items, name) => {
+  const used = new Set(items.map((n) => n.name.toLowerCase())); if (!used.has(name.toLowerCase())) return name;
+  const dot = name.lastIndexOf('.'), base = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : '';
+  for (let i = 2; ; i++) { const c = `${base} (${i})${ext}`; if (!used.has(c.toLowerCase())) return c; }
+};
+async function dEnsurePath(parentId, parts, cache) {
+  let pid = parentId, key = parentId;
+  for (const part of parts) {
+    key += '/' + part;
+    if (cache.has(key)) { pid = cache.get(key); continue; }
+    const ex = (pid === D.cwd || pid === D.cwdId) ? D.items.find((n) => n.type === 'folder' && n.name === part) : null;
+    pid = ex ? ex.id : (await DD().call('mkdir', { parent: pid, area: 'berkas', name: part })).item.id;
+    cache.set(key, pid);
+  }
+  return pid;
+}
+// entries: [{ file, path:[...], dir? }]  -> unggah ke folder Drive 'target'
+async function pushToDrive(entries, target) {
+  const files = entries.filter((x) => !x.dir); if (!entries.length) return;
+  let ok = 0, fail = 0, i = 0, last = ''; const cache = new Map();
+  for (const it of entries) {
+    try {
+      const pid = await dEnsurePath(target, it.path, cache); if (it.dir) continue;
+      i++; let name = it.file.name || 'berkas';
+      if (!it.path.length && (pid === D.cwd || pid === D.cwdId)) name = uniqueIn(D.items, name);
+      const tag = `Mengunggah ${i}/${files.length}: ${name}`; toast(tag, { sticky: true });
+      await DD().upload(it.file, { name, mime: it.file.type, parent: pid, area: 'berkas', created: it.file.lastModified, onProgress: (a, b) => toast(`${tag} (${Math.round((a / b) * 100)}%)`, { sticky: true }) });
+      ok++;
+      if (!it.path.length) D.items.push({ id: 'tmp' + i, name, type: 'file', size: 0 });
+    } catch (e) { fail++; last = errMsg(e); if (DD().isAuthErr(e)) break; }
+  }
+  toast(fail ? `${ok} terunggah, ${fail} gagal: ${last}` : `${ok} berkas terunggah ke Google Drive`);
+}
+async function driveUpload(list) {
+  if (!dStatus().connected) { toast('Hubungkan Google Drive di Pengaturan dulu'); return; }
+  if (S.trash) { toast('Buka folder di Google Drive untuk mengunggah'); return; }
+  await pushToDrive(list, D.cwd); await dLoad();
+}
+async function sendToDrive(ids) {
+  if (!dStatus().connected) { toast('Hubungkan Google Drive di Pengaturan dulu'); return; }
+  const out = [];
+  const collect = async (n, prefix) => {
+    if (n.type === 'folder') { const p = [...prefix, n.name]; out.push({ dir: true, path: p }); for (const c of children(n.id)) await collect(c, p); }
+    else { const b = await getBlob(n.id); if (b) out.push({ file: new File([b], n.name, { type: n.mime || b.type, lastModified: n.mtime }), path: prefix }); }
+  };
+  for (const id of ids) { const n = NODES.get(id); if (n) await collect(n, []); }
+  clearSel(true);
+  await pushToDrive(out, D.cwd);
+  D.loaded = false; if (S.drive) dLoad();
+}
+
+/* ---------- Mulai ---------- */
+(async () => {
+  setView(prefs.view === 'grid' ? 'grid' : 'list'); if (prefs.sort && [...$('#sort').options].some((o) => o.value === prefs.sort)) { S.sort = prefs.sort; $('#sort').value = S.sort; }
+  try {
+    db = await openDB();
+    const all = await req(db.transaction('nodes').objectStore('nodes').getAll()); all.forEach((n) => NODES.set(n.id, n));
+    const old = [...NODES.values()].filter((n) => n.trashed && Date.now() - n.trashed > 30 * 864e5).map((n) => n.id);   // Sampah > 30 hari dibuang
+    if (old.length) await purge(old);
+    let seeded = false; try { seeded = localStorage.getItem('andu_files_seeded') === '1'; } catch (e) {}
+    if (!NODES.size && !seeded) { for (const nm of ['Dokumen', 'Gambar', 'Musik', 'Unduhan']) await mkdir('root', nm); try { localStorage.setItem('andu_files_seeded', '1'); } catch (e) {} }
+  } catch (e) {
+    $('#main').replaceChildren(h('div', { class: 'err' }, 'Penyimpanan peramban tidak tersedia (mode privat atau diblokir), sehingga Berkas tidak bisa dipakai.')); return;
+  }
+  render(); meter(); checkTabFlag();
+})();
+addEventListener('focus', checkTabFlag);
+})();
+</script>
+</body>
+</html>
