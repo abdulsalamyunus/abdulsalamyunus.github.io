@@ -20,7 +20,7 @@
 (function (W) {
   'use strict';
 
-  var CLIENT_ID = 'ISI_CLIENT_ID_ANDA.apps.googleusercontent.com';
+  var CLIENT_ID = '673077820635-id1a7tpnhms4o72acii8v0repopjeeo2.apps.googleusercontent.com';
   if (W.ANDU_GOOGLE_CLIENT_ID) CLIENT_ID = W.ANDU_GOOGLE_CLIENT_ID;
 
   var SCOPE = 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email';
