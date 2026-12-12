@@ -1,6 +1,6 @@
 /* SSO Pesaner + sinkronisasi data andu OS */
 (function () {
-  var URL_SYNC = 'https://script.google.com/macros/s/AKfycbxxaQ5jWBwqHDmHy-mB-0LeLFgCVVH2yWPacOzMwZnV3cC2T_OBBFo7LDEQgBmxCDUbKg/exec'; // ← tempel URL /exec dari tools/andu-sync/Code.gs
+  var URL_SYNC = ''; // ← tempel URL /exec dari tools/andu-sync/Code.gs
   function get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
   function session() {
@@ -55,6 +55,34 @@
       }
     } catch (e) {}
     busy = false;
+  }
+  // SSO ke aplikasi ber-server sendiri (atribut data-app & data-url pada tag script)
+  var tag = document.currentScript, app = tag && tag.getAttribute('data-app');
+  if (app) {
+    var api = tag.getAttribute('data-url'), me = session(), flag = 'andu_sso_try_' + app;
+    var key = { sitemantini: 'sitemantini_session', perlinsos: 'plq_session', siplokal: 'siplokal_user_session' }[app];
+    var mark = 'andu_from_' + app, from = localStorage.getItem(mark);
+    // Akun Pesaner berganti/keluar: buang sesi aplikasi yang dibuat lewat SSO
+    if (key && from && (!me || me.username !== from)) { localStorage.removeItem(key); localStorage.removeItem(mark); }
+    if (app === 'siplokal' && me && !get('siplokal_kom_user')) set('siplokal_kom_user', get('pesaner_user'));
+    // Sekali per tab, supaya tombol Keluar di aplikasi tetap berfungsi
+    if (me && !(key && get(key)) && sessionStorage.getItem(flag) !== me.username) window.addEventListener('load', function () {
+      var action = { sitemantini: 'ssoLogin', perlinsos: 'ssoLogin', siplokal: 'ssoLogin', progita: 'loginSso' }[app];
+      var body = app === 'progita' ? { action: action, params: { sso: me.token } } : { action: action, sso: me.token };
+      fetch(api, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!(j.success || j.ok)) return;
+        sessionStorage.setItem(flag, me.username);
+        if (app === 'progita') {
+          if (!currentUser) { currentUser = Object.assign({}, j.user, { token: j.token }); initApp(); }
+          return;
+        }
+        set(key, app === 'sitemantini' ? { token: j.token, user: j.user }
+          : app === 'perlinsos' ? { token: j.token, username: j.user.username, name: j.user.name, role: j.user.role }
+          : { username: j.username, token: j.token });
+        localStorage.setItem(mark, me.username);
+        location.reload();
+      }).catch(function () {});
+    });
   }
   window.addEventListener('storage', function (e) { if (e.key === 'andu_sso') auto(); });
   window.addEventListener('load', function () { setTimeout(auto, 1500); });
