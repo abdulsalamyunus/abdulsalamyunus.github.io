@@ -1211,6 +1211,8 @@
                   <span style="font-size:13px;font-weight:600;">Cadangan Data OS (JSON)</span>
                   <span style="display:flex;gap:6px;">
                     <button type="button" class="v4-pill-btn" onclick="exportOsBackup()">Ekspor</button>
+                    <button type="button" class="v4-pill-btn" onclick="AnduSSO.backup()">Cadangkan ke akun</button>
+                    <button type="button" class="v4-pill-btn" onclick="AnduSSO.restore()">Pulihkan dari akun</button>
                     <label class="v4-pill-btn" style="cursor:pointer;">Impor<input type="file" accept="application/json" style="display:none" onchange="importOsBackup(this)" /></label>
                   </span>
                 </div>
@@ -3451,6 +3453,19 @@
 
     async function exportOsBackup() {
       try {
+        const r = await buildOsBackup(); if (!r) return;
+        const { out, pass, notes } = r;
+        const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `andu-os-backup-${new Date().toISOString().slice(0, 10)}${pass ? '-terenkripsi' : ''}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toastOS('Cadangan andu OS diunduh' + (pass ? ' (terenkripsi)' : '') + (notes.length ? ' — ' + notes.join('; ') : ''));
+      } catch (e) { toastOS('Gagal membuat cadangan'); }
+    }
+
+    async function buildOsBackup() {
         const notes = [];
         const payload = {
           andu: 'os-backup', v: 2, exportedAt: new Date().toISOString(),
@@ -3477,28 +3492,28 @@
           if (pass) payload.vault = state.vaultItems;
           else notes.push('brankas tidak ikut (tanpa kata sandi)');
         }
-        let out = payload;
-        if (pass) out = await bkEncrypt(payload, pass);
-        const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = `andu-os-backup-${new Date().toISOString().slice(0, 10)}${pass ? '-terenkripsi' : ''}.json`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        toastOS('Cadangan andu OS diunduh' + (pass ? ' (terenkripsi)' : '') + (notes.length ? ' — ' + notes.join('; ') : ''));
-      } catch (e) { toastOS('Gagal membuat cadangan'); }
+        const out = pass ? await bkEncrypt(payload, pass) : payload;
+        return { out, pass, notes };
     }
 
     async function importOsBackup(input) {
       const file = input && input.files && input.files[0];
       if (!file) return;
-      const reset = () => { try { input.value = ''; } catch (e) {} };
+      try { await applyOsBackup(JSON.parse(await file.text())); }
+      catch (e) { toastOS('Berkas cadangan tidak valid'); }
+      try { input.value = ''; } catch (e) {}
+    }
+
+    window.anduBuildBackup = buildOsBackup;
+    window.anduApplyBackup = applyOsBackup;
+    window.toastOS = toastOS;
+
+    async function applyOsBackup(parsed) {
       try {
-        let parsed = JSON.parse(await file.text());
         if (parsed && parsed.encrypted) {
           const pass = (window.prompt('Cadangan ini terenkripsi. Masukkan kata sandi cadangan:', '') || '');
-          if (!pass) { toastOS('Pemulihan dibatalkan'); reset(); return; }
-          try { parsed = await bkDecrypt(parsed, pass); } catch (e) { toastOS('Kata sandi salah atau berkas rusak'); reset(); return; }
+          if (!pass) { toastOS('Pemulihan dibatalkan'); return false; }
+          try { parsed = await bkDecrypt(parsed, pass); } catch (e) { toastOS('Kata sandi salah atau berkas rusak'); return false; }
         }
         if (!parsed || typeof parsed !== 'object') throw new Error('bad');
         const done = [];
@@ -3522,11 +3537,11 @@
             try { await setWallpaperBlob(await (await fetch(wp.dataUrl)).blob()); done.push('wallpaper'); } catch (e) {}
           } else if (Number.isInteger(wp.index) && WALLPAPERS[wp.index]) { applyWallpaper(wp.index); saveV4Prefs(); done.push('wallpaper'); }
         }
-        reset();
         toastOS(done.length ? 'Dipulihkan: ' + done.join(', ') : 'Tidak ada data yang bisa dipulihkan');
         if (state.activeApp) navigateToApp(state.activeApp, false);
+        return true;
       } catch (e) {
-        reset(); toastOS('Berkas cadangan tidak valid');
+        toastOS('Berkas cadangan tidak valid'); return false;
       }
     }
 

@@ -536,6 +536,7 @@ async function handleLogin() {
     if (res.success) {
       currentUser = res.user;
       localStorage.setItem('pesaner_user', JSON.stringify(currentUser));
+      if (window.AnduSSO) window.AnduSSO.login(username, password);
       document.documentElement.classList.add('has-session');
       initApp();
     } else {
