@@ -1,5 +1,5 @@
 /* Pesaner + andu OS — Service Worker (v5.1: Ultra-Reliable Incoming Call Push + Chat Push) */
-const VERSION = 'pesaner-v5.5';
+const VERSION = 'pesaner-v5.6';
 const PESANER_API = 'https://script.google.com/macros/s/AKfycbyohmBDHfhqdb7Vc8GXp49q0MXzL8eI0LJSZ9eogoRQmHCqGU95bAEBxpPSUx9MhY02/exec';
 const PHONE_BUS_NAME = 'andu-phone-bus-v5';
 const APP_PATHS = ['/apps/pesaner/', '/apps/pesaner/index.html'];
@@ -14,6 +14,17 @@ function broadcastPhone(msg) {
       bc.close();
     }
   } catch (e) {}
+}
+
+// Antrean notifikasi untuk Pusat Notifikasi andu OS: disiarkan langsung + disimpan di cache agar tetap muncul bila OS sedang tertutup
+const OS_PENDING_CACHE = 'andu-os-pending-notifs-v1';
+async function queueOsNotif(n) {
+  const msg = Object.assign({ type: 'andu-notif', nid: 'n' + n.ts + '-' + n.kind + '-' + String(n.tag || n.caller || '').slice(0, 40) }, n);
+  try {
+    const c = await caches.open(OS_PENDING_CACHE);
+    await c.put('/__andu_notif/' + encodeURIComponent(msg.nid), new Response(JSON.stringify(msg), { headers: { 'Content-Type': 'application/json' } }));
+  } catch (e) {}
+  broadcastPhone(msg);
 }
 
 function fmtClock(ms) {
@@ -236,6 +247,7 @@ self.addEventListener('push', (event) => {
         broadcastPhone(cancelMsg);
         wins.forEach(c => { try { c.postMessage(cancelMsg); } catch (e) {} });
 
+        await queueOsNotif({ kind: 'missed', caller, callerName, ts: sentAt || Date.now() });
         const timeLabel = sentAt > 0 ? (' (pukul ' + fmtClock(sentAt) + ')') : '';
         await self.registration.showNotification('📵 Panggilan Tak Terjawab', {
           body: `${callerName} (@${caller}) menelepon Anda di andu OS${timeLabel}`,
@@ -312,6 +324,11 @@ self.addEventListener('push', (event) => {
     // v5.3: beri tahu halaman Pesaner yang terbuka agar langsung mengambil pesan baru (tanpa menunggu polling)
     const pingMsg = { type: 'pesaner-chat-push', chatKey: d.chatKey || '', chatType: d.chatType || 'personal', tab: d.tab || 'chat', ts: Date.now() };
     if (d.chatKey) wins.forEach(c => { try { c.postMessage(pingMsg); } catch (e) {} });
+    // Gempa BMKG: catat di Pusat Notifikasi OS dengan waktu kejadian sebenarnya (eventTime BMKG), bila tak ada pakai waktu kirim/terima
+    if (String(tag) === 'bmkg') {
+      const evt = Date.parse(d.eventTime || ''), sent = Number(d.sentAt) || 0;
+      await queueOsNotif({ kind: 'gempa', tag, title, body, tab: d.tab || 'feed', ts: evt > 0 ? evt : (sent > 0 ? sent : Date.now()) });
+    }
     if (wins.some(c => c.visibilityState === 'visible' && c.focused)) return;
 
     await self.registration.showNotification(title, {

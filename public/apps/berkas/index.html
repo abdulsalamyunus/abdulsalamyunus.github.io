@@ -125,7 +125,7 @@
   @media (prefers-reduced-motion: no-preference) { .it, .btn, .chip { transition: background .15s; } }
 </style>
 <script>document.addEventListener('DOMContentLoaded',function(){if(window.parent!==window){try{window.parent.postMessage({source:'andu-app',type:'app-ready'},location.origin);}catch(e){}}},{once:true});</script>
-<script src="../../assets/andu-media/drive.js?v=3"></script>
+<script src="../../assets/andu-media/drive.js?v=4"></script>
 </head>
 <body>
 <div class="app" id="app">
@@ -878,6 +878,7 @@ async function dToLocal(ids) {
     catch (e) { toast(isQuota(e) ? 'Penyimpanan perangkat penuh' : 'Gagal menyimpan'); break; }
   }
   clearSel(true); render(); toast(ok ? `${ok} berkas disimpan ke Berkas lokal (${dest ? 'Unduhan' : 'Berkas'})` : 'Tidak ada berkas yang disimpan');
+  try { if (ok) DD().notify('local', { ok }); } catch (e) {}
 }
 
 /* --- unggah ke Drive --- */
@@ -913,6 +914,7 @@ async function pushToDrive(entries, target) {
     } catch (e) { fail++; last = errMsg(e); if (DD().isAuthErr(e)) break; }
   }
   toast(fail ? `${ok} terunggah, ${fail} gagal: ${last}` : `${ok} berkas terunggah ke Google Drive`);
+  try { if (ok || fail) DD().notify('upload', { ok, fail }); } catch (e) {}
 }
 async function driveUpload(list) {
   if (!dStatus().connected) { toast('Hubungkan Google Drive di Pengaturan dulu'); return; }

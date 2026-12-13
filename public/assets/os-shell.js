@@ -44,7 +44,7 @@
       notifications: (function () {
         try {
           const saved = JSON.parse(localStorage.getItem('andu_os_notifs_v1') || 'null');
-          if (Array.isArray(saved)) return saved;
+          if (Array.isArray(saved)) return saved.map(function (n) { if (!(Number(n.ts) > 1e12)) { var t = Math.floor(Number(n.id)); n.ts = t > 1e12 ? t : Date.now(); } return n; });
         } catch (e) {}
         return [];
       })(),
@@ -81,6 +81,7 @@
       setupSwipeGestures();
       setupKeyboardShortcuts();
       renderNotifications();
+      if (state.activeApp) dismissAppNotifications(state.activeApp);
       updateSystemIndicatorsUI();
 
       // Close dynamic island when clicking outside
@@ -115,6 +116,7 @@
         initCapataWeather,
         initPwa,
         handleLaunchParams,
+        drainPendingNotifs,
         initDrive,
         maybeShowPinerOnboarding,
         refreshIcons
@@ -688,6 +690,9 @@
         pushNotification({
           app: 'Telepon',
           appId: 'phone',
+          kind: 'missed',
+          key: 'missed:' + String(d.caller || ''),
+          ts: Number(d.ts || d.sentAt) || Date.now(),
           title: 'Panggilan Tak Terjawab',
           msg: `Dari @${String(d.caller || 'pengguna')} • Ketuk untuk membuka Telepon`,
           icon: 'phone-missed',
@@ -713,7 +718,53 @@
         }
       };
     }
+    /* ---- Notifikasi dari Service Worker (gempa BMKG via FCM, panggilan tak terjawab) ----
+       SW menyimpan juga ke cache 'andu-os-pending-notifs-v1' agar yang masuk saat OS tertutup tetap muncul saat OS dibuka. */
+    const NOTIF_PENDING_CACHE = 'andu-os-pending-notifs-v1';
+    const seenNotif = (function () { try { return new Set(JSON.parse(localStorage.getItem('andu_notif_seen') || '[]')); } catch (e) { return new Set(); } })();
+    function handleSwNotif(m) {
+      if (!m || !m.nid || seenNotif.has(m.nid)) return;
+      seenNotif.add(m.nid);
+      try { localStorage.setItem('andu_notif_seen', JSON.stringify([...seenNotif].slice(-60))); } catch (e) {}
+      const ts = Number(m.ts) || Date.now();
+      if (m.kind === 'gempa') {
+        pushNotification({ app: 'Info Gempa', appId: 'messages', kind: 'gempa', title: String(m.title || 'Info Gempa').slice(0, 80), msg: String(m.body || '').slice(0, 160), ts,
+          icon: 'activity', bg: 'linear-gradient(135deg,#ef4444,#b91c1c)', pes: { tab: 'feed' } });
+      } else if (m.kind === 'missed') {
+        pushNotification({ app: 'Telepon', appId: 'phone', kind: 'missed', key: 'missed:' + String(m.caller || ''), ts, title: 'Panggilan Tak Terjawab',
+          msg: `Dari ${m.callerName ? m.callerName + ' (@' + m.caller + ')' : '@' + String(m.caller || 'pengguna')} • Ketuk untuk membuka Telepon`,
+          icon: 'phone-missed', bg: 'linear-gradient(135deg,#22c55e,#16a34a)' });
+      }
+      try { if ('caches' in window) caches.open(NOTIF_PENDING_CACHE).then(c => c.delete('/__andu_notif/' + encodeURIComponent(m.nid))); } catch (e) {}
+    }
+    async function drainPendingNotifs() {
+      if (!('caches' in window)) return;
+      try {
+        const c = await caches.open(NOTIF_PENDING_CACHE), reqs = await c.keys();
+        for (const r of reqs) { try { const res = await c.match(r); if (res) handleSwNotif(await res.json()); } catch (e) {} await c.delete(r); }
+      } catch (e) {}
+    }
+
+    /* ---- Aktivitas Google Drive selesai (dari Pengaturan, Berkas, Galeri, Kamera) ---- */
+    const DRIVE_BUS = ('BroadcastChannel' in window) ? new BroadcastChannel('andu-drive-bus') : null;
+    function handleDriveEvent(m) {
+      if (!m || m.t !== 'drive') return;
+      const blue = 'linear-gradient(135deg,#4285f4,#1a73e8)', warn = 'linear-gradient(135deg,#f59e0b,#d97706)';
+      const num = (x) => Math.max(0, parseInt(x, 10) || 0), base = { app: 'Google Drive', kind: 'drive', ts: Number(m.ts) || Date.now() };
+      const ok = num(m.ok != null ? m.ok : m.count), fail = num(m.fail), tail = fail ? ` • ${fail} gagal` : '';
+      if (m.kind === 'connected') pushNotification(Object.assign({}, base, { appId: 'settings', icon: 'cloud', bg: blue, title: 'Google Drive terhubung', msg: `${m.email || 'Akun Google'} siap. Berkas & cadangan Galeri tersimpan di Drive Anda.` }));
+      else if (m.kind === 'disconnected') pushNotification(Object.assign({}, base, { appId: 'settings', icon: 'cloud-off', bg: warn, title: 'Google Drive diputuskan', msg: 'Cadangan otomatis dihentikan.' }));
+      else if (m.kind === 'backup') pushNotification(Object.assign({}, base, { appId: 'gallery', icon: 'cloud-upload', bg: blue, title: ok ? 'Cadangan ke Drive selesai' : 'Cadangan ke Drive gagal', msg: ok ? `${ok} foto/video tersimpan di Drive${tail}` : `${fail} item gagal dicadangkan. Coba lagi dari Pengaturan.` }));
+      else if (m.kind === 'restore') pushNotification(Object.assign({}, base, { appId: 'gallery', icon: 'cloud-download', bg: blue, title: 'Pemulihan dari Drive selesai', msg: ok ? `${ok} berkas dipulihkan ke Galeri` : 'Tidak ada berkas baru untuk dipulihkan' }));
+      else if (m.kind === 'upload') pushNotification(Object.assign({}, base, { appId: 'files', icon: 'cloud-upload', bg: blue, title: ok ? 'Unggah ke Drive selesai' : 'Unggah ke Drive gagal', msg: ok ? `${ok} berkas terunggah ke Berkas Drive${tail}` : `${fail} berkas gagal diunggah.` }));
+      else if (m.kind === 'local') pushNotification(Object.assign({}, base, { appId: 'files', icon: 'cloud-download', bg: blue, title: 'Simpan dari Drive selesai', msg: `${ok} berkas disimpan ke Berkas lokal` }));
+      else if (m.kind === 'auth') pushNotification(Object.assign({}, base, { appId: 'settings', icon: 'cloud-off', bg: warn, key: 'drive-auth', dedupeMs: 3600000, title: 'Sesi Google Drive berakhir', msg: 'Sambungkan ulang di Pengaturan agar cadangan berlanjut.' }));
+    }
+    if (DRIVE_BUS) DRIVE_BUS.onmessage = (ev) => { try { handleDriveEvent(ev.data); } catch (e) {} };
+
+
     function handleSwCallMessage(m) {
+      if (m && m.type === 'andu-notif') { handleSwNotif(m); return; }
       ensurePhoneLoaded();
       if (m.type === 'andu-call-push') {
         const ev = m.callEvent || 'ring';
@@ -747,14 +798,17 @@
       const delta = parseInt(d.delta, 10) || 0;
       setAppBadge('messages', total);
       if (total === 0) {
-        state.notifications.forEach(n => { if (n.appId === 'messages') n.unread = false; });
-        renderNotifications();
+        // Semua pesan sudah dibaca (di perangkat ini atau lain) -> notifikasi pesan ikut hilang
+        state.notifications = state.notifications.filter(n => !(n.appId === 'messages' && n.kind !== 'gempa'));
+        persistNotifs(); renderNotifications();
         return;
       }
       if (delta > 0 && state.activeApp !== 'messages') {
         pushNotification({
           app: 'Pesan',
           appId: 'messages',
+          kind: 'chat',
+          ts: Number(d.ts) || Date.now(),
           title: d.from ? String(d.from).slice(0, 60) : 'Pesaner',
           msg: d.preview ? String(d.preview).slice(0, 120) : `${delta} pesan baru`,
           icon: 'message-circle',
@@ -1050,6 +1104,7 @@
       if (!appObj) return;
       const prevApp = state.activeApp;
       state.activeApp = appId;
+      dismissAppNotifications(appId);
       if (appId === 'settings') {
         if (pendingSettingsView) { state.settingsView = pendingSettingsView; pendingSettingsView = null; }
         else if (prevApp !== 'settings') state.settingsView = 'main';
@@ -1444,23 +1499,53 @@
       } catch (e) {}
     }
 
+    /* Waktu notifikasi: selalu tanggal/jam NYATA (bukan "Baru saja") */
+    const NOTIF_BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    function notifClock(d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+    function notifTimeLabel(ts) {
+      const d = new Date(Number(ts) || Date.now()); if (isNaN(d.getTime())) return '';
+      const now = new Date(), sod = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+      const days = Math.round((sod(now) - sod(d)) / 864e5);
+      if (days === 0) return notifClock(d);
+      if (days === 1) return 'Kemarin, ' + notifClock(d);
+      return d.getDate() + ' ' + NOTIF_BULAN[d.getMonth()] + (d.getFullYear() !== now.getFullYear() ? ' ' + d.getFullYear() : '') + ', ' + notifClock(d);
+    }
+    function notifFullTime(ts) {
+      const d = new Date(Number(ts) || Date.now()); if (isNaN(d.getTime())) return '';
+      return d.getDate() + ' ' + NOTIF_BULAN[d.getMonth()] + ' ' + d.getFullYear() + ', ' + notifClock(d) + ':' + String(d.getSeconds()).padStart(2, '0');
+    }
+
+    // item: { app, appId, title, msg, icon, bg, ts?, key?, dedupeMs?, kind?, pes? }
     function pushNotification(item) {
+      const ts = Number(item.ts) > 1e12 ? Number(item.ts) : Date.now();
+      if (item.key && state.notifications.some(x => x.key === item.key && Math.abs((x.ts || 0) - ts) < (item.dedupeMs || 120000))) return;
       const n = {
         id: Date.now() + Math.random(),
+        ts,
+        key: item.key || '',
+        kind: item.kind || '',
+        pes: item.pes || null,
         app: item.app || 'andu OS',
         appId: item.appId || null,
         title: item.title,
         msg: item.msg,
-        time: 'Baru saja',
         unread: true,
         icon: item.icon || 'bell',
         bg: item.bg || 'linear-gradient(135deg,#6366f1,#4f46e5)'
       };
-      state.notifications.unshift(n);
-      persistNotifs();
-      renderNotifications();
-      if (!state.dnd) {
+      // Aplikasi terkait sedang terbuka: pengguna sudah melihatnya -> cukup toast, tidak menumpuk di pusat notifikasi
+      const live = !!n.appId && state.activeApp === n.appId;
+      if (!live) {
+        state.notifications.unshift(n);
+        state.notifications.sort((x, y) => (y.ts || 0) - (x.ts || 0));
+        if (state.notifications.length > 50) state.notifications.length = 50;
+        persistNotifs();
+        renderNotifications();
+      }
+      const fresh = Date.now() - ts < 120000;   // notifikasi lama (mis. diambil saat OS dibuka) tidak memunculkan toast
+      if (!state.dnd && fresh) {
         state.lastToastAppId = n.appId;
+        state.lastToastPes = n.pes;
         const iconWrap = document.getElementById('toastIcon');
         iconWrap.style.background = n.bg;
         iconWrap.innerHTML = `<i data-lucide="${n.icon}" size="18"></i>`;
@@ -1475,8 +1560,18 @@
       }
     }
 
+    // Aplikasi dibuka -> semua notifikasinya dianggap sudah dilihat dan dihapus otomatis
+    function dismissAppNotifications(appId) {
+      if (!appId) return;
+      const before = state.notifications.length;
+      state.notifications = state.notifications.filter(n => n.appId !== appId);
+      if (state.lastToastAppId === appId) { const t = document.getElementById('notifToast'); if (t) t.classList.remove('visible'); }
+      if (state.notifications.length !== before) { persistNotifs(); renderNotifications(); }
+    }
+
     function handleToastClick() {
       document.getElementById('notifToast').classList.remove('visible');
+      if (state.lastToastPes) { openPesanerFromNotification(state.lastToastPes, Date.now()); return; }
       if (state.lastToastAppId) navigateToApp(state.lastToastAppId, true);
       else toggleNotifDrawer(true);
     }
@@ -1506,7 +1601,7 @@
             <div class="nd-card ${n.unread?'unread':''}" onclick="openNotifTarget('${n.appId||''}', ${n.id})">
               <div class="nd-card-icon" style="background:${n.bg}"><i data-lucide="${n.icon}" size="16"></i></div>
               <div class="nd-card-body">
-                <div class="nd-card-top"><span>${escapeHTML(n.app)}</span><span>${escapeHTML(n.time)}</span></div>
+                <div class="nd-card-top"><span>${escapeHTML(n.app)}</span><span title="${escapeHTML(notifFullTime(n.ts))}">${escapeHTML(notifTimeLabel(n.ts))}</span></div>
                 <div class="nd-card-title">${escapeHTML(n.title)}</div>
                 <div class="nd-card-desc">${escapeHTML(n.msg)}</div>
               </div>
@@ -1519,9 +1614,9 @@
 
     function openNotifTarget(appId, notifId) {
       const t = state.notifications.find(n => n.id === notifId);
-      if (t) { t.unread = false; persistNotifs(); }
-      renderNotifications();
-      toggleNotifDrawer(false);
+      state.notifications = state.notifications.filter(n => n.id !== notifId);
+      persistNotifs(); renderNotifications(); toggleNotifDrawer(false);
+      if (t && t.pes) { openPesanerFromNotification(t.pes, Date.now()); return; }
       if (appId) navigateToApp(appId, true);
     }
 
@@ -2717,7 +2812,7 @@
       if (!driveLoad) {
         driveLoad = new Promise((res, rej) => {
           const s = document.createElement('script'), root = base.endsWith('/') ? base : base + '/';
-          s.src = `${root}assets/andu-media/drive.js?v=3`; s.onload = () => res(); s.onerror = () => { driveLoad = null; rej(new Error('drive.js')); };
+          s.src = `${root}assets/andu-media/drive.js?v=4`; s.onload = () => res(); s.onerror = () => { driveLoad = null; rej(new Error('drive.js')); };
           document.head.appendChild(s);
         });
       }

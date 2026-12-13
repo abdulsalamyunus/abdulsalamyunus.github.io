@@ -626,14 +626,15 @@ function pesanerPostToOS(msg) {
   try { window.parent.postMessage(Object.assign({ source: 'pesaner' }, msg), window.location.origin); } catch (e) {}
 }
 function pesanerEmbedNotify(total, delta, top) {
-  let from = '', preview = '';
+  let from = '', preview = '', ts = 0;
   try {
     if (top) {
+      ts = Date.parse(top.lastAt || '') || 0;
       from = String(top.name || top.displayName || top.username || top.key || '');
       preview = typeof chatPreviewText === 'function' ? String(chatPreviewText(top.lastMessage) || '') : '';
     }
   } catch (e) {}
-  pesanerPostToOS({ type: 'unread', total: total, delta: delta, from: from, preview: preview });
+  pesanerPostToOS({ type: 'unread', total: total, delta: delta, from: from, preview: preview, ts: ts });
 }
 if (PESANER_EMBED) {
   // Konteks tampilan: 'pesan' (menu Pesan) atau 'settings' (halaman Profil di menu Pengaturan).

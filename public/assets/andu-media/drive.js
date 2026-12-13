@@ -36,6 +36,14 @@
   var tok = { value: '', exp: 0 };
   var gisP = null;
   var queue = [];
+  // Siaran aktivitas selesai -> OS menampilkannya di Pusat Notifikasi (lintas iframe Berkas/Galeri/Kamera/Pengaturan)
+  var bus = null; try { if ('BroadcastChannel' in W) bus = new BroadcastChannel('andu-drive-bus'); } catch (e) {}
+  function announce(kind, d) { try { if (bus) bus.postMessage(Object.assign({ t: 'drive', kind: kind, ts: Date.now() }, d || {})); } catch (e) {} }
+  var batch = { ok: 0, fail: 0 }, batchT = 0;
+  function flushBatch() {
+    clearTimeout(batchT);
+    batchT = setTimeout(function () { if (batch.ok || batch.fail) announce('backup', { count: batch.ok, fail: batch.fail }); batch = { ok: 0, fail: 0 }; }, 1500);
+  }
   var busy = false;
   var runtime = { pending: 0, done: 0, total: 0, error: '', needsReconnect: false, backing: false, restoring: false, restored: 0 };
 
@@ -352,19 +360,20 @@
 
   function pump() {
     if (busy) return;
-    busy = true;
+    busy = true; clearTimeout(batchT);
     (function next() {
       var s = load();
-      if (!s.on || !queue.length) { busy = false; runtime.pending = queue.length; if (!queue.length) runtime.backing = false; emit(); return; }
+      if (!s.on || !queue.length) { busy = false; runtime.pending = queue.length; if (!queue.length) { runtime.backing = false; flushBatch(); } emit(); return; }
       var id = queue[0];
       runtime.pending = queue.length;
       if (s.map && s.map[id]) { queue.shift(); runtime.done++; return next(); }
       getRec(id).then(function (rec) {
         if (!rec || !rec.blob) return null;
-        return backupOne(rec).then(function (driveId) { remember(id, driveId); runtime.done++; runtime.error = ''; runtime.needsReconnect = false; });
+        return backupOne(rec).then(function (driveId) { remember(id, driveId); runtime.done++; batch.ok++; runtime.error = ''; runtime.needsReconnect = false; });
       }).then(function () { queue.shift(); emit(); next(); })
         .catch(function (e) {
           if (isAuthErr(e)) {
+            if (!runtime.needsReconnect) announce('auth');
             runtime.needsReconnect = true; runtime.error = 'Sesi Google berakhir — sambungkan ulang di Pengaturan.';
             busy = false; emit(); return;
           }
@@ -372,7 +381,7 @@
             runtime.error = 'Menunggu koneksi internet…'; busy = false; emit(); return;
           }
           runtime.error = 'Gagal mencadangkan: ' + String((e && e.message) || e);
-          queue.shift(); emit(); setTimeout(next, 800);
+          batch.fail++; queue.shift(); emit(); setTimeout(next, 800);
         });
     })();
   }
@@ -395,7 +404,7 @@
       var s = load(); s.on = true; if (s.auto === undefined) s.auto = true; s.email = u.email || s.email || ''; save(s);
       runtime.needsReconnect = false; runtime.error = ''; areaP = {};
       return Promise.all([areaId('berkas'), areaId('galeri')]);
-    }).then(function () { emit(); return status(); });
+    }).then(function () { emit(); announce('connected', { email: load().email }); return status(); });
   }
 
   function reconnect() {
@@ -408,7 +417,7 @@
     var s = load();
     save({ on: false, auto: s.auto !== false, email: '', folders: {}, map: {}, last: 0 });
     try { if (t && W.google && W.google.accounts) W.google.accounts.oauth2.revoke(t, function () {}); } catch (e) {}
-    emit();
+    emit(); announce('disconnected');
     return Promise.resolve(status());
   }
 
@@ -479,10 +488,10 @@
               });
             }).catch(function (e) { if (isAuthErr(e)) throw e; runtime.error = 'Sebagian gagal dipulihkan: ' + String((e && e.message) || e); });
           });
-        }, Promise.resolve()).then(function () { runtime.restoring = false; emit(); return n; });
+        }, Promise.resolve()).then(function () { runtime.restoring = false; emit(); announce('restore', { count: n }); return n; });
       }).catch(function (e) {
         runtime.restoring = false;
-        if (isAuthErr(e)) { runtime.needsReconnect = true; runtime.error = 'Sesi Google berakhir — sambungkan ulang di Pengaturan.'; }
+        if (isAuthErr(e)) { if (!runtime.needsReconnect) announce('auth'); runtime.needsReconnect = true; runtime.error = 'Sesi Google berakhir — sambungkan ulang di Pengaturan.'; }
         emit(); throw e;
       });
   }
@@ -490,6 +499,6 @@
   W.AnduDrive = {
     version: '3.0.0', status: status, connect: connect, reconnect: reconnect, disconnect: disconnect,
     setAuto: setAuto, onSaved: onSaved, backupAll: backupAll, restoreAll: restoreAll,
-    call: call, upload: upload, download: download, isAuthErr: isAuthErr
+    call: call, upload: upload, download: download, isAuthErr: isAuthErr, notify: announce
   };
 })(window);
