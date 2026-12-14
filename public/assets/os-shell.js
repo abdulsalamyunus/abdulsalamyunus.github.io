@@ -924,6 +924,7 @@
         rerenderSettings(); maybeShowPwaCard();
       }
       else if (d.type === 'open-profile') openPesanerProfile(d.username || '');
+      else if (d.type === 'call' && d.username) { navigateToApp('phone', true); ensurePhoneLoaded(); postToPhone({ type: 'set-call-target', target: d.username }); }
       else if (d.type === 'open-chat') { if (state.activeApp !== 'messages') navigateToApp('messages', true); postToPesaner({ type: 'open-chat', username: d.username }); }
       else if (d.type === 'media-play') { if (state.isPlaying) playerPause(); }
     });

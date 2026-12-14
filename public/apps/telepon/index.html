@@ -1730,6 +1730,16 @@
     else if (callState === 'idle') showNotice(`Panggilan dari @${caller} sudah berakhir`, true);
   }
 
+  // Telepon langsung dari ruang chat (penanda hanya bisa dibuat aplikasi ini, bukan link luar)
+  function dialFromChat() {
+    let d = null;
+    try { d = JSON.parse(sessionStorage.getItem('andu_dial') || 'null'); sessionStorage.removeItem('andu_dial'); } catch (e) {}
+    if (!d || Date.now() - d.t > 20000) return;
+    document.getElementById('peerTargetInput').value = d.to;
+    window.switchTab('webrtc');
+    ensureIce().then(() => setTimeout(() => { if (callState === 'idle') window.startWebRtcCall(d.video); }, 1200));
+  }
+
   function handleParentMsg(d) {
     if (!d) return;
     const sameCall = !d.callId || d.callId === activeCallId;
@@ -1764,6 +1774,7 @@
     } else if (d.type === 'set-call-target' && d.target) {
       document.getElementById('peerTargetInput').value = d.target;
       window.switchTab('webrtc');
+      dialFromChat();
     }
   }
 
@@ -1798,6 +1809,7 @@
     else if (peer.disconnected) peer.reconnect();
   });
   notifyParent({ type: 'phone-listening' });
+  dialFromChat();
 
   try {
     const q = new URLSearchParams(location.search);
