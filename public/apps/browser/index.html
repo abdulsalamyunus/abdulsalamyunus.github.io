@@ -159,7 +159,7 @@ html,body{height:100%;overflow:hidden;background:var(--os-bg)}
   }catch(e){}
  }
  syncParentLook();
- try{new MutationObserver(syncParentLook).observe(window.parent.document.documentElement,{attributes:true,attributeFilter:['data-theme','data-accent']})}catch(e){}
+ try{if (window.parent !== window) new MutationObserver(syncParentLook).observe(window.parent.document.documentElement,{attributes:true,attributeFilter:['data-theme','data-accent']})}catch(e){}
  window.addEventListener('message',function(ev){
   if(ev.origin!==window.location.origin)return;
   var d=ev.data;

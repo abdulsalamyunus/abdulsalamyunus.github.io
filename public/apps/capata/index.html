@@ -290,7 +290,7 @@
   }
   applyFromParent();
   try {
-    new MutationObserver(applyFromParent).observe(window.parent.document.documentElement, {
+    if (window.parent !== window) new MutationObserver(applyFromParent).observe(window.parent.document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme', 'data-accent']
     });

@@ -484,7 +484,7 @@
   }
   syncParentTheme();
   try {
-    new MutationObserver(syncParentTheme).observe(window.parent.document.documentElement, {
+    if (window.parent !== window) new MutationObserver(syncParentTheme).observe(window.parent.document.documentElement, {
       attributes: true, attributeFilter: ['data-theme', 'data-accent', 'data-easy']
     });
   } catch (e) {}

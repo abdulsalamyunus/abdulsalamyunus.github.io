@@ -327,7 +327,7 @@
     }
   }
   try {
-    new MutationObserver(syncThemeFromParent).observe(window.parent.document.documentElement, {
+    if (window.parent !== window) new MutationObserver(syncThemeFromParent).observe(window.parent.document.documentElement, {
       attributes: true, attributeFilter: ['data-theme', 'data-accent']
     });
   } catch (e) {}

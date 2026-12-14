@@ -6,7 +6,7 @@
  * - Aset (JS/CSS/gambar/font/CDN): stale-while-revalidate → instan dari cache, diperbarui diam-diam.
  * - Panggilan data ke Apps Script/API TIDAK pernah di-cache di sini.
  */
-const VERSION = 'andu-apps-v6';
+const VERSION = 'andu-apps-v7';
 const SKIP_PREFIX = ['/apps/pesaner/', '/apps/capata/'];
 const CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net'];
 const NAV_TIMEOUT = 900;

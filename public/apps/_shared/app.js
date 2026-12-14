@@ -3,7 +3,7 @@
   var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyohmBDHfhqdb7Vc8GXp49q0MXzL8eI0LJSZ9eogoRQmHCqGU95bAEBxpPSUx9MhY02/exec';
   function syncTheme() { try { var pd = parent.document.documentElement; document.documentElement.setAttribute('data-theme', pd.getAttribute('data-theme') || 'dark'); document.documentElement.setAttribute('data-perf', pd.getAttribute('data-perf') || 'normal'); } catch (e) {} }
   syncTheme();
-  try { new MutationObserver(syncTheme).observe(parent.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-perf'] }); } catch (e) {}
+  try { if (window.parent !== window) new MutationObserver(syncTheme).observe(parent.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-perf'] }); } catch (e) {}
   var AO = window.AO = {
     user: function () { try { var u = JSON.parse(localStorage.getItem('pesaner_user') || 'null'); return u && u.username ? u : null; } catch (e) { return null; } },
     api: function (action, data) {
