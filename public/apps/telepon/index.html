@@ -218,6 +218,8 @@
   .cbtn.pulse { animation: ringPulse 1.4s infinite; }
   @keyframes ringPulse { 0% { box-shadow: 0 0 0 0 rgba(31,174,90,.55); } 70% { box-shadow: 0 0 0 24px rgba(31,174,90,0); } 100% { box-shadow: 0 0 0 0 rgba(31,174,90,0); } }
   #guestLogin[hidden] { display: none !important; }
+  body { height: 100svh; }
+  .tabbar { padding-bottom: max(env(safe-area-inset-bottom, 0px), 6px); }
 </style>
 <script>document.addEventListener('DOMContentLoaded',function(){if(window.parent!==window){try{window.parent.postMessage({source:'andu-app',type:'app-ready'},location.origin);}catch(e){}}},{once:true});</script>
 </head>
@@ -306,6 +308,12 @@
       <div class="sec"><span id="contactCount">0</span> kontak</div>
       <div id="contactList"></div>
     </div>
+  </section>
+
+  <!-- ORANG -->
+  <section class="pane" id="pane-orang">
+    <div class="searchbar"><input id="oSearch" placeholder="Cari nama orang" aria-label="Cari nama orang" autocomplete="off"/></div>
+    <div class="cscroll" id="orangList"></div>
   </section>
 
   <!-- PENGATURAN -->
@@ -413,6 +421,7 @@
 <nav class="tabbar" aria-label="Menu Telepon"><div class="tabbar-in">
   <button type="button" class="tab on" data-pane="contacts" onclick="switchTab('contacts')"><svg class="ic"><use href="#i-users"/></svg>Kontak</button>
   <button type="button" class="tab" data-pane="logs" onclick="switchTab('logs')"><svg class="ic"><use href="#i-clock"/></svg>Terbaru</button>
+  <button type="button" class="tab" data-pane="orang" onclick="switchTab('orang')"><svg class="ic"><use href="#i-plus"/></svg>Tambah kontak</button>
 </div></nav>
 
 <script>
@@ -889,6 +898,7 @@
     window.scrollTo(0, 0);
     if (tab === 'settings') window.checkCallReadiness();
     if (tab === 'logs') renderLogs();
+    if (tab === 'orang' && window.AnduKontak) window.AnduKontak.muat(true);
   };
 
   // ===========================================================================
@@ -1511,6 +1521,8 @@
     const targetFull = toFullPeerId(rawTarget);
     const targetShort = toShortId(targetFull);
     if (!targetFull) { toast('Masukkan username atau ID tujuan'); return; }
+    if (window.AnduKontak && !(await window.AnduKontak.boleh(targetShort))) { toast('Tambahkan kontak dulu dan tunggu diterima'); return; }
+    if (callState !== 'idle') return;
     if (!peer || !myPeerId) { toast('Jaringan Telepon andu belum siap'); return; }
     if (targetFull === myPeerId) { toast('Tidak dapat memanggil akun sendiri'); return; }
 
@@ -1847,5 +1859,6 @@
 })();
 </script>
 <script src="/assets/andu-close.js" defer></script>
+<script src="/assets/andu-kontak.js?v=1"></script>
 </body>
 </html>

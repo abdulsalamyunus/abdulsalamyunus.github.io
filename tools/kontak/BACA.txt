@@ -1,0 +1,7 @@
+PASANG BACKEND
+1. Apps Script > + > Script, beri nama Kontak, tempel isi Kontak.gs.
+2. Di Code.gs, fungsi doGet, tepat setelah  const action = params.action;  tambahkan:
+      const k = kontakRoute(params); if (k) return k;
+3. Di doPost, tepat setelah  if (body && body.action) {  tambahkan:
+      const k = kontakRoute(body); if (k) return k;
+4. Deploy > Manage deployments > Edit > New version (URL tetap).
