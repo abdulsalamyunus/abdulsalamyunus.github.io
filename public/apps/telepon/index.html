@@ -256,7 +256,10 @@
   <input type="hidden" id="peerTargetInput"/>
 
   <!-- KEYPAD -->
-  <section class="pane on" id="pane-keypad">
+  <section class="pane" id="pane-keypad">
+    <button type="button" class="back" onclick="switchTab('contacts')">‹ Kembali</button>
+    <div class="hdr-row"><h2>Telepon pulsa</h2></div>
+    <p class="sub" style="margin:0 0 8px">Memakai pulsa dari operator HP Anda. Untuk telepon gratis, cari nama teman di Kontak.</p>
     <div class="dial-box">
       <input id="dialInput" class="dial-input" type="tel" inputmode="none" autocomplete="off" value="" placeholder="." oninput="syncDialLinks()" aria-label="Nomor telepon"/>
       <div class="dial-sub" id="dialStatus"></div>
@@ -280,7 +283,6 @@
       <a class="callbtn" id="btnTelReal" href="#" onclick="logCall('Perangkat (tel:)')" aria-label="Panggil"><svg class="ic"><use href="#i-phone"/></svg></a>
       <button type="button" class="sidebtn" id="btnBackspace" onclick="backspaceDigit()" aria-label="Hapus"><svg class="ic"><use href="#i-back"/></svg></button>
     </div>
-    <button type="button" class="hintlink" onclick="switchTab('contacts');document.getElementById('cSearch').focus()">Telepon gratis sesama pengguna andu →</button>
   </section>
 
   <!-- TERBARU -->
@@ -290,13 +292,15 @@
   </section>
 
   <!-- KONTAK -->
-  <section class="pane" id="pane-contacts">
+  <section class="pane on" id="pane-contacts">
+    <button type="button" class="btn pri" id="guestLogin" hidden onclick="goLogin()" style="width:100%;padding:14px;margin-bottom:10px;font-weight:800">Masuk dulu untuk telepon gratis</button>
     <div class="searchbar">
       <svg class="ic" style="color:var(--sub)"><use href="#i-search"/></svg>
-      <input id="cSearch" placeholder="Cari kontak atau pengguna andu" oninput="onContactSearch(this.value)" autocomplete="off"/>
+      <input id="cSearch" placeholder="Cari nama teman" aria-label="Cari nama teman" oninput="onContactSearch(this.value)" autocomplete="off"/>
       <button type="button" class="icbtn" onclick="openAddContact()" aria-label="Tambah kontak"><svg class="ic"><use href="#i-plus"/></svg></button>
     </div>
     <div class="cscroll" id="contactScroll">
+      <p class="sub" style="margin:4px 0 8px">Ketik minimal 3 huruf nama teman, lalu tekan tombol telepon atau video.</p>
       <div id="userSearchBox"></div>
       <div class="sec"><span id="contactCount">0</span> kontak</div>
       <div id="contactList"></div>
@@ -305,8 +309,13 @@
 
   <!-- PENGATURAN -->
   <section class="pane" id="pane-settings">
-    <button type="button" class="back" onclick="switchTab('keypad')">‹ Kembali</button>
+    <button type="button" class="back" onclick="switchTab('contacts')">‹ Kembali</button>
     <div class="hdr-row"><h2>Pengaturan Telepon</h2></div>
+    <div class="card">
+      <h3>Telepon pulsa</h3>
+      <p class="sub" style="margin:0 0 10px">Tombol angka untuk menelepon nomor HP. Memakai pulsa.</p>
+      <button type="button" class="btn" onclick="switchTab('keypad')">Buka Telepon pulsa</button>
+    </div>
     <div class="card">
       <h3>ID Telepon andu</h3>
       <p class="sub" style="margin:0 0 10px">Bagikan ID ini agar orang lain bisa menelepon Anda gratis lewat andu OS.</p>
@@ -401,9 +410,8 @@
 </div>
 
 <nav class="tabbar" aria-label="Menu Telepon"><div class="tabbar-in">
-  <button type="button" class="tab on" data-pane="keypad" onclick="switchTab('keypad')"><svg class="ic"><use href="#i-grid"/></svg>Keypad</button>
+  <button type="button" class="tab on" data-pane="contacts" onclick="switchTab('contacts')"><svg class="ic"><use href="#i-users"/></svg>Kontak</button>
   <button type="button" class="tab" data-pane="logs" onclick="switchTab('logs')"><svg class="ic"><use href="#i-clock"/></svg>Terbaru</button>
-  <button type="button" class="tab" data-pane="contacts" onclick="switchTab('contacts')"><svg class="ic"><use href="#i-users"/></svg>Kontak</button>
 </div></nav>
 
 <script>
@@ -686,7 +694,7 @@
         const u = new URLSearchParams({ action: 'searchUsers', query: q, excludeUsername: myShortId || '' });
         const res = await fetch(PESANER_API + '?' + u.toString(), { redirect: 'follow' });
         const j = await res.json();
-        if (!j || !j.success || !Array.isArray(j.users) || !j.users.length) { lastUserResults = []; box.innerHTML = ''; return; }
+        if (!j || !j.success || !Array.isArray(j.users) || !j.users.length) { lastUserResults = []; box.innerHTML = '<p class="sub">' + (j && j.success ? 'Nama tidak ditemukan.' : 'Pencarian gagal. Coba lagi.') + '</p>'; return; }
         lastUserResults = j.users.slice(0, 6);
         renderUserResults();
       } catch (e) {}
@@ -864,6 +872,15 @@
     box.innerHTML = html;
   }
   window.clearLogs = function () { try { localStorage.removeItem(LOGS_KEY); } catch (e) {} renderLogs(); toast('Riwayat dibersihkan'); };
+  function syncGuest() {
+    let u = null;
+    try { u = JSON.parse(localStorage.getItem('pesaner_user') || 'null'); } catch (e) {}
+    document.getElementById('guestLogin').hidden = !!(u && u.username);
+  }
+  window.goLogin = function () { window.top.location.href = '/apps/pesaner/'; };
+  window.addEventListener('storage', syncGuest);
+  syncGuest();
+
   window.switchTab = function (tab) {
     if (tab === 'webrtc') return; // dulu tab khusus; sekarang layar panggilan tampil menutupi seluruh layar
     document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + tab));
@@ -1768,6 +1785,7 @@
         cleanupAllCallState(`Panggilan ditolak oleh @${currentPeerLabel}`, true);
       }
     } else if (d.type === 'session-changed') {
+      syncGuest();
       if (callState === 'idle') initPeer(false); // hanya dibangun ulang bila akun berubah
       if (typeof window.checkCallReadiness === 'function') window.checkCallReadiness();
       if (typeof window.renderContacts === 'function') window.renderContacts();
