@@ -217,6 +217,7 @@
   .rm-actions .cbtn { width: 74px; height: 74px; }
   .cbtn.pulse { animation: ringPulse 1.4s infinite; }
   @keyframes ringPulse { 0% { box-shadow: 0 0 0 0 rgba(31,174,90,.55); } 70% { box-shadow: 0 0 0 24px rgba(31,174,90,0); } 100% { box-shadow: 0 0 0 0 rgba(31,174,90,0); } }
+  #guestLogin[hidden] { display: none !important; }
 </style>
 <script>document.addEventListener('DOMContentLoaded',function(){if(window.parent!==window){try{window.parent.postMessage({source:'andu-app',type:'app-ready'},location.origin);}catch(e){}}},{once:true});</script>
 </head>
@@ -1845,5 +1846,6 @@
   } catch (e) {}
 })();
 </script>
+<script src="/assets/andu-close.js" defer></script>
 </body>
 </html>

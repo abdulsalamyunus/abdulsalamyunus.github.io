@@ -266,4 +266,5 @@ function refreshMe(){if(!S.token||!base())return;api('me').then(function(j){var 
 try{AO.onSessionChange(function(){syncSession();render()})}catch(e){}
 (function(){var lo=logout,sl=silentLogout;logout=function(x){cClear();return lo(x)};silentLogout=function(){cClear();return sl()}})();
 syncSession();render();refreshMe();
-</script></body></html>
+</script><script src="/assets/andu-close.js" defer></script>
+</body></html>

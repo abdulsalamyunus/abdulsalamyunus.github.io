@@ -381,6 +381,7 @@ const jsonLd = {
               {appMeta ? <><i data-lucide={appMeta.icon} size="17" style="color:var(--accent)"></i> <span>{appMeta.name}</span></> : 'Aplikasi'}
             </div>
             <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" id="appFullBtn" class="app-close-pill" style="display:none" title="Tampilkan layar penuh">⛶ Layar penuh</button>
               <button type="button" id="appBackBtn" class="app-close-pill" style="display:none" onclick="closePesanerProfile()">‹ Pengaturan</button>
               <a href={base} class="app-close-pill" onclick="event.preventDefault(); goHome();">
                 <i data-lucide="grid" size="13"></i> Home
@@ -405,7 +406,7 @@ const jsonLd = {
   <script is:inline defer src={`${base}assets/call-state.js?v=6.7.0`}></script>
   <script is:inline defer src={`${base}assets/pesaner-sid.js?v=2`}></script>
   <script is:inline defer src={`${base}assets/andu-sso.js?v=2`}></script>
-  <script is:inline defer src={`${base}assets/os-shell.js?v=6.21.0`}></script>
+  <script is:inline defer src={`${base}assets/os-shell.js?v=6.22.0`}></script>
 
   <!-- Full-Screen Global Incoming Call Overlay (tampil di Beranda & semua menu andu OS) -->
   <div class="os-call-overlay" id="osCallOverlay" role="alertdialog" aria-modal="true" aria-live="assertive" aria-label="Panggilan Masuk andu OS">

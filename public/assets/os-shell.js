@@ -224,6 +224,13 @@
       const profileView = appId === 'settings' && state.settingsView === 'profile';
       const back = document.getElementById('appBackBtn');
       if (back) back.style.display = profileView ? 'inline-flex' : 'none';
+      const full = document.getElementById('appFullBtn');
+      if (full) {
+        // hanya aplikasi yang punya halaman sendiri di /apps/
+        const path = !profileView && String(appObj.embedPath || '').startsWith('apps/') ? appObj.embedPath : '';
+        full.style.display = path ? 'inline-flex' : 'none';
+        full.onclick = () => { location.href = `${base}${path}`; };
+      }
       const ext = document.getElementById('appEmbedExt');
       const phoneFr = document.getElementById('appEmbedPhone');
       const isPhone = appObj.id === 'phone' && !profileView;
